@@ -149,3 +149,15 @@ test('Given_a_stack_without_areas_When_loading_Then_it_is_cached_whole_in_one_st
   assert.equal(cached, `<!-- Profile: default/go (toolkit@local) -->\n${stackWide}\n${principles}`);
   await assert.rejects(stat(join(repo, '.toolkit/cache/profile/go')), { code: 'ENOENT' });
 });
+
+test('Given_a_project_file_for_a_stack_without_areas_When_loading_Then_it_follows_the_Default_stack_file', async () => {
+  const repo = await newRepo();
+  await writeProjectProfile(repo, { 'kubernetes.md': 'Overrides K8S-01: one namespace.\n' }, ['default/kubernetes']);
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/kubernetes.md'), 'utf8');
+  assert.ok(cached.startsWith('<!-- Profile: default/kubernetes (toolkit@local) -->\n'));
+  assert.match(cached, /<!-- Profile: mailer \(repo@\w+\) -->\nOverrides K8S-01: one namespace\.\n$/);
+  await assert.rejects(stat(join(repo, '.toolkit/cache/profile/kubernetes')), { code: 'ENOENT' });
+});

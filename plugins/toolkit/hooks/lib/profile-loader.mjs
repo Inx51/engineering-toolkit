@@ -102,10 +102,21 @@ const areaPartsOf = async (profile) => {
   return parts;
 };
 
-const writeCache = async (profiles, cacheDir) => {
+const wholeStacksOf = async (pluginRoot) =>
+  new Set((await defaultStacks(pluginRoot)).filter((stack) => stack.areas === false).map((stack) => stack.path));
+
+const cacheTarget = (target, wholeStacks) => {
+  const [stack] = target.split(/[\\/]/);
+  return wholeStacks.has(stack) ? `${stack}.md` : target;
+};
+
+const writeCache = async (profiles, cacheDir, wholeStacks) => {
   const files = new Map();
   for (const profile of profiles) {
-    for (const { target, text } of await areaPartsOf(profile)) files.set(target, (files.get(target) ?? '') + text);
+    for (const part of await areaPartsOf(profile)) {
+      const target = cacheTarget(part.target, wholeStacks);
+      files.set(target, (files.get(target) ?? '') + part.text);
+    }
   }
   for (const [target, text] of files) {
     await mkdir(join(cacheDir, target, '..'), { recursive: true });
@@ -131,6 +142,6 @@ export const loadProfiles = async ({ cwd, pluginRoot, isPluginEnabled }) => {
   const profiles = (await Promise.all(entries.map((entry) => expand(entry, context)))).flat();
   const cacheDir = join(cwd, '.toolkit/cache/profile');
   await mkdir(cacheDir, { recursive: true });
-  await writeCache(profiles, cacheDir);
+  await writeCache(profiles, cacheDir, await wholeStacksOf(pluginRoot));
   await writeFile(join(cacheDir, 'index.md'), indexOf(profiles, warnings));
 };
