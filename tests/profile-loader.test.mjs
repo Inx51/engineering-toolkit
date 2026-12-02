@@ -435,3 +435,11 @@ test('Given_a_session_in_a_subfolder_of_a_repo_When_loading_Then_the_repo_root_g
   assert.equal(listedProfiles(injected).length, 6);
   await assert.rejects(stat(join(repo, 'src/api/.toolkit')), { code: 'ENOENT' });
 });
+
+test('Given_a_repo_that_never_ran_init_When_loading_Then_git_status_shows_nothing_from_the_cache', async () => {
+  const repo = await newRepo();
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  assert.equal(git(repo, 'status', '--porcelain', '--untracked-files=all'), '');
+});

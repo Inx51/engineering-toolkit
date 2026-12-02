@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeProfileCache } from './profile-cache.mjs';
 import { fittingIndexOf } from './profile-index.mjs';
@@ -10,7 +10,14 @@ import { settingsOf } from './settings-merge.mjs';
 const wholeStacksOf = async (pluginRoot) =>
   new Set((await defaultStacks(pluginRoot)).filter((stack) => stack.areas === false).map((stack) => stack.path));
 
+/** Keeps the cache out of `git status` even where init never committed `.toolkit/.gitignore`. */
+const ignoreCache = async (cwd) => {
+  await mkdir(join(cwd, '.toolkit/cache'), { recursive: true });
+  await writeFile(join(cwd, '.toolkit/cache/.gitignore'), '*\n');
+};
+
 const loadRepo = async ({ cwd, pluginRoot, isPluginEnabled }) => {
+  await ignoreCache(cwd);
   const warnings = [];
   const profiles = await resolveProfiles({ cwd, pluginRoot, isPluginEnabled, warnings });
   const cacheDir = join(cwd, '.toolkit/cache/profile');
