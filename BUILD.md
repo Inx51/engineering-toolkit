@@ -30,10 +30,12 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
 
 ## Notes for later steps
 
+- The TDD gate only opens a refactor when `echo tdd:refactor` runs as its own command, not chained with others.
+
 - The user-level TDD gate only exempts test paths written as absolute paths (`/tests/`); write test files with absolute paths or the gate blocks them. Fix in the plugin's gate (step 3).
 - `npm test` prints `N passed` / `N failed` via `tests/support/summary-reporter.mjs` so the gate can read `node --test` results; the plugin's gate (step 3) should read `node --test` output itself.
 - Not yet tried: adding this repo as a local marketplace and installing (`claude plugin marketplace add <path>`); do it once a plugin has a component to see.
 
 ## Resume here
 
-Step 2, the Profile loader, in progress test-first (`tests/profile-loader.test.mjs`). The user approved 20 scenarios (2026-12-02): resolving the list 1–5, concatenation 6–11, settings 12–13, index 14–15, git Profiles 16–19, multi-repo root 20. Done: 1–5 (default group in order, disabled stack plugin skipped, single `default/{stack}`, relative `path` entry listed by its `profile.json` name, absolute path rejected with a `Warning:` line). Next: 6 (an area file into `cache/profile/{stack}/{area}.md` under its `<!-- Profile: … -->` header); profiles then need to become objects (name, source, folder) instead of names.
+Step 2, the Profile loader, in progress test-first (`tests/profile-loader.test.mjs`, 13 loader tests). The user approved 20 scenarios (2026-12-02): resolving the list 1–5, concatenation 6–11, settings 12–13, index 14–15, git Profiles 16–19, multi-repo root 20. Done: 1–11, plus two found on the way (a later Profile's `{stack}.md` for a stack without areas joins `{stack}.md`; a Profile's `learning-log.md` is never cached). Code: `hooks/lib/profile-list.mjs` (resolve entries → Profiles + warnings), `hooks/lib/profile-cache.mjs` (parts → cache files), `hooks/lib/profile-loader.mjs` (composes; writes `index.md`). A path Profile in a repo without commits is headed `repo@uncommitted`. Next: 12 (settings merge per key into `.toolkit/cache/settings.json`). Still open from the decisions: `toolkit@{gitCommitSha}` in Default headers (now `toolkit@local`), and the `enabledPlugins` adapter + entry script.

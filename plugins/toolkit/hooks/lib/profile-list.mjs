@@ -1,0 +1,61 @@
+import { execFileSync } from 'node:child_process';
+import { isAbsolute, join } from 'node:path';
+import { readJson, readTextIfExists } from './files.mjs';
+
+export const defaultStacks = async (pluginRoot) =>
+  (await readJson(join(pluginRoot, 'profiles/default/group.json'))).profiles;
+
+const defaultStack = (pluginRoot, { path, areas }) => ({
+  name: `default/${path}`,
+  source: 'toolkit@local',
+  dir: join(pluginRoot, 'profiles/default', path),
+  stack: path,
+  areas: areas ?? true,
+});
+
+const defaultGroup = async (pluginRoot, isPluginEnabled) =>
+  (await defaultStacks(pluginRoot))
+    .filter((stack) => isPluginEnabled(stack.plugin))
+    .map((stack) => defaultStack(pluginRoot, stack));
+
+const singleDefaultStack = async (pluginRoot, entry) => {
+  const path = entry.slice('default/'.length);
+  const stack = (await defaultStacks(pluginRoot)).find((candidate) => candidate.path === path);
+  return [defaultStack(pluginRoot, stack)];
+};
+
+const entriesOf = async (cwd) => {
+  const list = await readTextIfExists(join(cwd, '.toolkit/profiles.json'));
+  return list === undefined ? ['default'] : JSON.parse(list).profiles;
+};
+
+const headOf = (cwd) => {
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
+  } catch {
+    return 'uncommitted';
+  }
+};
+
+const pathProfile = async (cwd, entry, warnings) => {
+  if (isAbsolute(entry.path)) {
+    warnings.push(`Profile path ${entry.path} skipped: entries must be relative to the repo root, never absolute.`);
+    return [];
+  }
+  const dir = join(cwd, entry.path);
+  const { name } = await readJson(join(dir, 'profile.json'));
+  return [{ name, source: `repo@${headOf(cwd)}`, dir }];
+};
+
+const expand = async (entry, { cwd, pluginRoot, isPluginEnabled, warnings }) => {
+  if (entry === 'default') return defaultGroup(pluginRoot, isPluginEnabled);
+  if (typeof entry === 'string') return singleDefaultStack(pluginRoot, entry);
+  return pathProfile(cwd, entry, warnings);
+};
+
+/** The repo's Profiles in reading order, each { name, source, dir, stack?, areas? }; problems go into warnings. */
+export const resolveProfiles = async ({ cwd, pluginRoot, isPluginEnabled, warnings }) => {
+  const context = { cwd, pluginRoot, isPluginEnabled, warnings };
+  const entries = await entriesOf(cwd);
+  return (await Promise.all(entries.map((entry) => expand(entry, context)))).flat();
+};

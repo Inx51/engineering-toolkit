@@ -180,3 +180,13 @@ test('Given_a_project_Profile_with_a_learning_log_When_loading_Then_the_log_is_n
 
   await assert.rejects(stat(join(repo, '.toolkit/cache/profile/learning-log')), { code: 'ENOENT' });
 });
+
+test('Given_a_cache_from_an_earlier_run_When_loading_Then_files_no_Profile_produces_are_gone', async () => {
+  const repo = await newRepo();
+  await mkdir(join(repo, '.toolkit/cache/profile/removed'), { recursive: true });
+  await writeFile(join(repo, '.toolkit/cache/profile/removed/area.md'), 'from a Profile no longer listed\n');
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  await assert.rejects(stat(join(repo, '.toolkit/cache/profile/removed')), { code: 'ENOENT' });
+});
