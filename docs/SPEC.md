@@ -188,6 +188,7 @@ Source: 15, 22, 29, 30 Q2, Q3.
 ```
 
 - `.toolkit/.gitignore` lives inside the toolkit's own folder, so the toolkit never edits the repo's `.gitignore`. *Rule* (15, 30 Q3)
+- The loader also writes `.toolkit/cache/.gitignore` containing `*`, so the cache stays out of `git status` in repos that never ran `init` (build decision 2026-12-03).
 - **Workspace root** = the nearest folder at or above the cwd with `.toolkit/cache/workspace.md`; else the cwd when it holds 2+ repos; else ask whether the parent is the root. *Default*
 - `workspace.md` and system files hold **scan facts only** (shape, Hosts, Modules, roles, environment names found); per-project answers live in Profiles (30 Q2). Every entry is marked `scan` (date + SHA). *Rule*
 - Never store secret values, connection strings or tokens; only mechanism and resource names. *Rule*
