@@ -67,3 +67,13 @@ test('Given_a_broken_profile_list_When_the_hook_runs_Then_the_session_starts_wit
   const { additionalContext } = JSON.parse(result.stdout).hookSpecificOutput;
   assert.match(additionalContext, /^Warning: the toolkit could not load its Profiles: .+/);
 });
+
+test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_SessionStart_runs_the_loader_on_every_session_source', async () => {
+  const { hooks } = JSON.parse(await readFile(join(pluginRoot, 'hooks/hooks.json'), 'utf8'));
+
+  const [registration] = hooks.SessionStart;
+  assert.equal(registration.matcher, 'startup|resume|clear|compact');
+  assert.deepEqual(registration.hooks, [
+    { type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/load-profiles.mjs"' },
+  ]);
+});

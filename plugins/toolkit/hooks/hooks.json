@@ -1,0 +1,16 @@
+{
+  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/load-profiles.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
