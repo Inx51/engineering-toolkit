@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 
@@ -26,6 +27,14 @@ const profileList = async (cwd) => {
   }
 };
 
+const headOf = (cwd) => {
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
+  } catch {
+    return 'uncommitted';
+  }
+};
+
 const pathProfile = async (cwd, entry, warnings) => {
   if (isAbsolute(entry.path)) {
     warnings.push(`Profile path ${entry.path} skipped: entries must be relative to the repo root, never absolute.`);
@@ -33,7 +42,7 @@ const pathProfile = async (cwd, entry, warnings) => {
   }
   const dir = join(cwd, entry.path);
   const { name } = await readJson(join(dir, 'profile.json'));
-  return [{ name, dir }];
+  return [{ name, source: `repo@${headOf(cwd)}`, dir }];
 };
 
 const expand = async (entry, { cwd, pluginRoot, isPluginEnabled, warnings }) => {
@@ -44,18 +53,36 @@ const expand = async (entry, { cwd, pluginRoot, isPluginEnabled, warnings }) => 
 
 const headerOf = (profile) => `<!-- Profile: ${profile.name} (${profile.source}) -->\n`;
 
-const areaFilesOf = async (profile) => {
-  const files = await readdir(profile.dir);
-  return files.filter((file) => file.endsWith('.md') && file !== 'PROFILE.md');
+const markdownIn = async (dir) => {
+  const entries = await readdir(dir, { withFileTypes: true });
+  return entries.filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'PROFILE.md');
 };
 
-const cacheAreas = async (profile, cacheDir) => {
-  if (!profile.stack) return;
-  const stackDir = join(cacheDir, profile.stack);
-  await mkdir(stackDir, { recursive: true });
-  for (const file of await areaFilesOf(profile)) {
-    const content = await readFile(join(profile.dir, file), 'utf8');
-    await writeFile(join(stackDir, file), headerOf(profile) + content);
+const stackDirsOf = async (profile) => {
+  if (profile.stack) return [{ stack: profile.stack, dir: profile.dir }];
+  const entries = await readdir(profile.dir, { withFileTypes: true });
+  return entries.filter((entry) => entry.isDirectory()).map((entry) => ({ stack: entry.name, dir: join(profile.dir, entry.name) }));
+};
+
+const areaPartsOf = async (profile) => {
+  const parts = [];
+  for (const { stack, dir } of await stackDirsOf(profile)) {
+    for (const file of await markdownIn(dir)) {
+      const content = await readFile(join(dir, file.name), 'utf8');
+      parts.push({ target: join(stack, file.name), text: headerOf(profile) + content });
+    }
+  }
+  return parts;
+};
+
+const writeCache = async (profiles, cacheDir) => {
+  const files = new Map();
+  for (const profile of profiles) {
+    for (const { target, text } of await areaPartsOf(profile)) files.set(target, (files.get(target) ?? '') + text);
+  }
+  for (const [target, text] of files) {
+    await mkdir(join(cacheDir, target, '..'), { recursive: true });
+    await writeFile(join(cacheDir, target), text);
   }
 };
 
@@ -77,6 +104,6 @@ export const loadProfiles = async ({ cwd, pluginRoot, isPluginEnabled }) => {
   const profiles = (await Promise.all(entries.map((entry) => expand(entry, context)))).flat();
   const cacheDir = join(cwd, '.toolkit/cache/profile');
   await mkdir(cacheDir, { recursive: true });
-  for (const profile of profiles) await cacheAreas(profile, cacheDir);
+  await writeCache(profiles, cacheDir);
   await writeFile(join(cacheDir, 'index.md'), indexOf(profiles, warnings));
 };

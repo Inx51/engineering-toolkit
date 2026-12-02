@@ -95,3 +95,32 @@ test('Given_the_default_group_When_loading_Then_each_area_file_is_cached_under_i
   assert.match(cached, /^<!-- Profile: default\/core \(toolkit@\S+\) -->\n/);
   assert.ok(cached.includes(source));
 });
+
+const writeProjectProfile = async (repo, files) => {
+  const dir = join(repo, '.toolkit/profile');
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, 'profile.json'), JSON.stringify({ name: 'mailer', prefix: 'MLR' }));
+  for (const [path, content] of Object.entries(files)) {
+    await mkdir(join(dir, path, '..'), { recursive: true });
+    await writeFile(join(dir, path), content);
+  }
+  await writeFile(
+    join(repo, '.toolkit/profiles.json'),
+    JSON.stringify({ profiles: ['default/core', { path: '.toolkit/profile' }] }),
+  );
+  execFileSync('git', ['add', '.'], { cwd: repo });
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '--quiet', '-m', 'profile'], { cwd: repo });
+};
+
+test('Given_a_project_Profile_with_the_same_area_When_loading_Then_its_part_follows_the_Default_part', async () => {
+  const repo = await newRepo();
+  await writeProjectProfile(repo, { 'core/api.md': 'Overrides API-01: RPC only.\n' });
+  const sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim();
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
+  const projectHeader = `<!-- Profile: mailer (repo@${sha}) -->\n`;
+  assert.ok(cached.startsWith('<!-- Profile: default/core'));
+  assert.ok(cached.endsWith(`${projectHeader}Overrides API-01: RPC only.\n`));
+});
