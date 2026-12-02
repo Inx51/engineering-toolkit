@@ -3,11 +3,12 @@ import { readTextIfExists } from './files.mjs';
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-/** Objects merge per key; scalars and arrays from `later` replace those in `earlier`. */
+/** Objects merge per key; scalars and arrays from `later` replace those in `earlier`; `$comment` keys are dropped. */
 export const mergeSettings = (earlier, later) => {
   const merged = { ...earlier };
   for (const [key, value] of Object.entries(later)) {
-    merged[key] = isObject(value) && isObject(earlier[key]) ? mergeSettings(earlier[key], value) : value;
+    if (key === '$comment') continue;
+    merged[key] = isObject(value) ? mergeSettings(isObject(earlier[key]) ? earlier[key] : {}, value) : value;
   }
   return merged;
 };

@@ -206,3 +206,13 @@ test('Given_settings_in_several_Profiles_When_loading_Then_they_merge_per_key_an
   assert.deepEqual(settings.tdd_gate.test_commands, { dotnet: ['dotnet test'] });
   assert.equal(settings.mutation_gate.threshold, 80);
 });
+
+test('Given_settings_with_comments_When_loading_Then_no_comment_key_reaches_the_merged_settings', async () => {
+  const repo = await newRepo();
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const settings = await readFile(join(repo, '.toolkit/cache/settings.json'), 'utf8');
+  assert.ok(!settings.includes('$comment'));
+  assert.equal(JSON.parse(settings).mutation_gate.threshold, 80);
+});
