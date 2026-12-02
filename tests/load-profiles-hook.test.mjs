@@ -53,3 +53,17 @@ test('Given_the_toolkit_installed_from_git_When_the_hook_runs_Then_Default_parts
   const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
   assert.match(cached, /^<!-- Profile: default\/core \(toolkit@abc1234\) -->/);
 });
+
+test('Given_a_broken_profile_list_When_the_hook_runs_Then_the_session_starts_with_a_warning_instead_of_an_error', async () => {
+  const home = await fakeHome();
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-repo-'));
+  execFileSync('git', ['init', '--quiet'], { cwd: repo });
+  await mkdir(join(repo, '.toolkit'));
+  await writeFile(join(repo, '.toolkit/profiles.json'), '{ "profiles": [ "default", ');
+
+  const result = runHook(home, repo);
+
+  assert.equal(result.status, 0, result.stderr);
+  const { additionalContext } = JSON.parse(result.stdout).hookSpecificOutput;
+  assert.match(additionalContext, /^Warning: the toolkit could not load its Profiles: .+/);
+});
