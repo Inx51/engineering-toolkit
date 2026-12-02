@@ -299,3 +299,15 @@ test('Given_a_git_entry_with_ref_and_path_When_loading_first_Then_the_Profile_is
   const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
   assert.deepEqual(listedProfiles(index), ['default/core', 'acme']);
 });
+
+test('Given_a_fetched_git_Profile_whose_ref_has_not_moved_When_loading_again_Then_the_same_copy_is_used', async () => {
+  const repo = await newRepo();
+  const { url } = await newSharedProfileRepo('Overrides API-01: RPC only.\n');
+  await listing(repo, ['default/core', { git: url, ref: 'v1', path: 'acme' }]);
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
+  assert.ok(cached.endsWith('Overrides API-01: RPC only.\n'));
+});
