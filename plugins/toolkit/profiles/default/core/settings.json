@@ -1,0 +1,39 @@
+{
+  "$comment": "Settings read by the toolkit's hook scripts (never by the model). A later Profile overrides per key; stack Profiles add their commands and globs under the same keys (e.g. tdd_gate.test_commands.dotnet).",
+  "tdd_gate": {
+    "$comment": "TST-03. `echo tdd:refactor` opens a refactor after green; never_blocked_globs: tests, generated code, config and non-code files.",
+    "enabled": true,
+    "refactor_marker": "tdd:refactor",
+    "never_blocked_globs": {
+      "core": [
+        "**/*.md",
+        "**/*.json",
+        "**/*.yaml",
+        "**/*.yml",
+        "**/.editorconfig",
+        "**/Dockerfile",
+        ".toolkit/**"
+      ]
+    }
+  },
+  "acceptance_lock": {
+    "$comment": "TST-02: edits to these while red return \"ask\".",
+    "enabled": true
+  },
+  "mutation_gate": {
+    "$comment": "TST-11: threshold = minimum mutation score (%) on changed files; unit tests only.",
+    "enabled": true,
+    "threshold": 80,
+    "scope": "unit"
+  },
+  "secret_scan": {
+    "$comment": "DLV-09: PreToolUse on git commit / git push; fail_closed = a missing scanner blocks until installed or approved.",
+    "enabled": true,
+    "tool": "gitleaks",
+    "fail_closed": true
+  },
+  "opengrep": {
+    "$comment": "TLS-03: PostToolUse on changed files.",
+    "enabled": true
+  }
+}

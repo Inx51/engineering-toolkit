@@ -1,0 +1,55 @@
+{
+  "$comment": ".NET settings for the toolkit's hook scripts; merged per key over core/settings.json.",
+  "tdd_gate": {
+    "test_commands": {
+      "dotnet": [
+        "dotnet test"
+      ]
+    },
+    "production_globs": {
+      "dotnet": [
+        "**/*.cs"
+      ]
+    },
+    "never_blocked_globs": {
+      "dotnet": [
+        "**/*.Tests/**",
+        "**/*.TestSupport/**",
+        "**/Migrations/**",
+        "**/obj/**",
+        "**/bin/**",
+        "**/*.csproj",
+        "**/*.props",
+        "**/*.targets",
+        "**/*.sln*"
+      ]
+    }
+  },
+  "acceptance_lock": {
+    "globs": {
+      "dotnet": [
+        "**/Acceptance/**"
+      ]
+    }
+  },
+  "mutation_gate": {
+    "$comment": "Flag names: verify against the pinned Stryker.NET version when building.",
+    "commands": {
+      "dotnet": "dotnet stryker --since --break-at 80"
+    },
+    "exclude_globs": {
+      "dotnet": [
+        "**/Migrations/**",
+        "**/Program.cs",
+        "**/Extensions/ServiceCollectionExtensions.cs",
+        "**/Extensions/EndpointRouteBuilderExtensions.cs"
+      ]
+    }
+  },
+  "opengrep": {
+    "$comment": "Rule folder written by /toolkit:init.",
+    "rules": {
+      "dotnet": ".toolkit/opengrep/dotnet"
+    }
+  }
+}

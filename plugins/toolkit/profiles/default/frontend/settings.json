@@ -1,0 +1,41 @@
+{
+  "$comment": "Frontend settings for the toolkit's hook scripts; merged per key over core/settings.json. Commands follow the package manager found in the lockfile (npm shown).",
+  "tdd_gate": {
+    "test_commands": {
+      "frontend": [
+        "vitest",
+        "npm test",
+        "npx playwright test",
+        "playwright test"
+      ]
+    },
+    "production_globs": {
+      "frontend": [
+        "src/Modules/Frontend/src/**/*.{ts,tsx,js,svelte,vue}"
+      ]
+    },
+    "never_blocked_globs": {
+      "frontend": [
+        "**/*.test.*",
+        "**/*.spec.*",
+        "**/e2e/**",
+        "**/node_modules/**",
+        "**/package.json",
+        "**/*lock*"
+      ]
+    }
+  },
+  "acceptance_lock": {
+    "globs": {
+      "frontend": [
+        "**/e2e/**"
+      ]
+    }
+  },
+  "mutation_gate": {
+    "$comment": "Verify flags against the pinned StrykerJS version when building.",
+    "commands": {
+      "frontend": "npx stryker run --incremental"
+    }
+  }
+}

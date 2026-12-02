@@ -47,11 +47,12 @@ for (const path of ['.', ...plugins.map((name) => `plugins/${name}`)]) {
 
 // An installed plugin is copied on its own, so the loader can only reach Profiles inside its plugin root.
 test('Given_the_toolkit_plugin_When_installed_Then_the_Default_Profile_group_ships_inside_it', async () => {
-  const group = await readFile(new URL('plugins/toolkit/profiles/default/group.yaml', root), 'utf8');
+  const group = await readJson('plugins/toolkit/profiles/default/group.json');
 
-  for (const stack of ['core', 'dotnet', 'go', 'frontend', 'kubernetes', 'bicep']) {
-    assert.match(group, new RegExp(`- path: ${stack}\\b`));
-  }
+  assert.deepEqual(
+    group.profiles.map((p) => p.path),
+    ['core', 'dotnet', 'go', 'frontend', 'kubernetes', 'bicep'],
+  );
 });
 
 for (const name of plugins) {

@@ -11,15 +11,12 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
 - Repo: this local repo; the user creates the GitHub repo and pushes when ready (2026-12-02).
 - Hook scripts and the Profile loader: **Node.js** (user, 2026-12-02). Every machine running the toolkit needs Node, in WSL too. Tests use the built-in `node --test` runner.
 - Tracking: this checklist; one step per session, test-first ([TDD is a Rule](plugins/toolkit/profiles/default/core/testing.md)), committed per step.
-
-## Open questions
-
-- YAML in Node (`profiles.yaml`, `settings.yaml`, `group.yaml`): Node has no built-in YAML parser. Ask at step 2: a vetted package committed with the plugin vs. a small own parser for the subset we use vs. JSON for script-read files.
+- Script-read files are **JSON**, not YAML (user, 2026-12-02): `.toolkit/profiles.json`, `group.json`, `settings.json`, `profile.json`, `hints.json`. Node has no YAML parser and an installed plugin gets no `npm install`. A `$comment` key carries reasons. Keys several stacks contribute to are objects keyed by stack (`never_blocked_globs` became one too, so the Default stacks no longer replace core's array). SPEC 2.1, 2.3, 2.4, 6.2, 6.3 updated.
 
 ## Steps (SPEC section 10)
 
 - [x] 1. Marketplace skeleton (2026-12-02): `marketplace.json`, five plugins (`plugin.json` with `author`, stack plugins `dependencies: ["toolkit"]`), README stubs with the components table, the Default Profile group moved into `plugins/toolkit/profiles/default/` (an installed plugin can't reach files outside its root; SPEC updated). `npm test` runs `tests/marketplace.test.mjs` (13 tests): marketplace lists the plugins, `claude plugin validate --json` reports nothing but the missing `version` (plugins track commits, SPEC 9), Profiles inside `toolkit`, a README per plugin.
-- [ ] 2. Profile loader (SPEC 2.5, 6.1): `profiles.yaml` resolution, git fetch, cache per stack + area, settings merge, index; fixtures for single repo, multi-repo root, overrides, disabled plugin, offline.
+- [ ] 2. Profile loader (SPEC 2.5, 6.1): `profiles.json` resolution, git fetch, cache per stack + area, settings merge, index; fixtures for single repo, multi-repo root, overrides, disabled plugin, offline.
 - [ ] 3. Process hooks: TDD gate (port `~/.claude/hooks/tdd_gate.py` and its pipe tests), acceptance lock, mutation gate, secret scan; then remove the user-level gate.
 - [ ] 4. Core knowledge skills (`modules`, `patterns`, `testing`, `api`, `security`, `delivery`) + hint hooks; eval suites with near-miss negatives.
 - [ ] 5. `scan-workspace` + the workspace part of `SessionStart`.
@@ -38,4 +35,4 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
 
 ## Resume here
 
-Step 2, the Profile loader. First ask the open YAML question above, then test-first from SPEC 2.5 and 6.1.
+Step 2, the Profile loader, test-first from SPEC 2.5 and 6.1 (files are JSON, see Build decisions).

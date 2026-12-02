@@ -1,0 +1,42 @@
+{
+  "$comment": "Go settings for the toolkit's hook scripts; merged per key over core/settings.json.",
+  "tdd_gate": {
+    "test_commands": {
+      "go": [
+        "go test"
+      ]
+    },
+    "production_globs": {
+      "go": [
+        "**/*.go"
+      ]
+    },
+    "never_blocked_globs": {
+      "go": [
+        "**/*_test.go",
+        "**/*.gen.go",
+        "**/migrations/**",
+        "go.mod",
+        "go.sum"
+      ]
+    }
+  },
+  "acceptance_lock": {
+    "globs": {
+      "go": [
+        "**/acceptance_*_test.go"
+      ]
+    }
+  },
+  "mutation_gate": {
+    "$comment": "Flag names: verify against the pinned Gremlins version when building.",
+    "commands": {
+      "go": "gremlins unleash --diff --threshold-efficacy 80"
+    }
+  },
+  "opengrep": {
+    "rules": {
+      "go": ".toolkit/opengrep/go"
+    }
+  }
+}

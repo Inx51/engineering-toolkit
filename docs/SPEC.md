@@ -77,23 +77,26 @@ engineering-toolkit/
 
 Source: 29, 30 Q2, Q3, Q7, Q9, Q12.
 
-A **Profile** is a folder of prose instructions for the model, plus an optional `settings.yaml` for the hook scripts. Plugins hold capabilities; Profiles hold content: principles and a project's conventions (environments, naming, tags, CI platform, tool choices).
+A **Profile** is a folder of prose instructions for the model, plus an optional `settings.json` for the hook scripts. Plugins hold capabilities; Profiles hold content: principles and a project's conventions (environments, naming, tags, CI platform, tool choices).
 
 ### 2.1 Which Profiles apply
 
-Each repo commits an ordered list in `.toolkit/profiles.yaml`:
+Each repo commits an ordered list in `.toolkit/profiles.json`:
 
-```yaml
-# .toolkit/profiles.yaml — read top to bottom; on the same topic the later one wins
-profiles:
-  - default                                                   # the Default group from the toolkit
-  - git: https://dev.azure.com/acme/platform/_git/profiles    # a shared system Profile
-    ref: v3                                                   # optional tag/branch/SHA
-    path: acme                                                # optional folder inside the repo
-  - path: .toolkit/profile                                    # this repo's project Profile
+```json
+{
+  "$comment": "Read top to bottom; on the same topic the later one wins.",
+  "profiles": [
+    "default",
+    { "git": "https://dev.azure.com/acme/platform/_git/profiles", "ref": "v3", "path": "acme" },
+    { "path": ".toolkit/profile" }
+  ]
+}
 ```
 
-- `default` first. `default` is a **Profile group**: `core`, `dotnet`, `go`, `frontend`, `kubernetes`, `bicep` in that fixed order (`plugins/toolkit/profiles/default/group.yaml`); a stack Profile whose plugin is disabled is skipped. Single stack Profiles may be listed instead (`default/dotnet`).
+`default` is the Default group from the toolkit; a `git` entry is a shared system Profile (`ref`: optional tag/branch/SHA, `path`: optional folder inside that repo); a `path` entry is relative to the repo root (here the project Profile).
+
+- `default` first. `default` is a **Profile group**: `core`, `dotnet`, `go`, `frontend`, `kubernetes`, `bicep` in that fixed order (`plugins/toolkit/profiles/default/group.json`); a stack Profile whose plugin is disabled is skipped. Single stack Profiles may be listed instead (`default/dotnet`).
 - Entries are a git URL (optional `ref`, `path`) or a relative path; never an absolute path. *Rule*
 - A repo without a list gets `default` only.
 - A system's shared Profile (system-wide answers: environments, CI platform, IdP, …) lives in one place and is referenced by URL; repo-only answers go into the project Profile `.toolkit/profile/` (34).
@@ -105,37 +108,37 @@ profiles:
 - **When it is unclear which instruction applies, the agent asks the user** before acting.
 - The Reviewer cites principle ID and the Profile it came from.
 
-### 2.3 Prose or `settings.yaml`
+### 2.3 Prose or `settings.json`
 
 | Put it in… | When | Example |
 |---|---|---|
 | **Prose** (`*.md`) | The model reads it: principles, conventions, answers to per-project questions | "Overrides DLV-04: this system deploys to `dev` and `prod` only." |
-| **`settings.yaml`** | A script reads it: hook on/off, thresholds, commands, globs | `mutation_gate.threshold: 70` |
+| **`settings.json`** | A script reads it: hook on/off, thresholds, commands, globs | `"mutation_gate": { "threshold": 70 }` |
 
-If both the model and a hook need a fact, the prose says what and why, and `settings.yaml` holds the value the script uses; a change touches both in one commit.
+If both the model and a hook need a fact, the prose says what and why, and `settings.json` holds the value the script uses; a change touches both in one commit.
 
-`settings.yaml` merges **per key** in list order (maps merge, scalars and lists are replaced by the later value). Keys are documented in section 6. Example, a spike repo turning the gates off:
+`settings.json` merges **per key** in list order (objects merge, scalars and arrays are replaced by the later value). Keys that several stacks contribute to are objects keyed by stack (`test_commands.dotnet`, `never_blocked_globs.core`), so a stack adds its entry and a later Profile can replace one stack's array. Script-read files are JSON (build decision 2026-12-02: Node has no YAML parser and an installed plugin gets no `npm install`); a `$comment` key, ignored by every script, carries the reason a comment would. Keys are documented in section 6. Example, a spike repo turning the gates off:
 
-```yaml
-# .toolkit/profile/settings.yaml
-tdd_gate:
-  enabled: false        # spike repo, see PROFILE.md: "Overrides TST-03: …"
-mutation_gate:
-  enabled: false
+```json
+{
+  "$comment": "Spike repo, see PROFILE.md: Overrides TST-03.",
+  "tdd_gate": { "enabled": false },
+  "mutation_gate": { "enabled": false }
+}
 ```
 
 ### 2.4 Profile folder shape
 
 - A **stack Profile** (the Default ones) is a folder named after its stack; each `*.md` is an area (`core/api.md`, `dotnet/web.md`); `PROFILE.md` holds stack-wide prose.
-- Any other Profile (shared, project) is laid out as `{stack}/{area}.md` or `{stack}.md` (stack-wide), plus `PROFILE.md` for prose without a stack, `profile.yaml` (`name`, `prefix`) and an optional `settings.yaml` and `learning-log.md`.
+- Any other Profile (shared, project) is laid out as `{stack}/{area}.md` or `{stack}.md` (stack-wide), plus `PROFILE.md` for prose without a stack, `profile.json` (`name`, `prefix`) and an optional `settings.json` and `learning-log.md`.
 
 ```
 .toolkit/profile/
-  profile.yaml          # name: mailer, prefix: MLR
+  profile.json          # { "name": "mailer", "prefix": "MLR" }
   PROFILE.md            # prose without a stack (environments, CI platform, …)
   dotnet/web.md         # "Overrides NET-62: …"
   kubernetes.md
-  settings.yaml
+  settings.json
 ```
 
 ### 2.5 The loader and the cache
@@ -145,7 +148,7 @@ The Profile loader (a `SessionStart` hook script, section 6.1) resolves the list
 - `.toolkit/cache/profile/{stack}/{area}.md`: that area's file from every listed Profile, in list order, each part headed `<!-- Profile: {name} ({source}@{sha}) -->`. Stacks without areas (`go`, `frontend`, `kubernetes`, `bicep`) are concatenated whole, `PROFILE.md` included, into one file `{stack}.md` (30 Q12).
 - `.toolkit/cache/profile/{stack}/general.md`: each Profile's `PROFILE.md` / `{stack}.md` for that stack.
 - `.toolkit/cache/profile/project.md`: prose without a stack (shared and project `PROFILE.md`).
-- `.toolkit/cache/settings.yaml`: the merged settings.
+- `.toolkit/cache/settings.json`: the merged settings.
 - `.toolkit/cache/profile/index.md`: the Profile list plus every principle's ID and title, per file; this is what `SessionStart` injects (under ~10k chars; if longer, only the file list).
 
 Knowledge skills tell the model which cache files to read before acting (section 5); the Reviewer reads the files of the areas it reviews.
@@ -170,12 +173,12 @@ Source: 15, 22, 29, 30 Q2, Q3.
 
 ```
 {repo}/.toolkit/
-  profiles.yaml           # committed: the ordered Profile list
+  profiles.json           # committed: the ordered Profile list
   profile/                # committed: the project Profile
   opengrep/{stack}/       # committed: Opengrep rules written by init
   .gitignore              # committed, contains: cache/
   cache/                  # never committed; disposable and regenerable
-    profile/…  settings.yaml         # loader output (2.5)
+    profile/…  settings.json         # loader output (2.5)
     profiles/{hash}/                 # fetched git Profiles
     tdd/{session}.json               # TDD gate state
     review.json                      # last reviewed SHA, push-reminder flag
@@ -329,7 +332,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 ### 5.11 `toolkit:create-profile`
 
 - **Description** (slash only): "Creates a shared Profile (personal, team or customer). Use with /toolkit:create-profile."
-- **Behaviour**: asks name, ID prefix and location (a git repo or path); scaffolds `profile.yaml`, `PROFILE.md`, empty `settings.yaml`; asks the system-wide convention questions (34) with scan values as defaults; offers to add it to the current repo's `profiles.yaml` (after `default`, before the project Profile); commits in the Profile's repo.
+- **Behaviour**: asks name, ID prefix and location (a git repo or path); scaffolds `profile.json`, `PROFILE.md`, empty `settings.json`; asks the system-wide convention questions (34) with scan values as defaults; offers to add it to the current repo's `profiles.json` (after `default`, before the project Profile); commits in the Profile's repo.
 - **Evals**: + "/toolkit:create-profile" → asks name, prefix, location first + run in a repo with an existing list → inserts before `.toolkit/profile` + prefix already used by a listed Profile → asks for another − "make a profile page component" → not triggered.
 
 ### 5.12 `toolkit:init`
@@ -338,7 +341,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 - **Steps** (34, 25):
   1. Scan the repo (stacks, role, CI remote, existing tools and config).
   2. Show **one list** of every question for the repo's role, each with a default; scan findings marked as found and not asked; "decide later" allowed. Questions: app repo: stacks (found + planned, frontend framework), tools per concern + third-party security tools, CI platform, flag library + source, environments, IdP, secret mechanism, registry, cluster type + auth, build agents, telemetry destination, broker transport, frontend styling, CMS. Kubernetes repo: tools, CI platform, environments, secret mechanism, cluster type + auth, build agents. Bicep repo: tools, CI platform, environments, environment → subscription mapping, tag convention, build agents. Defaults: provider-specific only when the scan finds the provider (*Rule*); see 34 for the list. System-wide answers go into the shared Profile and are reused; nothing recorded is asked again.
-  3. Write `profiles.yaml`, the project Profile, `.toolkit/.gitignore`, config from the stack plugins' templates (via their Scaffolder), Opengrep rules into `.toolkit/opengrep/{stack}/`, `settings.yaml`, and the build pipeline (build, tests, secret scan, dependency audit, OpenAPI drift + breaking change, image build + scan). Never application code.
+  3. Write `profiles.json`, the project Profile, `.toolkit/.gitignore`, config from the stack plugins' templates (via their Scaffolder), Opengrep rules into `.toolkit/opengrep/{stack}/`, `settings.json`, and the build pipeline (build, tests, secret scan, dependency audit, OpenAPI drift + breaking change, image build + scan). Never application code.
   4. Tools: per chosen tool, show reason, official link, pinned version; install nothing without consent (TLS-02). Wire opted-in third-party security tools to the agent (MCP entry, CLI or API) when possible.
   5. Existing repo: run each chosen tool once, show violations per rule; zero → error directly; the rest asked one by one: enforce now (own commits) or defer (TLS-08). Report missing code baseline items; per item: scaffold now / defer / handle it myself.
   6. Commit. On an empty repo, offer the Advisor.
@@ -377,24 +380,24 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 
 ## 6. Hooks
 
-All hooks ship in `toolkit/hooks/hooks.json` (hint hooks in each plugin), are stack-neutral scripts, read `.toolkit/cache/settings.yaml` (built by the loader) and do nothing when their key has `enabled: false`. When a hook's tool is missing it lets the action through and the agent tells the user once per session with the catalogue's install hint, except the secret scan (TLS-07). A `PreToolUse` deny uses `permissionDecision: "deny"` with the reason; "ask" uses `permissionDecision: "ask"`.
+All hooks ship in `toolkit/hooks/hooks.json` (hint hooks in each plugin), are stack-neutral scripts, read `.toolkit/cache/settings.json` (built by the loader) and do nothing when their key has `enabled: false`. When a hook's tool is missing it lets the action through and the agent tells the user once per session with the catalogue's install hint, except the secret scan (TLS-07). A `PreToolUse` deny uses `permissionDecision: "deny"` with the reason; "ask" uses `permissionDecision: "ask"`.
 
 ### 6.1 Profile loader + workspace (`SessionStart`)
 
 - **Matcher**: `startup|resume|clear|compact`.
-- **Effect**: per repo in reach (the repo, or each repo under a workspace root): resolve `profiles.yaml` (none → `default`), fetch git Profiles into `cache/profiles/` (fetch only when the `ref` moved or on first use; offline → last fetched copy, with a one-line warning), skip stack Profiles of disabled plugins, write the cache (2.5). Inject: each repo's `index.md` + the workspace `workspace.md` + a one-line list of repos whose HEAD changed since the last scan (only the systems list + path if over ~8,000 chars). No workspace cache → injects no workspace part.
+- **Effect**: per repo in reach (the repo, or each repo under a workspace root): resolve `profiles.json` (none → `default`), fetch git Profiles into `cache/profiles/` (fetch only when the `ref` moved or on first use; offline → last fetched copy, with a one-line warning), skip stack Profiles of disabled plugins, write the cache (2.5). Inject: each repo's `index.md` + the workspace `workspace.md` + a one-line list of repos whose HEAD changed since the last scan (only the systems list + path if over ~8,000 chars). No workspace cache → injects no workspace part.
 - **Settings**: none (always on).
 
 ### 6.2 Skill hints (`UserPromptSubmit`, one per plugin)
 
-- **Effect**: keyword match on the prompt; injects one line, e.g. "toolkit hint: this may need the `toolkit:api` skill". Keywords in the plugin (`hooks/hints.yaml`), e.g. `toolkit`: module, contract, consumer, event, outbox, repository, result, endpoint, status code, flag, auth, permission, secret, log, trace, pipeline, deploy, Dockerfile, test, mutation; `toolkit-dotnet`: .NET, C#, EF, Aspire, csproj; `toolkit-go`: Go, golang, go.mod; `toolkit-frontend`: page, component, Svelte, React, Vue, Playwright; `toolkit-infra`: overlay, Kustomize, manifest, pod, Bicep, resource group.
+- **Effect**: keyword match on the prompt; injects one line, e.g. "toolkit hint: this may need the `toolkit:api` skill". Keywords in the plugin (`hooks/hints.json`), e.g. `toolkit`: module, contract, consumer, event, outbox, repository, result, endpoint, status code, flag, auth, permission, secret, log, trace, pipeline, deploy, Dockerfile, test, mutation; `toolkit-dotnet`: .NET, C#, EF, Aspire, csproj; `toolkit-go`: Go, golang, go.mod; `toolkit-frontend`: page, component, Svelte, React, Vue, Playwright; `toolkit-infra`: overlay, Kustomize, manifest, pod, Bicep, resource group.
 - **Settings**: none. A disabled plugin gives no hints.
 
 ### 6.3 TDD gate (`PostToolUse` Bash + `PreToolUse` Write|Edit|MultiEdit|NotebookEdit|Bash)
 
 - **Records** (`PostToolUse` Bash): a command matching `tdd_gate.test_commands.*` → red or green from its output (one-line patterns per runner) into `.toolkit/cache/tdd/{session}.json`. The exact command `echo <refactor_marker>` on its own opens a refactor after green.
-- **Blocks** (`PreToolUse`): a write to a file matching `tdd_gate.production_globs.*` and not `never_blocked_globs` is denied unless the last run was red, or a refactor is open after green; a refactor must end in a green run. For Bash only real write targets count (`>`, `>>`, `tee`, `sed -i`, `cp`/`mv` destinations); paths in shell variables are treated as production code.
-- **Settings** (`tdd_gate`): `enabled`, `refactor_marker`, `test_commands.{stack}`, `production_globs.{stack}`, `never_blocked_globs`.
+- **Blocks** (`PreToolUse`): a write to a file matching `tdd_gate.production_globs.*` and not `never_blocked_globs.*` is denied unless the last run was red, or a refactor is open after green; a refactor must end in a green run. For Bash only real write targets count (`>`, `>>`, `tee`, `sed -i`, `cp`/`mv` destinations); paths in shell variables are treated as production code.
+- **Settings** (`tdd_gate`): `enabled`, `refactor_marker`, `test_commands.{stack}`, `production_globs.{stack}`, `never_blocked_globs.{stack}`.
 - Source: 05 (amended by 24), TST-03; the user-level `~/.claude/hooks/tdd_gate.py` and its pipe tests are the starting point.
 
 ### 6.4 Acceptance-test lock (`PreToolUse` Write|Edit|MultiEdit)
@@ -473,9 +476,9 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | Renovate | scheduled pipeline | `renovate.json` | DLV-13 |
 | Pipeline config (init) | CI | pipeline YAML | DLV-01, DLV-02, DLV-05, DLV-06, DLV-08, FE-11, FE-22 |
 | OpenAPI drift + oasdiff | CI | pipeline | API-02, API-06, NET-60, GO-40 |
-| TDD gate | hook (6.3) | `settings.yaml` `tdd_gate` | TST-01, TST-03, TST-04, FE-40 |
-| Acceptance-test lock | hook (6.4) | `settings.yaml` `acceptance_lock` | TST-02 |
-| Mutation gate | hook (6.5), CI | `settings.yaml` `mutation_gate` | TST-11, NET-84, GO-51 |
+| TDD gate | hook (6.3) | `settings.json` `tdd_gate` | TST-01, TST-03, TST-04, FE-40 |
+| Acceptance-test lock | hook (6.4) | `settings.json` `acceptance_lock` | TST-02 |
+| Mutation gate | hook (6.5), CI | `settings.json` `mutation_gate` | TST-11, NET-84, GO-51 |
 | Tests themselves (acceptance, framework, validation) | `test`, CI | — | API-04, API-05, API-12, API-13, OBS-05, MSG-05, MSG-09, MSG-12, MSG-13, NET-53, NET-61, NET-83, GO-04, SEC-02 (401 per endpoint) |
 | Plugin contents / catalogue review | plugin repo CI | — | TLS-01, TLS-02, TLS-03, NET-47 |
 | Committed config + project Profile | — | Profile overrides with config comments | TLS-04, TLS-05, TLS-08, NET-45 |
@@ -501,7 +504,7 @@ Everything installs from git; no absolute paths in committed config; per-machine
 Each step ends with its evals or tests green; everything test-first.
 
 1. **Marketplace skeleton**: `marketplace.json`, five empty plugins with `plugin.json` and README stubs; the Default Profile group in `plugins/toolkit/profiles/default/`.
-2. **Profile loader** (6.1): `profiles.yaml` resolution, git fetch, concatenation into the cache, settings merge, index; tested on fixtures (single repo, multi-repo root, overrides, disabled plugin, offline).
+2. **Profile loader** (6.1): `profiles.json` resolution, git fetch, concatenation into the cache, settings merge, index; tested on fixtures (single repo, multi-repo root, overrides, disabled plugin, offline).
 3. **Process hooks**: TDD gate (port `~/.claude/hooks/tdd_gate.py` with its pipe tests), acceptance lock, mutation gate, secret scan, then remove the user-level gate.
 4. **Core knowledge skills** (5.1–5.6) + hint hooks; eval suites with near-miss negatives.
 5. **`scan-workspace`** + workspace part of `SessionStart`.
@@ -519,7 +522,7 @@ Each step ends with its evals or tests green; everything test-first.
 - **Multi-repo root**: how a session at a workspace root applies each repo's Profiles (file path → repo in the skills, or Claude Code's nested instruction loading) (29).
 - **`skills:` preload across plugins**: whether the `reviewer` agent can preload skills from another, possibly disabled, plugin; if not, it reads the cache files directly (13).
 - **`paths`-scoped skills**: whether they cost context before a match (01).
-- **Mutation tool flags**: Stryker.NET `--since` / `--break-at`, StrykerJS `--incremental`, Gremlins `--diff` / `--threshold-efficacy` against the pinned versions (`settings.yaml` comments).
+- **Mutation tool flags**: Stryker.NET `--since` / `--break-at`, StrykerJS `--incremental`, Gremlins `--diff` / `--threshold-efficacy` against the pinned versions (`settings.json` comments).
 - **golangci-lint linter names** for GO-14, GO-15 (`gochecknoglobals`, `gochecknoinits`) and the rest of section 8's Go row.
 - **Go flag provider** for the OpenFeature SDK when no provider is chosen (33).
 - **Hook output formats**: `permissionDecision` "ask"/"deny" and `PostToolUse` `decision: "block"` against the Claude Code version in use; hook timeout for mutation runs.

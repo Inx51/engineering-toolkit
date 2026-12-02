@@ -20,7 +20,7 @@ Source: 05, 25
 Tier: Rule
 The agent: (1) lists the scenarios and lets the user edit them; (2) runs each new test and shows it **red** before making it green; (3) writes no production code without a failing test. A red acceptance test never licenses writing all the code behind it: every inner behaviour gets its own failing unit test first. Each red and green is shown (or committed). Generated code follows the same rule.
 Why: the agent broke the loop when it was only instructed; the gate makes it mechanical.
-Check: TDD gate hook (`settings.yaml` `tdd_gate`).
+Check: TDD gate hook (`settings.json` `tdd_gate`).
 Source: 05 (amended by 24), 11
 
 ### TST-04 Refactor freely under green
@@ -82,5 +82,5 @@ Source: 05
 Tier: Default
 Each red-green-refactor cycle runs mutation testing (red → green → mutate → refactor → commit) on the production files the cycle changed, with **unit tests only**. Below an 80 % mutation score on changed code, the run fails. Each surviving mutant is killed with a new test (test-first; its red is the killed mutant, named in the commit) or listed with a reason (equivalent mutant, log text). Excluded: code only acceptance tests reach (adapters, wiring), generated code, generated logging, program/registration code. Where the stack has no mutation tool, it is skipped and the agent **tells the user**. CI runs it on every push build for the production files changed since the last green build.
 Why: coverage says a line ran; mutation says a test would notice it breaking.
-Check: mutation gate hook (`settings.yaml` `mutation_gate`); CI step.
+Check: mutation gate hook (`settings.json` `mutation_gate`); CI step.
 Source: 05 (amended by 24), 25, 30 Q5

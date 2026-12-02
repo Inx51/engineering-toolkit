@@ -4,7 +4,7 @@ The language-neutral principles of the Default group: **what** to do and **why**
 
 ## How to read a Profile
 
-- Profiles are read in the repo's listed order (`.toolkit/profiles.yaml`). On the same topic, the Profile read **last wins**, whatever the tier. A later Profile names what it replaces: `Overrides MOD-03: …` or `Retires MOD-03: <reason>`.
+- Profiles are read in the repo's listed order (`.toolkit/profiles.json`). On the same topic, the Profile read **last wins**, whatever the tier. A later Profile names what it replaces: `Overrides MOD-03: …` or `Retires MOD-03: <reason>`.
 - When it is unclear which instruction applies, **ask the user** before acting.
 - Every principle has a heading ID (`### {AREA}-{nn} Title`), never reused, and these fields:
   - **Tier**: *Rule* (always; the Reviewer flags every violation), *Default* (unless there is a stated reason, written next to the deviation), *Preference* (taste; at most a note, never blocking).
