@@ -84,3 +84,14 @@ test('Given_an_absolute_path_entry_When_loading_Then_it_is_rejected_with_a_warni
   assert.deepEqual(listedProfiles(index), ['default/core']);
   assert.match(index, /^Warning: .*\/home\/someone\/profile.*absolute/m);
 });
+
+test('Given_the_default_group_When_loading_Then_each_area_file_is_cached_under_its_Profile_header', async () => {
+  const repo = await newRepo();
+  const source = await readFile(join(pluginRoot, 'profiles/default/core/api.md'), 'utf8');
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
+  assert.match(cached, /^<!-- Profile: default\/core \(toolkit@\S+\) -->\n/);
+  assert.ok(cached.includes(source));
+});
