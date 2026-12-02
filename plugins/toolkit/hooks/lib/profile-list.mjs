@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import { readJson, readTextIfExists } from './files.mjs';
 import { fetchGitProfile } from './git-profiles.mjs';
 
@@ -38,12 +38,25 @@ const headOf = (cwd) => {
   }
 };
 
+const isInside = (base, path) => {
+  const rel = relative(base, resolve(base, path));
+  return !rel.startsWith('..') && !isAbsolute(rel);
+};
+
+/** The Profile folder `path` names inside `base`, or undefined (with a warning) when it leaves `base`. */
+const confined = (base, path, warnings) => {
+  if (isInside(base, path)) return join(base, path);
+  warnings.push(`Profile path ${path} skipped: it points outside its repo.`);
+  return undefined;
+};
+
 const pathProfile = async (cwd, entry, warnings) => {
   if (isAbsolute(entry.path)) {
     warnings.push(`Profile path ${entry.path} skipped: entries must be relative to the repo root, never absolute.`);
     return [];
   }
-  const dir = join(cwd, entry.path);
+  const dir = confined(cwd, entry.path, warnings);
+  if (dir === undefined) return [];
   const { name } = await readJson(join(dir, 'profile.json'));
   return [{ name, source: `repo@${headOf(cwd)}`, dir }];
 };
@@ -52,7 +65,8 @@ const gitProfile = async (cwd, entry, warnings) => {
   const fetched = fetchGitProfile(cwd, entry, warnings);
   if (fetched === undefined) return [];
   const { dir: clone, sha } = fetched;
-  const dir = join(clone, entry.path ?? '');
+  const dir = confined(clone, entry.path ?? '', warnings);
+  if (dir === undefined) return [];
   const { name } = await readJson(join(dir, 'profile.json'));
   return [{ name, source: `${entry.git}@${sha}`, dir }];
 };

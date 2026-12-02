@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadProfiles } from '../plugins/toolkit/hooks/lib/profile-loader.mjs';
 
@@ -385,4 +385,25 @@ test('Given_git_entries_whose_url_or_ref_start_with_a_dash_When_loading_Then_git
   const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
   assert.deepEqual(listedProfiles(index), ['default/core']);
   assert.equal(index.split('\n').filter((line) => /^Warning: .*must not start with "-"/.test(line)).length, 2);
+});
+
+test('Given_entries_whose_path_leaves_their_repo_When_loading_Then_they_are_skipped_with_a_warning', async () => {
+  const repo = await newRepo();
+  const outside = join(repo, '..', `${basename(repo)}-outside`);
+  await mkdir(join(outside, 'core'), { recursive: true });
+  await writeFile(join(outside, 'profile.json'), JSON.stringify({ name: 'outside', prefix: 'OUT' }));
+  await writeFile(join(outside, 'core/api.md'), '### OUT-01 Should never load\n');
+  const { url } = await newSharedProfileRepo('content\n');
+  await listing(repo, [
+    'default/core',
+    { path: `../${basename(outside)}` },
+    { git: url, path: `../../../${basename(outside)}` },
+  ]);
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.deepEqual(listedProfiles(index), ['default/core']);
+  assert.ok(!index.includes('OUT-01'));
+  assert.equal(index.split('\n').filter((line) => /^Warning: .*outside its repo/.test(line)).length, 2);
 });
