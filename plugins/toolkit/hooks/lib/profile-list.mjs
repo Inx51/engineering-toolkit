@@ -49,7 +49,9 @@ const pathProfile = async (cwd, entry, warnings) => {
 };
 
 const gitProfile = async (cwd, entry, warnings) => {
-  const { dir: clone, sha } = fetchGitProfile(cwd, entry, warnings);
+  const fetched = fetchGitProfile(cwd, entry, warnings);
+  if (fetched === undefined) return [];
+  const { dir: clone, sha } = fetched;
   const dir = join(clone, entry.path ?? '');
   const { name } = await readJson(join(dir, 'profile.json'));
   return [{ name, source: `${entry.git}@${sha}`, dir }];

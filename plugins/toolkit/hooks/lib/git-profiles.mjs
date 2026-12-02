@@ -15,6 +15,16 @@ const clone = (cwd, entry, dir) => {
   if (entry.ref) git(dir, 'checkout', '--quiet', entry.ref);
 };
 
+const tryClone = (cwd, entry, dir, warnings) => {
+  try {
+    clone(cwd, entry, dir);
+    return true;
+  } catch {
+    warnings.push(`Profile ${entry.git} unreachable and never fetched: skipped.`);
+    return false;
+  }
+};
+
 /** The commit `ref` (or the default branch) points at upstream; undefined for a SHA, which never moves. */
 const upstreamCommitOf = (dir, { git: url, ref }) => {
   const lines = git(dir, 'ls-remote', url, ref ?? 'HEAD', `${ref ?? 'HEAD'}^{}`).split('\n').filter(Boolean);
@@ -35,10 +45,10 @@ const followMovedRef = (entry, dir, warnings) => {
   git(dir, 'checkout', '--quiet', '--detach', upstream);
 };
 
-/** Fetches a git Profile into the repo's cache; returns the clone folder and the short SHA checked out. */
+/** Fetches a git Profile into the repo's cache; returns the clone folder and the short SHA checked out, or undefined when it can't be had. */
 export const fetchGitProfile = (cwd, entry, warnings) => {
   const dir = cloneDirOf(cwd, entry);
   if (existsSync(dir)) followMovedRef(entry, dir, warnings);
-  else clone(cwd, entry, dir);
+  else if (!tryClone(cwd, entry, dir, warnings)) return undefined;
   return { dir, sha: git(dir, 'rev-parse', '--short', 'HEAD') };
 };
