@@ -171,3 +171,12 @@ test('Given_a_project_Profile_with_prose_without_a_stack_When_loading_Then_it_is
   const cached = await readFile(join(repo, '.toolkit/cache/profile/project.md'), 'utf8');
   assert.match(cached, /^<!-- Profile: mailer \(repo@\w+\) -->\nEnvironments: dev, prod\.\n$/);
 });
+
+test('Given_a_project_Profile_with_a_learning_log_When_loading_Then_the_log_is_not_cached', async () => {
+  const repo = await newRepo();
+  await writeProjectProfile(repo, { 'learning-log.md': '2026-12-02: why NET-04.\n' });
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  await assert.rejects(stat(join(repo, '.toolkit/cache/profile/learning-log')), { code: 'ENOENT' });
+});

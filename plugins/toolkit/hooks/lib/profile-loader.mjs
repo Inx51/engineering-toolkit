@@ -72,9 +72,12 @@ const stackDirsOf = async (profile) => {
   return entries.filter((entry) => entry.isDirectory()).map((entry) => ({ stack: entry.name, dir: join(profile.dir, entry.name) }));
 };
 
+const notStackFiles = new Set(['learning-log.md']);
+
 const stackWideFilesOf = async (profile) => {
   if (profile.stack) return [{ stack: profile.stack, path: join(profile.dir, 'PROFILE.md') }];
-  return (await markdownIn(profile.dir)).map((file) => ({
+  const stackFiles = (await markdownIn(profile.dir)).filter((file) => !notStackFiles.has(file.name));
+  return stackFiles.map((file) => ({
     stack: file.name.slice(0, -'.md'.length),
     path: join(profile.dir, file.name),
   }));
