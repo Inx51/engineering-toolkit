@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -41,4 +41,15 @@ test('Given_a_session_start_in_a_repo_When_the_hook_runs_Then_it_injects_the_ind
   const output = JSON.parse(result.stdout).hookSpecificOutput;
   assert.equal(output.hookEventName, 'SessionStart');
   assert.match(output.additionalContext, /^- default\/core\n- default\/dotnet\n\n/m);
+});
+
+test('Given_the_toolkit_installed_from_git_When_the_hook_runs_Then_Default_parts_name_its_commit', async () => {
+  const home = await fakeHome();
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-repo-'));
+  execFileSync('git', ['init', '--quiet'], { cwd: repo });
+
+  runHook(home, repo);
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
+  assert.match(cached, /^<!-- Profile: default\/core \(toolkit@abc1234\) -->/);
 });
