@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -42,4 +42,15 @@ test('Given_the_go_plugin_disabled_When_loading_Then_the_go_Profile_is_skipped',
   const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
   assert.ok(!listedProfiles(index).includes('default/go'));
   assert.equal(listedProfiles(index).length, 5);
+});
+
+test('Given_a_list_naming_one_default_stack_When_loading_Then_only_that_stack_is_read', async () => {
+  const repo = await newRepo();
+  await mkdir(join(repo, '.toolkit'));
+  await writeFile(join(repo, '.toolkit/profiles.json'), JSON.stringify({ profiles: ['default/dotnet'] }));
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.deepEqual(listedProfiles(index), ['default/dotnet']);
 });
