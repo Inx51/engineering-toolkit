@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -135,4 +135,17 @@ test('Given_a_stack_wide_file_in_a_project_Profile_When_loading_Then_it_follows_
   const cached = await readFile(join(repo, '.toolkit/cache/profile/dotnet/general.md'), 'utf8');
   assert.ok(cached.startsWith(`<!-- Profile: default/dotnet (toolkit@local) -->\n${stackWide}`));
   assert.match(cached, /<!-- Profile: mailer \(repo@\w+\) -->\nOverrides NET-01: \.NET 11\.\n$/);
+});
+
+test('Given_a_stack_without_areas_When_loading_Then_it_is_cached_whole_in_one_stack_file', async () => {
+  const repo = await newRepo();
+  const goDir = join(pluginRoot, 'profiles/default/go');
+  const stackWide = await readFile(join(goDir, 'PROFILE.md'), 'utf8');
+  const principles = await readFile(join(goDir, 'principles.md'), 'utf8');
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/go.md'), 'utf8');
+  assert.equal(cached, `<!-- Profile: default/go (toolkit@local) -->\n${stackWide}\n${principles}`);
+  await assert.rejects(stat(join(repo, '.toolkit/cache/profile/go')), { code: 'ENOENT' });
 });

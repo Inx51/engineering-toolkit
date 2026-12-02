@@ -4,18 +4,26 @@ import { isAbsolute, join } from 'node:path';
 
 const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'));
 
-const defaultStack = (pluginRoot, stack) => ({
-  name: `default/${stack}`,
+const defaultStack = (pluginRoot, { path, areas }) => ({
+  name: `default/${path}`,
   source: 'toolkit@local',
-  dir: join(pluginRoot, 'profiles/default', stack),
-  stack,
+  dir: join(pluginRoot, 'profiles/default', path),
+  stack: path,
+  areas: areas ?? true,
 });
 
-const defaultGroup = async (pluginRoot, isPluginEnabled) => {
-  const group = await readJson(join(pluginRoot, 'profiles/default/group.json'));
-  return group.profiles
-    .filter((profile) => isPluginEnabled(profile.plugin))
-    .map((profile) => defaultStack(pluginRoot, profile.path));
+const defaultStacks = async (pluginRoot) =>
+  (await readJson(join(pluginRoot, 'profiles/default/group.json'))).profiles;
+
+const defaultGroup = async (pluginRoot, isPluginEnabled) =>
+  (await defaultStacks(pluginRoot))
+    .filter((stack) => isPluginEnabled(stack.plugin))
+    .map((stack) => defaultStack(pluginRoot, stack));
+
+const singleDefaultStack = async (pluginRoot, entry) => {
+  const path = entry.slice('default/'.length);
+  const stack = (await defaultStacks(pluginRoot)).find((candidate) => candidate.path === path);
+  return [defaultStack(pluginRoot, stack)];
 };
 
 const profileList = async (cwd) => {
@@ -47,7 +55,7 @@ const pathProfile = async (cwd, entry, warnings) => {
 
 const expand = async (entry, { cwd, pluginRoot, isPluginEnabled, warnings }) => {
   if (entry === 'default') return defaultGroup(pluginRoot, isPluginEnabled);
-  if (typeof entry === 'string') return [defaultStack(pluginRoot, entry.slice('default/'.length))];
+  if (typeof entry === 'string') return singleDefaultStack(pluginRoot, entry);
   return pathProfile(cwd, entry, warnings);
 };
 
@@ -72,7 +80,14 @@ const stackWideFilesOf = async (profile) => {
   }));
 };
 
+const wholeStackPartOf = async (profile) => {
+  const others = (await markdownIn(profile.dir)).map((file) => file.name).sort();
+  const texts = await Promise.all(['PROFILE.md', ...others].map((name) => readFile(join(profile.dir, name), 'utf8')));
+  return [{ target: `${profile.stack}.md`, text: headerOf(profile) + texts.join('\n') }];
+};
+
 const areaPartsOf = async (profile) => {
+  if (profile.areas === false) return wholeStackPartOf(profile);
   const parts = [];
   for (const { stack, path } of await stackWideFilesOf(profile)) {
     const content = await readFile(path, 'utf8');

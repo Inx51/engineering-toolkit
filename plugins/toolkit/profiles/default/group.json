@@ -1,5 +1,5 @@
 {
-  "$comment": "The Default Profile group (29, 25, 30 Q8). Read in this order; a stack whose plugin is disabled is skipped.",
+  "$comment": "The Default Profile group (29, 25, 30 Q8). Read in this order; a stack whose plugin is disabled is skipped. `areas: false`: the stack has no area files and is cached whole as {stack}.md (30 Q12).",
   "name": "default",
   "profiles": [
     {
@@ -12,19 +12,23 @@
     },
     {
       "path": "go",
-      "plugin": "toolkit-go"
+      "plugin": "toolkit-go",
+      "areas": false
     },
     {
       "path": "frontend",
-      "plugin": "toolkit-frontend"
+      "plugin": "toolkit-frontend",
+      "areas": false
     },
     {
       "path": "kubernetes",
-      "plugin": "toolkit-infra"
+      "plugin": "toolkit-infra",
+      "areas": false
     },
     {
       "path": "bicep",
-      "plugin": "toolkit-infra"
+      "plugin": "toolkit-infra",
+      "areas": false
     }
   ]
 }
