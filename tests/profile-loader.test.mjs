@@ -311,3 +311,20 @@ test('Given_a_fetched_git_Profile_whose_ref_has_not_moved_When_loading_again_The
   const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
   assert.ok(cached.endsWith('Overrides API-01: RPC only.\n'));
 });
+
+test('Given_a_fetched_git_Profile_whose_branch_moved_When_loading_again_Then_the_new_commit_is_used', async () => {
+  const repo = await newRepo();
+  const { source, url } = await newSharedProfileRepo('first\n');
+  git(source, 'branch', 'release');
+  await listing(repo, [{ git: url, ref: 'release', path: 'acme' }]);
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+  git(source, 'checkout', '--quiet', 'release');
+  await writeFile(join(source, 'acme/core/api.md'), 'second\n');
+  git(source, 'commit', '--quiet', '-am', 'second');
+  const moved = git(source, 'rev-parse', '--short', 'HEAD');
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
+  assert.equal(cached, `<!-- Profile: acme (${url}@${moved}) -->\nsecond\n`);
+});

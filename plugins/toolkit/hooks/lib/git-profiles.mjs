@@ -15,9 +15,24 @@ const clone = (cwd, entry, dir) => {
   if (entry.ref) git(dir, 'checkout', '--quiet', entry.ref);
 };
 
+/** The commit `ref` (or the default branch) points at upstream; undefined for a SHA, which never moves. */
+const upstreamCommitOf = (dir, { git: url, ref }) => {
+  const lines = git(dir, 'ls-remote', url, ref ?? 'HEAD', `${ref ?? 'HEAD'}^{}`).split('\n').filter(Boolean);
+  const peeled = lines.find((line) => line.endsWith('^{}')) ?? lines[0];
+  return peeled?.split('\t')[0];
+};
+
+const followMovedRef = (entry, dir) => {
+  const upstream = upstreamCommitOf(dir, entry);
+  if (upstream === undefined || upstream === git(dir, 'rev-parse', 'HEAD')) return;
+  git(dir, 'fetch', '--quiet', '--tags', 'origin');
+  git(dir, 'checkout', '--quiet', '--detach', upstream);
+};
+
 /** Fetches a git Profile into the repo's cache; returns the clone folder and the short SHA checked out. */
 export const fetchGitProfile = (cwd, entry) => {
   const dir = cloneDirOf(cwd, entry);
-  if (!existsSync(dir)) clone(cwd, entry, dir);
+  if (existsSync(dir)) followMovedRef(entry, dir);
+  else clone(cwd, entry, dir);
   return { dir, sha: git(dir, 'rev-parse', '--short', 'HEAD') };
 };
