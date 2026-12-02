@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -327,4 +327,19 @@ test('Given_a_fetched_git_Profile_whose_branch_moved_When_loading_again_Then_the
 
   const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
   assert.equal(cached, `<!-- Profile: acme (${url}@${moved}) -->\nsecond\n`);
+});
+
+test('Given_a_fetched_git_Profile_that_is_unreachable_When_loading_again_Then_the_last_copy_is_used_with_a_warning', async () => {
+  const repo = await newRepo();
+  const { source, url } = await newSharedProfileRepo('Overrides API-01: RPC only.\n');
+  await listing(repo, [{ git: url, ref: 'v1', path: 'acme' }]);
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+  await rename(source, `${source}-gone`);
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
+  assert.ok(cached.endsWith('Overrides API-01: RPC only.\n'));
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.equal(index.split('\n').filter((line) => line.startsWith('Warning:') && line.includes(url)).length, 1);
 });

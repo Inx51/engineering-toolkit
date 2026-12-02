@@ -22,17 +22,23 @@ const upstreamCommitOf = (dir, { git: url, ref }) => {
   return peeled?.split('\t')[0];
 };
 
-const followMovedRef = (entry, dir) => {
-  const upstream = upstreamCommitOf(dir, entry);
+const followMovedRef = (entry, dir, warnings) => {
+  let upstream;
+  try {
+    upstream = upstreamCommitOf(dir, entry);
+  } catch {
+    warnings.push(`Profile ${entry.git} unreachable: using the copy fetched at ${git(dir, 'rev-parse', '--short', 'HEAD')}.`);
+    return;
+  }
   if (upstream === undefined || upstream === git(dir, 'rev-parse', 'HEAD')) return;
   git(dir, 'fetch', '--quiet', '--tags', 'origin');
   git(dir, 'checkout', '--quiet', '--detach', upstream);
 };
 
 /** Fetches a git Profile into the repo's cache; returns the clone folder and the short SHA checked out. */
-export const fetchGitProfile = (cwd, entry) => {
+export const fetchGitProfile = (cwd, entry, warnings) => {
   const dir = cloneDirOf(cwd, entry);
-  if (existsSync(dir)) followMovedRef(entry, dir);
+  if (existsSync(dir)) followMovedRef(entry, dir, warnings);
   else clone(cwd, entry, dir);
   return { dir, sha: git(dir, 'rev-parse', '--short', 'HEAD') };
 };

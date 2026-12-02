@@ -48,8 +48,8 @@ const pathProfile = async (cwd, entry, warnings) => {
   return [{ name, source: `repo@${headOf(cwd)}`, dir }];
 };
 
-const gitProfile = async (cwd, entry) => {
-  const { dir: clone, sha } = fetchGitProfile(cwd, entry);
+const gitProfile = async (cwd, entry, warnings) => {
+  const { dir: clone, sha } = fetchGitProfile(cwd, entry, warnings);
   const dir = join(clone, entry.path ?? '');
   const { name } = await readJson(join(dir, 'profile.json'));
   return [{ name, source: `${entry.git}@${sha}`, dir }];
@@ -58,7 +58,7 @@ const gitProfile = async (cwd, entry) => {
 const expand = async (entry, { cwd, pluginRoot, isPluginEnabled, warnings }) => {
   if (entry === 'default') return defaultGroup(pluginRoot, isPluginEnabled);
   if (typeof entry === 'string') return singleDefaultStack(pluginRoot, entry);
-  if (entry.git) return gitProfile(cwd, entry);
+  if (entry.git) return gitProfile(cwd, entry, warnings);
   return pathProfile(cwd, entry, warnings);
 };
 
