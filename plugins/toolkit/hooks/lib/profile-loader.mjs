@@ -1,4 +1,5 @@
-import { writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeProfileCache } from './profile-cache.mjs';
 import { fittingIndexOf } from './profile-index.mjs';
@@ -8,12 +9,33 @@ import { settingsOf } from './settings-merge.mjs';
 const wholeStacksOf = async (pluginRoot) =>
   new Set((await defaultStacks(pluginRoot)).filter((stack) => stack.areas === false).map((stack) => stack.path));
 
-export const loadProfiles = async ({ cwd, pluginRoot, isPluginEnabled }) => {
+const loadRepo = async ({ cwd, pluginRoot, isPluginEnabled }) => {
   const warnings = [];
   const profiles = await resolveProfiles({ cwd, pluginRoot, isPluginEnabled, warnings });
   const cacheDir = join(cwd, '.toolkit/cache/profile');
   const files = await writeProfileCache(profiles, cacheDir, await wholeStacksOf(pluginRoot));
-  await writeFile(join(cacheDir, 'index.md'), fittingIndexOf(profiles, warnings, files));
+  const index = fittingIndexOf(profiles, warnings, files);
+  await writeFile(join(cacheDir, 'index.md'), index);
   const settings = await settingsOf(profiles);
   await writeFile(join(cwd, '.toolkit/cache/settings.json'), `${JSON.stringify(settings, null, 2)}\n`);
+  return index;
+};
+
+const isRepo = (dir) => existsSync(join(dir, '.git'));
+
+const childReposOf = async (dir) =>
+  (await readdir(dir, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() && isRepo(join(dir, entry.name)))
+    .map((entry) => entry.name)
+    .sort();
+
+/** Builds each reachable repo's cache (cwd, or every repo directly under it); returns the text to inject. */
+export const loadProfiles = async ({ cwd, pluginRoot, isPluginEnabled }) => {
+  if (isRepo(cwd)) return loadRepo({ cwd, pluginRoot, isPluginEnabled });
+  const parts = [];
+  for (const name of await childReposOf(cwd)) {
+    const index = await loadRepo({ cwd: join(cwd, name), pluginRoot, isPluginEnabled });
+    parts.push(`## Repo: ${name}\n\n${index}`);
+  }
+  return parts.join('\n');
 };

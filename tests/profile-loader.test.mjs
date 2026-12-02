@@ -407,3 +407,20 @@ test('Given_entries_whose_path_leaves_their_repo_When_loading_Then_they_are_skip
   assert.ok(!index.includes('OUT-01'));
   assert.equal(index.split('\n').filter((line) => /^Warning: .*outside its repo/.test(line)).length, 2);
 });
+
+test('Given_a_folder_holding_several_repos_When_loading_Then_each_repo_gets_its_own_cache_and_the_injected_text_names_each_list', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'toolkit-workspace-'));
+  for (const name of ['api', 'web']) {
+    await mkdir(join(root, name));
+    git(join(root, name), 'init', '--quiet');
+  }
+  await listing(join(root, 'web'), ['default/frontend']);
+
+  const injected = await loadProfiles({ cwd: root, pluginRoot, isPluginEnabled: allEnabled });
+
+  assert.equal(listedProfiles(await readFile(join(root, 'api/.toolkit/cache/profile/index.md'), 'utf8')).length, 6);
+  assert.deepEqual(listedProfiles(await readFile(join(root, 'web/.toolkit/cache/profile/index.md'), 'utf8')), ['default/frontend']);
+  assert.match(injected, /^## Repo: api$/m);
+  assert.match(injected, /^## Repo: web\n[\s\S]*- default\/frontend$/m);
+  await assert.rejects(stat(join(root, '.toolkit')), { code: 'ENOENT' });
+});
