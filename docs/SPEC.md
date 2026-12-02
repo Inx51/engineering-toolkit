@@ -149,7 +149,7 @@ The Profile loader (a `SessionStart` hook script, section 6.1) resolves the list
 - `.toolkit/cache/profile/{stack}/general.md`: each Profile's `PROFILE.md` / `{stack}.md` for that stack.
 - `.toolkit/cache/profile/project.md`: prose without a stack (shared and project `PROFILE.md`).
 - `.toolkit/cache/settings.json`: the merged settings.
-- `.toolkit/cache/profile/index.md`: the Profile list plus every principle's ID and title, per file; this is what `SessionStart` injects (under ~10k chars; if longer, only the file list).
+- `.toolkit/cache/profile/index.md`: the Profile list plus every principle's ID and title, per file; this is what `SessionStart` injects. It is a table of contents only: principles reach the model through the knowledge skills, which read the cache files. Over 10,000 chars it drops the titles (one line per file: `core/api.md: API-01, API-02, …`); still over, only the file list (build decision 2026-12-03: all six Default stacks with titles are ~10.9k).
 
 Knowledge skills tell the model which cache files to read before acting (section 5); the Reviewer reads the files of the areas it reviews.
 
