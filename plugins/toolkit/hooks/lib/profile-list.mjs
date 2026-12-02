@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { isAbsolute, join } from 'node:path';
 import { readJson, readTextIfExists } from './files.mjs';
+import { fetchGitProfile } from './git-profiles.mjs';
 
 export const defaultStacks = async (pluginRoot) =>
   (await readJson(join(pluginRoot, 'profiles/default/group.json'))).profiles;
@@ -47,9 +48,17 @@ const pathProfile = async (cwd, entry, warnings) => {
   return [{ name, source: `repo@${headOf(cwd)}`, dir }];
 };
 
+const gitProfile = async (cwd, entry) => {
+  const { dir: clone, sha } = fetchGitProfile(cwd, entry);
+  const dir = join(clone, entry.path ?? '');
+  const { name } = await readJson(join(dir, 'profile.json'));
+  return [{ name, source: `${entry.git}@${sha}`, dir }];
+};
+
 const expand = async (entry, { cwd, pluginRoot, isPluginEnabled, warnings }) => {
   if (entry === 'default') return defaultGroup(pluginRoot, isPluginEnabled);
   if (typeof entry === 'string') return singleDefaultStack(pluginRoot, entry);
+  if (entry.git) return gitProfile(cwd, entry);
   return pathProfile(cwd, entry, warnings);
 };
 

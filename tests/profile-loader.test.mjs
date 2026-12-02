@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadProfiles } from '../plugins/toolkit/hooks/lib/profile-loader.mjs';
 
 const pluginRoot = fileURLToPath(new URL('../plugins/toolkit/', import.meta.url));
@@ -263,4 +263,39 @@ test('Given_an_index_with_IDs_only_still_over_10000_chars_When_loading_Then_it_l
   assert.ok(index.length <= 10000, `index is ${index.length} chars`);
   assert.match(index, /^core\/mail\.md$/m);
   assert.ok(!index.includes('MLR-1'));
+});
+
+const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8' }).trim();
+
+const newSharedProfileRepo = async (apiText) => {
+  const source = await mkdtemp(join(tmpdir(), 'toolkit-shared-'));
+  git(source, 'init', '--quiet');
+  await mkdir(join(source, 'acme/core'), { recursive: true });
+  await writeFile(join(source, 'acme/profile.json'), JSON.stringify({ name: 'acme', prefix: 'ACME' }));
+  await writeFile(join(source, 'acme/core/api.md'), apiText);
+  git(source, 'add', '.');
+  git(source, 'commit', '--quiet', '-m', 'v1');
+  git(source, 'tag', 'v1');
+  return { source, url: pathToFileURL(source).href };
+};
+
+const listing = async (repo, profiles) => {
+  await mkdir(join(repo, '.toolkit'), { recursive: true });
+  await writeFile(join(repo, '.toolkit/profiles.json'), JSON.stringify({ profiles }));
+};
+
+test('Given_a_git_entry_with_ref_and_path_When_loading_first_Then_the_Profile_is_fetched_at_that_ref', async () => {
+  const repo = await newRepo();
+  const { source, url } = await newSharedProfileRepo('Overrides API-01: RPC only.\n');
+  const v1 = git(source, 'rev-parse', '--short', 'v1');
+  await writeFile(join(source, 'acme/core/api.md'), 'after v1\n');
+  git(source, 'commit', '--quiet', '-am', 'after v1');
+  await listing(repo, ['default/core', { git: url, ref: 'v1', path: 'acme' }]);
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
+  assert.ok(cached.endsWith(`<!-- Profile: acme (${url}@${v1}) -->\nOverrides API-01: RPC only.\n`));
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.deepEqual(listedProfiles(index), ['default/core', 'acme']);
 });
