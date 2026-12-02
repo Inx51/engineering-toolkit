@@ -1,0 +1,30 @@
+# Settings read by the toolkit's hook scripts (never by the model). A later Profile overrides per key.
+# Stack Profiles add their commands and globs under the same keys (e.g. tdd_gate.test_commands.dotnet).
+
+tdd_gate:                     # TST-03
+  enabled: true
+  refactor_marker: "tdd:refactor"   # `echo tdd:refactor` opens a refactor after green
+  never_blocked_globs:        # tests, generated code, config and non-code files
+    - "**/*.md"
+    - "**/*.json"
+    - "**/*.yaml"
+    - "**/*.yml"
+    - "**/.editorconfig"
+    - "**/Dockerfile"
+    - ".toolkit/**"
+
+acceptance_lock:              # TST-02: edits to these while red return "ask"
+  enabled: true
+
+mutation_gate:                # TST-11
+  enabled: true
+  threshold: 80               # minimum mutation score (%) on changed files
+  scope: unit                 # unit tests only
+
+secret_scan:                  # DLV-09: PreToolUse on git commit / git push
+  enabled: true
+  tool: gitleaks
+  fail_closed: true           # a missing scanner blocks until installed or approved
+
+opengrep:                     # TLS-03: PostToolUse on changed files
+  enabled: true

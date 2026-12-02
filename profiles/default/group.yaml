@@ -1,0 +1,9 @@
+# The Default Profile group (29, 25, 30 Q8). Read in this order; a stack whose plugin is disabled is skipped.
+name: default
+profiles:
+  - path: core        # plugin: toolkit
+  - path: dotnet      # plugin: toolkit-dotnet
+  - path: go          # plugin: toolkit-go
+  - path: frontend    # plugin: toolkit-frontend
+  - path: kubernetes  # plugin: toolkit-infra
+  - path: bicep       # plugin: toolkit-infra
