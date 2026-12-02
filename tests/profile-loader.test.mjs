@@ -16,7 +16,12 @@ const newRepo = async () => {
   return repo;
 };
 
-const listedProfiles = (index) => index.split('\n').filter((line) => line.startsWith('- ')).map((line) => line.split(' ')[1]);
+const listedProfiles = (index) =>
+  index
+    .split('Read in this order:\n\n')[1]
+    .split('\n\n')[0]
+    .split('\n')
+    .map((line) => line.split(' ')[1]);
 
 test('Given_a_repo_without_a_profile_list_When_loading_Then_it_reads_the_default_group_in_order', async () => {
   const repo = await newRepo();
@@ -215,4 +220,22 @@ test('Given_settings_with_comments_When_loading_Then_no_comment_key_reaches_the_
   const settings = await readFile(join(repo, '.toolkit/cache/settings.json'), 'utf8');
   assert.ok(!settings.includes('$comment'));
   assert.equal(JSON.parse(settings).mutation_gate.threshold, 80);
+});
+
+const indexBlockOf = (index, file) => {
+  const start = index.indexOf(`\n${file}\n`);
+  if (start === -1) return [];
+  return index.slice(start + file.length + 2).split('\n\n')[0].split('\n');
+};
+
+test('Given_principles_in_several_Profiles_When_loading_Then_the_index_lists_each_file_with_its_principle_IDs_and_titles', async () => {
+  const repo = await newRepo();
+  await writeProjectProfile(repo, { 'core/api.md': '### MLR-01 Mail only via the Bus\n\nTier: Rule\n' });
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  const apiBlock = indexBlockOf(index, 'core/api.md');
+  assert.equal(apiBlock[0], '- API-01 REST-style or RPC-style, asked per feature');
+  assert.equal(apiBlock.at(-1), '- MLR-01 Mail only via the Bus');
 });

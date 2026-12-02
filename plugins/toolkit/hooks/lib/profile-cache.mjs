@@ -69,7 +69,7 @@ const cacheTarget = (target, wholeStacks) => {
   return wholeStacks.has(stack) ? `${stack}.md` : target;
 };
 
-/** Replaces cacheDir with each Profile's parts, concatenated per target file in list order. */
+/** Replaces cacheDir with each Profile's parts, concatenated per target file in list order; returns target → text. */
 export const writeProfileCache = async (profiles, cacheDir, wholeStacks) => {
   const files = new Map();
   for (const profile of profiles) {
@@ -84,4 +84,5 @@ export const writeProfileCache = async (profiles, cacheDir, wholeStacks) => {
     await mkdir(join(cacheDir, target, '..'), { recursive: true });
     await writeFile(join(cacheDir, target), text);
   }
+  return files;
 };
