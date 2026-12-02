@@ -161,3 +161,13 @@ test('Given_a_project_file_for_a_stack_without_areas_When_loading_Then_it_follow
   assert.match(cached, /<!-- Profile: mailer \(repo@\w+\) -->\nOverrides K8S-01: one namespace\.\n$/);
   await assert.rejects(stat(join(repo, '.toolkit/cache/profile/kubernetes')), { code: 'ENOENT' });
 });
+
+test('Given_a_project_Profile_with_prose_without_a_stack_When_loading_Then_it_is_cached_in_project_md', async () => {
+  const repo = await newRepo();
+  await writeProjectProfile(repo, { 'PROFILE.md': 'Environments: dev, prod.\n' });
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/project.md'), 'utf8');
+  assert.match(cached, /^<!-- Profile: mailer \(repo@\w+\) -->\nEnvironments: dev, prod\.\n$/);
+});

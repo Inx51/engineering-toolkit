@@ -86,9 +86,20 @@ const wholeStackPartOf = async (profile) => {
   return [{ target: `${profile.stack}.md`, text: headerOf(profile) + texts.join('\n') }];
 };
 
+const projectPartsOf = async (profile) => {
+  if (profile.stack) return [];
+  try {
+    const content = await readFile(join(profile.dir, 'PROFILE.md'), 'utf8');
+    return [{ target: 'project.md', text: headerOf(profile) + content }];
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+};
+
 const areaPartsOf = async (profile) => {
   if (profile.areas === false) return wholeStackPartOf(profile);
-  const parts = [];
+  const parts = await projectPartsOf(profile);
   for (const { stack, path } of await stackWideFilesOf(profile)) {
     const content = await readFile(path, 'utf8');
     parts.push({ target: join(stack, 'general.md'), text: headerOf(profile) + content });
