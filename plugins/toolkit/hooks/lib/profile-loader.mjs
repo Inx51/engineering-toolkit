@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -23,6 +24,14 @@ const loadRepo = async ({ cwd, pluginRoot, isPluginEnabled }) => {
 
 const isRepo = (dir) => existsSync(join(dir, '.git'));
 
+const repoRootOf = (dir) => {
+  try {
+    return execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }).trim();
+  } catch {
+    return undefined;
+  }
+};
+
 const childReposOf = async (dir) =>
   (await readdir(dir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory() && isRepo(join(dir, entry.name)))
@@ -31,7 +40,8 @@ const childReposOf = async (dir) =>
 
 /** Builds each reachable repo's cache (cwd, or every repo directly under it); returns the text to inject. */
 export const loadProfiles = async ({ cwd, pluginRoot, isPluginEnabled }) => {
-  if (isRepo(cwd)) return loadRepo({ cwd, pluginRoot, isPluginEnabled });
+  const repoRoot = repoRootOf(cwd);
+  if (repoRoot !== undefined) return loadRepo({ cwd: repoRoot, pluginRoot, isPluginEnabled });
   const parts = [];
   for (const name of await childReposOf(cwd)) {
     const index = await loadRepo({ cwd: join(cwd, name), pluginRoot, isPluginEnabled });

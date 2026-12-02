@@ -424,3 +424,14 @@ test('Given_a_folder_holding_several_repos_When_loading_Then_each_repo_gets_its_
   assert.match(injected, /^## Repo: web\n[\s\S]*- default\/frontend$/m);
   await assert.rejects(stat(join(root, '.toolkit')), { code: 'ENOENT' });
 });
+
+test('Given_a_session_in_a_subfolder_of_a_repo_When_loading_Then_the_repo_root_gets_the_cache', async () => {
+  const repo = await newRepo();
+  await mkdir(join(repo, 'src/api'), { recursive: true });
+
+  const injected = await loadProfiles({ cwd: join(repo, 'src/api'), pluginRoot, isPluginEnabled: allEnabled });
+
+  assert.equal(listedProfiles(await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8')).length, 6);
+  assert.equal(listedProfiles(injected).length, 6);
+  await assert.rejects(stat(join(repo, 'src/api/.toolkit')), { code: 'ENOENT' });
+});
