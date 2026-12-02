@@ -17,14 +17,22 @@ const profileList = async (cwd) => {
   }
 };
 
-const expand = async (entry, pluginRoot, isPluginEnabled) =>
-  entry === 'default' ? defaultGroup(pluginRoot, isPluginEnabled) : [entry];
+const pathProfile = async (cwd, entry) => {
+  const { name } = await readJson(join(cwd, entry.path, 'profile.json'));
+  return [name];
+};
+
+const expand = async (entry, { cwd, pluginRoot, isPluginEnabled }) => {
+  if (entry === 'default') return defaultGroup(pluginRoot, isPluginEnabled);
+  if (typeof entry === 'string') return [entry];
+  return pathProfile(cwd, entry);
+};
 
 const indexOf = (profiles) => ['# Toolkit Profiles', '', 'Read in this order:', '', ...profiles.map((name) => `- ${name}`), ''].join('\n');
 
 export const loadProfiles = async ({ cwd, pluginRoot, isPluginEnabled }) => {
   const entries = await profileList(cwd);
-  const profiles = (await Promise.all(entries.map((entry) => expand(entry, pluginRoot, isPluginEnabled)))).flat();
+  const profiles = (await Promise.all(entries.map((entry) => expand(entry, { cwd, pluginRoot, isPluginEnabled })))).flat();
   const cacheDir = join(cwd, '.toolkit/cache/profile');
   await mkdir(cacheDir, { recursive: true });
   await writeFile(join(cacheDir, 'index.md'), indexOf(profiles));

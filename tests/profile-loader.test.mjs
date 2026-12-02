@@ -54,3 +54,18 @@ test('Given_a_list_naming_one_default_stack_When_loading_Then_only_that_stack_is
   const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
   assert.deepEqual(listedProfiles(index), ['default/dotnet']);
 });
+
+test('Given_a_path_entry_When_loading_Then_the_Profile_is_read_from_the_repo_under_its_name', async () => {
+  const repo = await newRepo();
+  await mkdir(join(repo, '.toolkit/profile'), { recursive: true });
+  await writeFile(join(repo, '.toolkit/profile/profile.json'), JSON.stringify({ name: 'mailer', prefix: 'MLR' }));
+  await writeFile(
+    join(repo, '.toolkit/profiles.json'),
+    JSON.stringify({ profiles: ['default/core', { path: '.toolkit/profile' }] }),
+  );
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.deepEqual(listedProfiles(index), ['default/core', 'mailer']);
+});
