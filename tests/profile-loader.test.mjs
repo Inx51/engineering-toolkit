@@ -251,3 +251,16 @@ test('Given_an_index_with_titles_over_10000_chars_When_loading_Then_it_lists_IDs
   assert.ok(!index.includes('REST-style or RPC-style'));
   assert.deepEqual(listedProfiles(index).length, 6);
 });
+
+test('Given_an_index_with_IDs_only_still_over_10000_chars_When_loading_Then_it_lists_the_files_only', async () => {
+  const repo = await newRepo();
+  const many = Array.from({ length: 1500 }, (_, n) => `### MLR-${n + 1} Rule ${n + 1}\n`).join('');
+  await writeProjectProfile(repo, { 'core/mail.md': many });
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.ok(index.length <= 10000, `index is ${index.length} chars`);
+  assert.match(index, /^core\/mail\.md$/m);
+  assert.ok(!index.includes('MLR-1'));
+});
