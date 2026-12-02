@@ -6,23 +6,23 @@ import { fetchGitProfile } from './git-profiles.mjs';
 export const defaultStacks = async (pluginRoot) =>
   (await readJson(join(pluginRoot, 'profiles/default/group.json'))).profiles;
 
-const defaultStack = (pluginRoot, { path, areas }) => ({
+const defaultStack = ({ pluginRoot, toolkitVersion }, { path, areas }) => ({
   name: `default/${path}`,
-  source: 'toolkit@local',
+  source: `toolkit@${toolkitVersion}`,
   dir: join(pluginRoot, 'profiles/default', path),
   stack: path,
   areas: areas ?? true,
 });
 
-const defaultGroup = async (pluginRoot, isPluginEnabled) =>
-  (await defaultStacks(pluginRoot))
-    .filter((stack) => isPluginEnabled(stack.plugin))
-    .map((stack) => defaultStack(pluginRoot, stack));
+const defaultGroup = async (context) =>
+  (await defaultStacks(context.pluginRoot))
+    .filter((stack) => context.isPluginEnabled(stack.plugin))
+    .map((stack) => defaultStack(context, stack));
 
-const singleDefaultStack = async (pluginRoot, entry) => {
+const singleDefaultStack = async (context, entry) => {
   const path = entry.slice('default/'.length);
-  const stack = (await defaultStacks(pluginRoot)).find((candidate) => candidate.path === path);
-  return [defaultStack(pluginRoot, stack)];
+  const stack = (await defaultStacks(context.pluginRoot)).find((candidate) => candidate.path === path);
+  return [defaultStack(context, stack)];
 };
 
 const entriesOf = async (cwd) => {
@@ -71,16 +71,17 @@ const gitProfile = async (cwd, entry, warnings) => {
   return [{ name, source: `${entry.git}@${sha}`, dir }];
 };
 
-const expand = async (entry, { cwd, pluginRoot, isPluginEnabled, warnings }) => {
-  if (entry === 'default') return defaultGroup(pluginRoot, isPluginEnabled);
-  if (typeof entry === 'string') return singleDefaultStack(pluginRoot, entry);
+const expand = async (entry, context) => {
+  const { cwd, warnings } = context;
+  if (entry === 'default') return defaultGroup(context);
+  if (typeof entry === 'string') return singleDefaultStack(context, entry);
   if (entry.git) return gitProfile(cwd, entry, warnings);
   return pathProfile(cwd, entry, warnings);
 };
 
 /** The repo's Profiles in reading order, each { name, source, dir, stack?, areas? }; problems go into warnings. */
-export const resolveProfiles = async ({ cwd, pluginRoot, isPluginEnabled, warnings }) => {
-  const context = { cwd, pluginRoot, isPluginEnabled, warnings };
+export const resolveProfiles = async (context) => {
+  const { cwd } = context;
   const entries = await entriesOf(cwd);
   return (await Promise.all(entries.map((entry) => expand(entry, context)))).flat();
 };

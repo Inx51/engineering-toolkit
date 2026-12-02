@@ -443,3 +443,12 @@ test('Given_a_repo_that_never_ran_init_When_loading_Then_git_status_shows_nothin
 
   assert.equal(git(repo, 'status', '--porcelain', '--untracked-files=all'), '');
 });
+
+test('Given_the_installed_toolkit_commit_When_loading_Then_Default_parts_are_headed_with_it', async () => {
+  const repo = await newRepo();
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled, toolkitVersion: '49dd158' });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/core/api.md'), 'utf8');
+  assert.match(cached, /^<!-- Profile: default\/core \(toolkit@49dd158\) -->\n/);
+});

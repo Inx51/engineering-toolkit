@@ -16,10 +16,11 @@ const ignoreCache = async (cwd) => {
   await writeFile(join(cwd, '.toolkit/cache/.gitignore'), '*\n');
 };
 
-const loadRepo = async ({ cwd, pluginRoot, isPluginEnabled }) => {
+const loadRepo = async (cwd, options) => {
+  const { pluginRoot } = options;
   await ignoreCache(cwd);
   const warnings = [];
-  const profiles = await resolveProfiles({ cwd, pluginRoot, isPluginEnabled, warnings });
+  const profiles = await resolveProfiles({ ...options, cwd, warnings });
   const cacheDir = join(cwd, '.toolkit/cache/profile');
   const files = await writeProfileCache(profiles, cacheDir, await wholeStacksOf(pluginRoot));
   const index = fittingIndexOf(profiles, warnings, files);
@@ -45,13 +46,17 @@ const childReposOf = async (dir) =>
     .map((entry) => entry.name)
     .sort();
 
-/** Builds each reachable repo's cache (cwd, or every repo directly under it); returns the text to inject. */
-export const loadProfiles = async ({ cwd, pluginRoot, isPluginEnabled }) => {
+/**
+ * Builds each reachable repo's cache (the repo holding cwd, or every repo directly under it); returns the text to inject.
+ * Options: pluginRoot, isPluginEnabled(plugin), toolkitVersion (the installed commit; default 'local').
+ */
+export const loadProfiles = async ({ cwd, ...given }) => {
+  const options = { toolkitVersion: 'local', ...given };
   const repoRoot = repoRootOf(cwd);
-  if (repoRoot !== undefined) return loadRepo({ cwd: repoRoot, pluginRoot, isPluginEnabled });
+  if (repoRoot !== undefined) return loadRepo(repoRoot, options);
   const parts = [];
   for (const name of await childReposOf(cwd)) {
-    const index = await loadRepo({ cwd: join(cwd, name), pluginRoot, isPluginEnabled });
+    const index = await loadRepo(join(cwd, name), options);
     parts.push(`## Repo: ${name}\n\n${index}`);
   }
   return parts.join('\n');
