@@ -64,8 +64,20 @@ const stackDirsOf = async (profile) => {
   return entries.filter((entry) => entry.isDirectory()).map((entry) => ({ stack: entry.name, dir: join(profile.dir, entry.name) }));
 };
 
+const stackWideFilesOf = async (profile) => {
+  if (profile.stack) return [{ stack: profile.stack, path: join(profile.dir, 'PROFILE.md') }];
+  return (await markdownIn(profile.dir)).map((file) => ({
+    stack: file.name.slice(0, -'.md'.length),
+    path: join(profile.dir, file.name),
+  }));
+};
+
 const areaPartsOf = async (profile) => {
   const parts = [];
+  for (const { stack, path } of await stackWideFilesOf(profile)) {
+    const content = await readFile(path, 'utf8');
+    parts.push({ target: join(stack, 'general.md'), text: headerOf(profile) + content });
+  }
   for (const { stack, dir } of await stackDirsOf(profile)) {
     for (const file of await markdownIn(dir)) {
       const content = await readFile(join(dir, file.name), 'utf8');

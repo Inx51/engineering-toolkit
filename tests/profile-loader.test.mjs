@@ -96,7 +96,7 @@ test('Given_the_default_group_When_loading_Then_each_area_file_is_cached_under_i
   assert.ok(cached.includes(source));
 });
 
-const writeProjectProfile = async (repo, files) => {
+const writeProjectProfile = async (repo, files, defaults = ['default/core']) => {
   const dir = join(repo, '.toolkit/profile');
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'profile.json'), JSON.stringify({ name: 'mailer', prefix: 'MLR' }));
@@ -106,7 +106,7 @@ const writeProjectProfile = async (repo, files) => {
   }
   await writeFile(
     join(repo, '.toolkit/profiles.json'),
-    JSON.stringify({ profiles: ['default/core', { path: '.toolkit/profile' }] }),
+    JSON.stringify({ profiles: [...defaults, { path: '.toolkit/profile' }] }),
   );
   execFileSync('git', ['add', '.'], { cwd: repo });
   execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '--quiet', '-m', 'profile'], { cwd: repo });
@@ -123,4 +123,16 @@ test('Given_a_project_Profile_with_the_same_area_When_loading_Then_its_part_foll
   const projectHeader = `<!-- Profile: mailer (repo@${sha}) -->\n`;
   assert.ok(cached.startsWith('<!-- Profile: default/core'));
   assert.ok(cached.endsWith(`${projectHeader}Overrides API-01: RPC only.\n`));
+});
+
+test('Given_a_stack_wide_file_in_a_project_Profile_When_loading_Then_it_follows_the_Default_PROFILE_md_in_general_md', async () => {
+  const repo = await newRepo();
+  await writeProjectProfile(repo, { 'dotnet.md': 'Overrides NET-01: .NET 11.\n' }, ['default/dotnet']);
+  const stackWide = await readFile(join(pluginRoot, 'profiles/default/dotnet/PROFILE.md'), 'utf8');
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const cached = await readFile(join(repo, '.toolkit/cache/profile/dotnet/general.md'), 'utf8');
+  assert.ok(cached.startsWith(`<!-- Profile: default/dotnet (toolkit@local) -->\n${stackWide}`));
+  assert.match(cached, /<!-- Profile: mailer \(repo@\w+\) -->\nOverrides NET-01: \.NET 11\.\n$/);
 });
