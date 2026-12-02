@@ -1,9 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
+
+const shortHeadOf = (dir) => git(dir, 'rev-parse', '--short', 'HEAD');
 
 const cloneDirOf = (cwd, { git: url, ref }) => {
   const hash = createHash('sha256').update(`${url}#${ref ?? ''}`).digest('hex').slice(0, 12);
@@ -20,7 +22,9 @@ const tryClone = (cwd, entry, dir, warnings) => {
     clone(cwd, entry, dir);
     return true;
   } catch {
-    warnings.push(`Profile ${entry.git} unreachable and never fetched: skipped.`);
+    rmSync(dir, { recursive: true, force: true });
+    const ref = entry.ref ? `, or ref ${entry.ref} missing` : '';
+    warnings.push(`Profile ${entry.git} unreachable${ref}; never fetched: skipped.`);
     return false;
   }
 };
@@ -37,7 +41,7 @@ const followMovedRef = (entry, dir, warnings) => {
   try {
     upstream = upstreamCommitOf(dir, entry);
   } catch {
-    warnings.push(`Profile ${entry.git} unreachable: using the copy fetched at ${git(dir, 'rev-parse', '--short', 'HEAD')}.`);
+    warnings.push(`Profile ${entry.git} unreachable: using the copy fetched at ${shortHeadOf(dir)}.`);
     return;
   }
   if (upstream === undefined || upstream === git(dir, 'rev-parse', 'HEAD')) return;
@@ -50,5 +54,5 @@ export const fetchGitProfile = (cwd, entry, warnings) => {
   const dir = cloneDirOf(cwd, entry);
   if (existsSync(dir)) followMovedRef(entry, dir, warnings);
   else if (!tryClone(cwd, entry, dir, warnings)) return undefined;
-  return { dir, sha: git(dir, 'rev-parse', '--short', 'HEAD') };
+  return { dir, sha: shortHeadOf(dir) };
 };

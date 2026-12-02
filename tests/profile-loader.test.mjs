@@ -355,3 +355,16 @@ test('Given_an_unreachable_git_Profile_never_fetched_When_loading_Then_it_is_ski
   assert.deepEqual(listedProfiles(index), ['default/core']);
   assert.match(index, new RegExp(`^Warning: Profile ${url} unreachable.*skipped`, 'm'));
 });
+
+test('Given_a_git_entry_with_a_missing_ref_When_loading_twice_Then_it_is_skipped_both_times', async () => {
+  const repo = await newRepo();
+  const { url } = await newSharedProfileRepo('default branch content\n');
+  await listing(repo, ['default/core', { git: url, ref: 'v9', path: 'acme' }]);
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.deepEqual(listedProfiles(index), ['default/core']);
+  assert.match(index, /^Warning: Profile .* skipped/m);
+});
