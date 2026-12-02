@@ -8,3 +8,20 @@ export const toolkitVersionOf = async (installedPluginsPath) => {
   const installs = text === undefined ? undefined : JSON.parse(text).plugins?.[`toolkit@${marketplace}`];
   return installs?.[0]?.gitCommitSha?.slice(0, 7) ?? 'local';
 };
+
+const enabledPluginsIn = async (settingsPath) => {
+  const text = await readTextIfExists(settingsPath);
+  return text === undefined ? {} : (JSON.parse(text).enabledPlugins ?? {});
+};
+
+/**
+ * A check for whether one of this marketplace's plugins is enabled. settingsPaths run from most to least
+ * local (local, project, user); the first that mentions the plugin decides; mentioned nowhere = disabled.
+ */
+export const pluginEnabledCheck = async (settingsPaths) => {
+  const scopes = await Promise.all(settingsPaths.map(enabledPluginsIn));
+  return (plugin) => {
+    const key = `${plugin}@${marketplace}`;
+    return scopes.find((enabled) => key in enabled)?.[key] === true;
+  };
+};
