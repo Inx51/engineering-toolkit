@@ -36,4 +36,4 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
 
 ## Resume here
 
-Step 2, the Profile loader, test-first from SPEC 2.5 and 6.1 (files are JSON, see Build decisions).
+Step 2, the Profile loader, in progress test-first (`tests/profile-loader.test.mjs`). The user approved 20 scenarios (2026-12-02): resolving the list 1–5, concatenation 6–11, settings 12–13, index 14–15, git Profiles 16–19, multi-repo root 20. Done: 1–5 (default group in order, disabled stack plugin skipped, single `default/{stack}`, relative `path` entry listed by its `profile.json` name, absolute path rejected with a `Warning:` line). Next: 6 (an area file into `cache/profile/{stack}/{area}.md` under its `<!-- Profile: … -->` header); profiles then need to become objects (name, source, folder) instead of names.

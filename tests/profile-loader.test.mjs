@@ -69,3 +69,18 @@ test('Given_a_path_entry_When_loading_Then_the_Profile_is_read_from_the_repo_und
   const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
   assert.deepEqual(listedProfiles(index), ['default/core', 'mailer']);
 });
+
+test('Given_an_absolute_path_entry_When_loading_Then_it_is_rejected_with_a_warning_and_the_rest_loads', async () => {
+  const repo = await newRepo();
+  await mkdir(join(repo, '.toolkit'));
+  await writeFile(
+    join(repo, '.toolkit/profiles.json'),
+    JSON.stringify({ profiles: ['default/core', { path: '/home/someone/profile' }] }),
+  );
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.deepEqual(listedProfiles(index), ['default/core']);
+  assert.match(index, /^Warning: .*\/home\/someone\/profile.*absolute/m);
+});
