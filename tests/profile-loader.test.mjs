@@ -239,3 +239,15 @@ test('Given_principles_in_several_Profiles_When_loading_Then_the_index_lists_eac
   assert.equal(apiBlock[0], '- API-01 REST-style or RPC-style, asked per feature');
   assert.equal(apiBlock.at(-1), '- MLR-01 Mail only via the Bus');
 });
+
+test('Given_an_index_with_titles_over_10000_chars_When_loading_Then_it_lists_IDs_only_per_file', async () => {
+  const repo = await newRepo();
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.ok(index.length <= 10000, `index is ${index.length} chars`);
+  assert.match(index, /^core\/api\.md: API-01, API-02, /m);
+  assert.ok(!index.includes('REST-style or RPC-style'));
+  assert.deepEqual(listedProfiles(index).length, 6);
+});
