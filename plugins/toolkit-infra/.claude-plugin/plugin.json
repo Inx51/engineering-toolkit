@@ -1,0 +1,10 @@
+{
+  "name": "toolkit-infra",
+  "description": "Infrastructure: Kubernetes (Kustomize) and Bicep conventions, scaffolder and policy templates.",
+  "author": {
+    "name": "Mattias"
+  },
+  "dependencies": [
+    "toolkit"
+  ]
+}

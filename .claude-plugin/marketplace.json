@@ -1,0 +1,29 @@
+{
+  "name": "engineering-toolkit",
+  "owner": {
+    "name": "Mattias"
+  },
+  "plugins": [
+    {
+      "name": "toolkit",
+      "source": "./plugins/toolkit"
+    },
+    {
+      "name": "toolkit-dotnet",
+      "source": "./plugins/toolkit-dotnet"
+    },
+    {
+      "name": "toolkit-go",
+      "source": "./plugins/toolkit-go"
+    },
+    {
+      "name": "toolkit-frontend",
+      "source": "./plugins/toolkit-frontend"
+    },
+    {
+      "name": "toolkit-infra",
+      "source": "./plugins/toolkit-infra"
+    }
+  ],
+  "description": "A personal engineering toolkit: Profiles of principles plus skills, a reviewer and hooks for .NET, Go, frontend, Kubernetes and Bicep."
+}

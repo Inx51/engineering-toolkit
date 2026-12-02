@@ -1,0 +1,10 @@
+{
+  "name": "toolkit-dotnet",
+  "description": ".NET stack: .NET conventions, scaffolder, module extraction and config templates.",
+  "author": {
+    "name": "Mattias"
+  },
+  "dependencies": [
+    "toolkit"
+  ]
+}

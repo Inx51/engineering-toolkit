@@ -3,7 +3,7 @@
 The build-ready spec for the `engineering-toolkit` Claude Code marketplace. It has two parts:
 
 - **This file**: the capabilities: packaging, every skill, agent, slash command and hook, how Profiles work, the Tool Catalogue and the enforcement table, install, build order and what to verify while building.
-- **`spec/profiles/default/`**: the content: the Default Profile group (`core`, `dotnet`, `go`, `frontend`, `kubernetes`, `bicep`), copied into the toolkit repo as is.
+- **`plugins/toolkit/profiles/default/`**: the content: the Default Profile group (`core`, `dotnet`, `go`, `frontend`, `kubernetes`, `bicep`). It ships inside the `toolkit` plugin because an installed plugin is copied on its own and can't reach files outside its root.
 
 From assembly on (2026-12-02) this spec is canonical. The tickets in `.scratch/engineering-toolkit/issues/` are frozen history: they keep the reasons, grilling logs and research links, and `Source:` lines point back at them. Later work edits this spec and records its why in its own ticket.
 
@@ -46,7 +46,6 @@ Another stack later = another `toolkit-{stack}` plugin plus a stack Profile in t
 ```
 engineering-toolkit/
   .claude-plugin/marketplace.json
-  profiles/default/            # = spec/profiles/default/, copied as is
   plugins/
     toolkit/
       .claude-plugin/plugin.json
@@ -56,6 +55,7 @@ engineering-toolkit/
       hooks/hooks.json         # uses ${CLAUDE_PLUGIN_ROOT}
       scripts/                 # hook scripts and the Profile loader
       catalogue/               # the Tool Catalogue (section 7), data only
+      profiles/default/        # the Default Profile group (toolkit only)
       evals/                   # claude plugin eval suites, one per skill/agent
     toolkit-dotnet/ toolkit-go/ toolkit-frontend/ toolkit-infra/
       (same shape; each adds templates/ next to its scaffold skill)
@@ -93,7 +93,7 @@ profiles:
   - path: .toolkit/profile                                    # this repo's project Profile
 ```
 
-- `default` first. `default` is a **Profile group**: `core`, `dotnet`, `go`, `frontend`, `kubernetes`, `bicep` in that fixed order (`profiles/default/group.yaml`); a stack Profile whose plugin is disabled is skipped. Single stack Profiles may be listed instead (`default/dotnet`).
+- `default` first. `default` is a **Profile group**: `core`, `dotnet`, `go`, `frontend`, `kubernetes`, `bicep` in that fixed order (`plugins/toolkit/profiles/default/group.yaml`); a stack Profile whose plugin is disabled is skipped. Single stack Profiles may be listed instead (`default/dotnet`).
 - Entries are a git URL (optional `ref`, `path`) or a relative path; never an absolute path. *Rule*
 - A repo without a list gets `default` only.
 - A system's shared Profile (system-wide answers: environments, CI platform, IdP, …) lives in one place and is referenced by URL; repo-only answers go into the project Profile `.toolkit/profile/` (34).
@@ -500,7 +500,7 @@ Everything installs from git; no absolute paths in committed config; per-machine
 
 Each step ends with its evals or tests green; everything test-first.
 
-1. **Marketplace skeleton**: `marketplace.json`, five empty plugins with `plugin.json` and README stubs; `profiles/default/` copied from `spec/profiles/default/`.
+1. **Marketplace skeleton**: `marketplace.json`, five empty plugins with `plugin.json` and README stubs; the Default Profile group in `plugins/toolkit/profiles/default/`.
 2. **Profile loader** (6.1): `profiles.yaml` resolution, git fetch, concatenation into the cache, settings merge, index; tested on fixtures (single repo, multi-repo root, overrides, disabled plugin, offline).
 3. **Process hooks**: TDD gate (port `~/.claude/hooks/tdd_gate.py` with its pipe tests), acceptance lock, mutation gate, secret scan, then remove the user-level gate.
 4. **Core knowledge skills** (5.1–5.6) + hint hooks; eval suites with near-miss negatives.

@@ -1,0 +1,9 @@
+{
+  "name": "engineering-toolkit",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tests/support/summary-reporter.mjs --test-reporter-destination=stdout \"tests/**/*.test.mjs\""
+  }
+}

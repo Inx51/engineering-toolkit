@@ -1,0 +1,10 @@
+{
+  "name": "toolkit-frontend",
+  "description": "Frontend stack: frontend conventions, scaffolder and config templates.",
+  "author": {
+    "name": "Mattias"
+  },
+  "dependencies": [
+    "toolkit"
+  ]
+}
