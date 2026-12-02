@@ -190,3 +190,19 @@ test('Given_a_cache_from_an_earlier_run_When_loading_Then_files_no_Profile_produ
 
   await assert.rejects(stat(join(repo, '.toolkit/cache/profile/removed')), { code: 'ENOENT' });
 });
+
+test('Given_settings_in_several_Profiles_When_loading_Then_they_merge_per_key_and_later_arrays_replace', async () => {
+  const repo = await newRepo();
+  const projectSettings = { tdd_gate: { enabled: false, never_blocked_globs: { core: ['docs/**'] } } };
+  await writeProjectProfile(repo, { 'settings.json': JSON.stringify(projectSettings) }, ['default/core', 'default/dotnet']);
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const settings = JSON.parse(await readFile(join(repo, '.toolkit/cache/settings.json'), 'utf8'));
+  assert.equal(settings.tdd_gate.enabled, false);
+  assert.equal(settings.tdd_gate.refactor_marker, 'tdd:refactor');
+  assert.deepEqual(settings.tdd_gate.never_blocked_globs.core, ['docs/**']);
+  assert.ok(settings.tdd_gate.never_blocked_globs.dotnet.includes('**/*.csproj'));
+  assert.deepEqual(settings.tdd_gate.test_commands, { dotnet: ['dotnet test'] });
+  assert.equal(settings.mutation_gate.threshold, 80);
+});

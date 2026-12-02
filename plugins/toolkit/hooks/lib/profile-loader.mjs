@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeProfileCache } from './profile-cache.mjs';
 import { defaultStacks, resolveProfiles } from './profile-list.mjs';
+import { settingsOf } from './settings-merge.mjs';
 
 const wholeStacksOf = async (pluginRoot) =>
   new Set((await defaultStacks(pluginRoot)).filter((stack) => stack.areas === false).map((stack) => stack.path));
@@ -23,4 +24,6 @@ export const loadProfiles = async ({ cwd, pluginRoot, isPluginEnabled }) => {
   const cacheDir = join(cwd, '.toolkit/cache/profile');
   await writeProfileCache(profiles, cacheDir, await wholeStacksOf(pluginRoot));
   await writeFile(join(cacheDir, 'index.md'), indexOf(profiles, warnings));
+  const settings = await settingsOf(profiles);
+  await writeFile(join(cwd, '.toolkit/cache/settings.json'), `${JSON.stringify(settings, null, 2)}\n`);
 };
