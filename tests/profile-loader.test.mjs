@@ -368,3 +368,21 @@ test('Given_a_git_entry_with_a_missing_ref_When_loading_twice_Then_it_is_skipped
   assert.deepEqual(listedProfiles(index), ['default/core']);
   assert.match(index, /^Warning: Profile .* skipped/m);
 });
+
+test('Given_git_entries_whose_url_or_ref_start_with_a_dash_When_loading_Then_git_never_runs_them_and_they_are_skipped', async () => {
+  const repo = await newRepo();
+  const marker = join(repo, 'pwned');
+  const { url } = await newSharedProfileRepo('content\n');
+  await listing(repo, [
+    'default/core',
+    { git: `--upload-pack=touch ${marker}`, path: 'acme' },
+    { git: url, ref: '--orphan=x', path: 'acme' },
+  ]);
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  await assert.rejects(stat(marker), { code: 'ENOENT' });
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  assert.deepEqual(listedProfiles(index), ['default/core']);
+  assert.equal(index.split('\n').filter((line) => /^Warning: .*must not start with "-"/.test(line)).length, 2);
+});

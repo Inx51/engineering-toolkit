@@ -13,7 +13,7 @@ const cloneDirOf = (cwd, { git: url, ref }) => {
 };
 
 const clone = (cwd, entry, dir) => {
-  git(cwd, 'clone', '--quiet', entry.git, dir);
+  git(cwd, 'clone', '--quiet', '--', entry.git, dir);
   if (entry.ref) git(dir, 'checkout', '--quiet', entry.ref);
 };
 
@@ -49,8 +49,16 @@ const followMovedRef = (entry, dir, warnings) => {
   git(dir, 'checkout', '--quiet', '--detach', upstream);
 };
 
+/** A committed list must never smuggle options into git (e.g. `--upload-pack=<command>`). */
+const isSafe = (entry, warnings) => {
+  const unsafe = [['url', entry.git], ['ref', entry.ref]].filter(([, value]) => value?.startsWith('-'));
+  for (const [what, value] of unsafe) warnings.push(`Profile ${what} ${value} skipped: it must not start with "-".`);
+  return unsafe.length === 0;
+};
+
 /** Fetches a git Profile into the repo's cache; returns the clone folder and the short SHA checked out, or undefined when it can't be had. */
 export const fetchGitProfile = (cwd, entry, warnings) => {
+  if (!isSafe(entry, warnings)) return undefined;
   const dir = cloneDirOf(cwd, entry);
   if (existsSync(dir)) followMovedRef(entry, dir, warnings);
   else if (!tryClone(cwd, entry, dir, warnings)) return undefined;
