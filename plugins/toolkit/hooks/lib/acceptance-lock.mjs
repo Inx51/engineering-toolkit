@@ -1,10 +1,7 @@
 // Acceptance-test lock (SPEC 6.4, TST-02): while the TDD gate is red, acceptance tests change only with the user's approval.
-import { readFile } from 'node:fs/promises';
-import { join, matchesGlob, relative } from 'node:path';
+import { matchesGlob, relative } from 'node:path';
+import { hookSettings } from './hook-settings.mjs';
 import { phaseOf } from './tdd-gate.mjs';
-
-const settingsOf = async (cwd) =>
-  JSON.parse(await readFile(join(cwd, '.toolkit/cache/settings.json'), 'utf8')).acceptance_lock;
 
 const ask = (file) => ({
   hookEventName: 'PreToolUse',
@@ -15,7 +12,8 @@ const ask = (file) => ({
 });
 
 export const lock = async ({ cwd, session_id, tool_input }) => {
-  const settings = await settingsOf(cwd);
+  const settings = await hookSettings(cwd, 'acceptance_lock');
+  if (settings.enabled === false) return;
   const file = relative(cwd, tool_input.file_path);
   const isAcceptanceTest = Object.values(settings.globs).flat().some((glob) => matchesGlob(file, glob));
   if (isAcceptanceTest && (await phaseOf(cwd, session_id)) === 'red') return ask(file);

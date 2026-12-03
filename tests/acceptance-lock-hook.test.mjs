@@ -62,3 +62,23 @@ test('Given_a_red_run_When_an_acceptance_test_is_edited_Then_the_user_is_asked',
   assert.equal(output.permissionDecision, 'ask');
   assert.match(output.permissionDecisionReason, /PlaceOrderTests\.cs/);
 });
+
+const quietCases = {
+  without_a_settings_cache: async () => mkdtemp(join(tmpdir(), 'toolkit-lock-')),
+  switched_off: async () => {
+    const repo = await repoWith({ ...settings, acceptance_lock: { ...settings.acceptance_lock, enabled: false } });
+    recordRun(repo, red);
+    return repo;
+  },
+};
+
+for (const [situation, makeRepo] of Object.entries(quietCases)) {
+  test(`Given_a_repo_${situation}_When_an_acceptance_test_is_edited_Then_the_lock_stays_silent`, async () => {
+    const repo = await makeRepo();
+
+    const result = lock(repo, acceptanceTest);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '');
+  });
+}

@@ -1,16 +1,9 @@
 // TDD gate rules (SPEC 6.3): which writes count as production code, and the session's red/green state.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, matchesGlob, relative, resolve } from 'node:path';
+import { hookSettings } from './hook-settings.mjs';
 
-// No settings cache means the loader never ran here (toolkit not enabled): the gate stays out of the way.
-const settingsOf = async (cwd) => {
-  try {
-    return JSON.parse(await readFile(join(cwd, '.toolkit/cache/settings.json'), 'utf8')).tdd_gate ?? { enabled: false };
-  } catch (error) {
-    if (error.code === 'ENOENT') return { enabled: false };
-    throw error;
-  }
-};
+const settingsOf = (cwd) => hookSettings(cwd, 'tdd_gate');
 
 const RED = /(failed:[ \t]*[1-9]|Failed!|\b[1-9]\d*[ \t]+failed\b(?!:)|error CS\d+|error TS\d+|\bFAIL\b|Build FAILED|^(?:ℹ|#) fail [1-9])/m;
 const GREEN = /(failed:[ \t]*0\b|Passed!|\b\d+[ \t]+passed\b|^(?:ℹ|#) fail 0\b)/m;
