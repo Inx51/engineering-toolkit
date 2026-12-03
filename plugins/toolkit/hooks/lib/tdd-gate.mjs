@@ -17,7 +17,7 @@ const GREEN = /(failed:[ \t]*0\b|Passed!|\b\d+[ \t]+passed\b|^(?:ℹ|#) fail 0\b
 
 const statePath = (cwd, session) => join(cwd, '.toolkit/cache/tdd', `${session ?? 'unknown'}.json`);
 
-const phaseOf = async (cwd, session) => {
+export const phaseOf = async (cwd, session) => {
   try {
     return JSON.parse(await readFile(statePath(cwd, session), 'utf8')).phase;
   } catch {
