@@ -61,9 +61,19 @@ export const record = async ({ cwd, session_id, tool_input, tool_response }) => 
   const isTestRun = globsOf(settings.test_commands).some((command) => tool_input.command.includes(command));
   if (!isTestRun) return;
   const output = outputOf(tool_response);
-  if (RED.test(output)) await savePhase(cwd, session_id, 'red');
-  else if (GREEN.test(output)) await savePhase(cwd, session_id, 'green');
+  const phase = RED.test(output) ? 'red' : GREEN.test(output) ? 'green' : undefined;
+  if (!phase) return;
+  await savePhase(cwd, session_id, phase);
+  return note(RECORDED[phase](settings.refactor_marker));
 };
+
+const RECORDED = {
+  red: () => 'TDD gate: red recorded. Write only the production code this failing test demands.',
+  green: (marker) =>
+    `TDD gate: green recorded. Next: refactor (\`echo ${marker}\` first) or write the next failing test.`,
+};
+
+const note = (additionalContext) => ({ hookEventName: 'PostToolUse', additionalContext });
 
 // Bash: only real write targets count, not paths merely mentioned in text.
 const TARGETS = [

@@ -131,6 +131,23 @@ test('Given_no_test_run_When_a_production_notebook_is_edited_Then_the_edit_is_de
   assert.equal(output?.permissionDecision, 'deny');
 });
 
+const recordedNotes = {
+  red: [[red], /red recorded/],
+  green: [[red, green], /green recorded/],
+};
+
+for (const [phase, [runs, note]] of Object.entries(recordedNotes)) {
+  test(`Given_a_${phase}_test_run_When_it_is_recorded_Then_the_agent_is_told`, async () => {
+    const repo = await repoWith();
+
+    const results = runs.map((stdout) => record(repo, 'dotnet test', stdout));
+
+    const output = decisionOf(results.at(-1));
+    assert.equal(output?.hookEventName, 'PostToolUse');
+    assert.match(output.additionalContext, note);
+  });
+}
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();
