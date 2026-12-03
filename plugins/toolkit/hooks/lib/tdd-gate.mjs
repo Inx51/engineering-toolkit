@@ -47,8 +47,17 @@ const outputOf = (response) =>
     ? ['stdout', 'stderr', 'output'].map((key) => response[key] ?? '').join('\n')
     : String(response ?? '');
 
+const isRefactorMarker = (command, marker) => {
+  const [echo, word, ...rest] = command.trim().split(/\s+/);
+  return echo === 'echo' && rest.length === 0 && [marker, `'${marker}'`, `"${marker}"`].includes(word);
+};
+
 export const record = async ({ cwd, session_id, tool_input, tool_response }) => {
   const settings = await settingsOf(cwd);
+  if (isRefactorMarker(tool_input.command, settings.refactor_marker)) {
+    if ((await phaseOf(cwd, session_id)) === 'green') await savePhase(cwd, session_id, 'refactor');
+    return;
+  }
   const isTestRun = globsOf(settings.test_commands).some((command) => tool_input.command.includes(command));
   if (!isTestRun) return;
   const output = outputOf(tool_response);
@@ -61,5 +70,5 @@ export const guard = async ({ cwd, session_id, tool_input }) => {
   const files = [tool_input.file_path].filter((path) => isProduction(settings, cwd, path));
   if (files.length === 0) return;
   const phase = await phaseOf(cwd, session_id);
-  if (phase !== 'red') return deny(files.map((path) => relative(cwd, path)), phase);
+  if (phase !== 'red' && phase !== 'refactor') return deny(files.map((path) => relative(cwd, path)), phase);
 };

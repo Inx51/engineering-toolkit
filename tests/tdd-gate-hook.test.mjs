@@ -74,3 +74,17 @@ test('Given_a_green_run_after_red_When_production_code_is_written_Then_the_write
   assert.equal(output.permissionDecision, 'deny');
   assert.match(output.permissionDecisionReason, /last test run in this session is 'green'/);
 });
+
+const red = 'Failed!  - Failed:     1, Passed:     4, Skipped:     0, Total:     5';
+const green = 'Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5';
+
+test('Given_green_When_the_refactor_marker_is_echoed_Then_production_writes_are_allowed', async () => {
+  const repo = await repoWith();
+  record(repo, 'dotnet test', red);
+  record(repo, 'dotnet test', green);
+  record(repo, 'echo tdd:refactor', 'tdd:refactor');
+
+  const output = decisionOf(guard(repo, 'Edit', { file_path: join(repo, 'src/Orders/Order.cs') }));
+
+  assert.equal(output, undefined);
+});
