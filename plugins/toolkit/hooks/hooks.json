@@ -1,5 +1,5 @@
 {
-  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1).",
+  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1). PostToolUse Bash + PreToolUse writes: the TDD gate (6.3).",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,28 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/load-profiles.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tdd-gate.mjs\" record"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tdd-gate.mjs\" guard"
           }
         ]
       }

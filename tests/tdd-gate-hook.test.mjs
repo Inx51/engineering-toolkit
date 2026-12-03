@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -221,6 +221,15 @@ test('Given_a_broken_settings_cache_When_the_guard_runs_Then_the_call_passes_wit
 
   assert.equal(result.status, 0, result.stderr);
   assert.match(JSON.parse(result.stdout).systemMessage, /^TDD gate could not run: /);
+});
+
+test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_gate_records_bash_runs_and_guards_writes', async () => {
+  const hooksFile = fileURLToPath(new URL('../plugins/toolkit/hooks/hooks.json', import.meta.url));
+  const { hooks } = JSON.parse(await readFile(hooksFile, 'utf8'));
+
+  const command = (mode) => ({ type: 'command', command: `node "\${CLAUDE_PLUGIN_ROOT}/hooks/tdd-gate.mjs" ${mode}` });
+  assert.deepEqual(hooks.PostToolUse, [{ matcher: 'Bash', hooks: [command('record')] }]);
+  assert.deepEqual(hooks.PreToolUse, [{ matcher: 'Write|Edit|MultiEdit|NotebookEdit|Bash', hooks: [command('guard')] }]);
 });
 
 for (const [writer, command] of Object.entries(bashWrites)) {
