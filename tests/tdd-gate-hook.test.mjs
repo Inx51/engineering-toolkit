@@ -157,6 +157,15 @@ test('Given_a_red_run_When_the_refactor_marker_is_echoed_Then_no_refactor_opens_
   assert.match(output?.additionalContext ?? '', /refactor can only start after a green run/);
 });
 
+test('Given_green_When_the_refactor_marker_is_echoed_Then_the_agent_is_told_the_refactor_is_open', async () => {
+  const repo = await repoWith();
+  record(repo, 'dotnet test', green);
+
+  const output = decisionOf(record(repo, 'echo tdd:refactor', 'tdd:refactor'));
+
+  assert.match(output?.additionalContext ?? '', /refactor open/);
+});
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();

@@ -59,7 +59,7 @@ export const record = async ({ cwd, session_id, tool_input, tool_response }) => 
       return note('TDD gate: a refactor can only start after a green run; write or fix the failing test first.');
     }
     await savePhase(cwd, session_id, 'refactor');
-    return;
+    return note('TDD gate: refactor open. Change structure only; run the tests next and keep them green.');
   }
   const isTestRun = globsOf(settings.test_commands).some((command) => tool_input.command.includes(command));
   if (!isTestRun) return;
