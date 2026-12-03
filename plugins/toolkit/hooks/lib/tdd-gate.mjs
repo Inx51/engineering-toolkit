@@ -99,6 +99,7 @@ const writtenPaths = (tool_name, tool_input) =>
 
 export const guard = async ({ cwd, session_id, tool_name, tool_input }) => {
   const settings = await settingsOf(cwd);
+  if (settings.enabled === false) return;
   // A path hidden in a shell variable can't be checked, so it counts as production code.
   const files = writtenPaths(tool_name, tool_input)
     .map((path) => resolve(cwd, path))

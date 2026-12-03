@@ -181,6 +181,14 @@ for (const [run, [stdout, note]] of Object.entries(nodeTestRuns)) {
   });
 }
 
+test('Given_the_gate_switched_off_When_production_code_is_written_Then_the_write_is_allowed', async () => {
+  const repo = await repoWith({ tdd_gate: { ...dotnetSettings.tdd_gate, enabled: false } });
+
+  const output = decisionOf(guard(repo, 'Write', { file_path: join(repo, 'src/Orders/Order.cs') }));
+
+  assert.equal(output, undefined);
+});
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();
