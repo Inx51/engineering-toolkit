@@ -1,6 +1,6 @@
 // TDD gate rules (SPEC 6.3): which writes count as production code, and the session's red/green state.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join, matchesGlob, relative } from 'node:path';
+import { join, matchesGlob, relative, resolve } from 'node:path';
 
 const settingsOf = async (cwd) =>
   JSON.parse(await readFile(join(cwd, '.toolkit/cache/settings.json'), 'utf8')).tdd_gate;
@@ -65,9 +65,20 @@ export const record = async ({ cwd, session_id, tool_input, tool_response }) => 
   else if (GREEN.test(output)) await savePhase(cwd, session_id, 'green');
 };
 
-export const guard = async ({ cwd, session_id, tool_input }) => {
+// Bash: only real write targets count, not paths merely mentioned in text.
+const TARGETS = [/>>?\s*([^\s;|&<>]+)/g];
+
+const bashTargets = (command) =>
+  TARGETS.flatMap((pattern) => [...command.matchAll(pattern)].map((match) => match[1].replace(/^['"]|['"]$/g, '')));
+
+const writtenPaths = (tool_name, tool_input) =>
+  tool_name === 'Bash' ? bashTargets(tool_input.command) : [tool_input.file_path];
+
+export const guard = async ({ cwd, session_id, tool_name, tool_input }) => {
   const settings = await settingsOf(cwd);
-  const files = [tool_input.file_path].filter((path) => isProduction(settings, cwd, path));
+  const files = writtenPaths(tool_name, tool_input)
+    .map((path) => resolve(cwd, path))
+    .filter((path) => isProduction(settings, cwd, path));
   if (files.length === 0) return;
   const phase = await phaseOf(cwd, session_id);
   if (phase !== 'red' && phase !== 'refactor') return deny(files.map((path) => relative(cwd, path)), phase);

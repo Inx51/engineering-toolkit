@@ -88,3 +88,12 @@ test('Given_green_When_the_refactor_marker_is_echoed_Then_production_writes_are_
 
   assert.equal(output, undefined);
 });
+
+test('Given_no_test_run_When_bash_redirects_into_production_code_Then_the_command_is_denied', async () => {
+  const repo = await repoWith();
+
+  const output = decisionOf(guard(repo, 'Bash', { command: "cat > src/Orders/Order.cs <<'CS'\nclass Order {}\nCS" }));
+
+  assert.equal(output.permissionDecision, 'deny');
+  assert.match(output.permissionDecisionReason, /src\/Orders\/Order\.cs/);
+});
