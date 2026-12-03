@@ -97,3 +97,18 @@ test('Given_no_test_run_When_bash_redirects_into_production_code_Then_the_comman
   assert.equal(output.permissionDecision, 'deny');
   assert.match(output.permissionDecisionReason, /src\/Orders\/Order\.cs/);
 });
+
+const bashWrites = {
+  tee: 'echo "class Order {}" | tee -a src/Orders/Order.cs',
+};
+
+for (const [writer, command] of Object.entries(bashWrites)) {
+  test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
+    const repo = await repoWith();
+
+    const output = decisionOf(guard(repo, 'Bash', { command }));
+
+    assert.equal(output?.permissionDecision, 'deny');
+    assert.match(output.permissionDecisionReason, /src\/Orders\/Order\.cs/);
+  });
+}
