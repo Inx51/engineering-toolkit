@@ -197,6 +197,22 @@ test('Given_the_gate_switched_off_When_a_test_run_finishes_Then_nothing_is_recor
   assert.equal(output, undefined);
 });
 
+for (const mode of ['guard', 'record']) {
+  test(`Given_a_repo_without_a_settings_cache_When_the_${mode}_runs_Then_it_lets_the_tool_call_through_silently`, async () => {
+    const repo = await mkdtemp(join(tmpdir(), 'toolkit-tdd-'));
+
+    const result = runGate(mode, {
+      cwd: repo,
+      tool_name: 'Bash',
+      tool_input: { command: 'dotnet test' },
+      tool_response: { stdout: red },
+    });
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '');
+  });
+}
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();
