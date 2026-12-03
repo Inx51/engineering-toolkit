@@ -166,6 +166,20 @@ test('Given_green_When_the_refactor_marker_is_echoed_Then_the_agent_is_told_the_
   assert.match(output?.additionalContext ?? '', /refactor open/);
 });
 
+const nodeTestRuns = {
+  spec_reporter_red: ['ℹ tests 5\nℹ pass 4\nℹ fail 1', /red recorded/],
+};
+
+for (const [run, [stdout, note]] of Object.entries(nodeTestRuns)) {
+  test(`Given_a_node_test_run_with_${run}_output_When_it_is_recorded_Then_its_result_is_read`, async () => {
+    const repo = await repoWith({ tdd_gate: { ...dotnetSettings.tdd_gate, test_commands: { node: ['node --test'] } } });
+
+    const output = decisionOf(record(repo, 'node --test', stdout));
+
+    assert.match(output?.additionalContext ?? '', note);
+  });
+}
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();

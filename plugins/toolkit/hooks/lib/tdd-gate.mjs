@@ -5,7 +5,7 @@ import { join, matchesGlob, relative, resolve } from 'node:path';
 const settingsOf = async (cwd) =>
   JSON.parse(await readFile(join(cwd, '.toolkit/cache/settings.json'), 'utf8')).tdd_gate;
 
-const RED = /(failed:[ \t]*[1-9]|Failed!|\b[1-9]\d*[ \t]+failed\b(?!:)|error CS\d+|error TS\d+|\bFAIL\b|Build FAILED)/;
+const RED = /(failed:[ \t]*[1-9]|Failed!|\b[1-9]\d*[ \t]+failed\b(?!:)|error CS\d+|error TS\d+|\bFAIL\b|Build FAILED|^(?:ℹ|#) fail [1-9])/m;
 const GREEN = /(failed:[ \t]*0\b|Passed!|\b\d+[ \t]+passed\b)/;
 
 const statePath = (cwd, session) => join(cwd, '.toolkit/cache/tdd', `${session ?? 'unknown'}.json`);
