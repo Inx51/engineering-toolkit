@@ -101,6 +101,7 @@ test('Given_no_test_run_When_bash_redirects_into_production_code_Then_the_comman
 const bashWrites = {
   tee: 'echo "class Order {}" | tee -a src/Orders/Order.cs',
   sed: "sed -i 's/Old/New/' src/Orders/Order.cs",
+  cp: 'cp -f /tmp/draft.cs src/Orders/Order.cs',
 };
 
 for (const [writer, command] of Object.entries(bashWrites)) {

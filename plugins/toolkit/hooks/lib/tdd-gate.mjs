@@ -70,6 +70,7 @@ const TARGETS = [
   />>?\s*([^\s;|&<>]+)/g,
   /\btee\s+(?:-a\s+)?([^\s;|&]+)/g,
   /\bsed\s+-i\S*\s+(?:'[^']*'|"[^"]*"|\S+)\s+([^\s;|&]+)/g,
+  /\b(?:cp|mv|install)\s+(?:-\S+\s+)*\S+\s+([^\s;|&]+)/g,
 ];
 
 const bashTargets = (command) =>
