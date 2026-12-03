@@ -189,6 +189,14 @@ test('Given_the_gate_switched_off_When_production_code_is_written_Then_the_write
   assert.equal(output, undefined);
 });
 
+test('Given_the_gate_switched_off_When_a_test_run_finishes_Then_nothing_is_recorded', async () => {
+  const repo = await repoWith({ tdd_gate: { ...dotnetSettings.tdd_gate, enabled: false } });
+
+  const output = decisionOf(record(repo, 'dotnet test', red));
+
+  assert.equal(output, undefined);
+});
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();

@@ -54,6 +54,7 @@ const isRefactorMarker = (command, marker) => {
 
 export const record = async ({ cwd, session_id, tool_input, tool_response }) => {
   const settings = await settingsOf(cwd);
+  if (settings.enabled === false) return;
   if (isRefactorMarker(tool_input.command, settings.refactor_marker)) {
     if ((await phaseOf(cwd, session_id)) !== 'green') {
       return note('TDD gate: a refactor can only start after a green run; write or fix the failing test first.');
