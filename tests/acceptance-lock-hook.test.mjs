@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -80,6 +80,18 @@ test('Given_a_broken_settings_cache_When_the_lock_runs_Then_the_call_passes_with
 
   assert.equal(result.status, 0, result.stderr);
   assert.match(JSON.parse(result.stdout).systemMessage, /^Acceptance-test lock could not run: /);
+});
+
+test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_lock_runs_before_file_writes', async () => {
+  const { hooks: registered } = JSON.parse(await readFile(join(hooks, 'hooks.json'), 'utf8'));
+
+  assert.deepEqual(
+    registered.PreToolUse.find((registration) => registration.matcher === 'Write|Edit|MultiEdit'),
+    {
+      matcher: 'Write|Edit|MultiEdit',
+      hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/acceptance-lock.mjs"' }],
+    },
+  );
 });
 
 for (const [situation, makeRepo] of Object.entries(quietCases)) {

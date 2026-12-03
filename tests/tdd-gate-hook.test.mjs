@@ -229,7 +229,11 @@ test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_gate_records_bash
 
   const command = (mode) => ({ type: 'command', command: `node "\${CLAUDE_PLUGIN_ROOT}/hooks/tdd-gate.mjs" ${mode}` });
   assert.deepEqual(hooks.PostToolUse, [{ matcher: 'Bash', hooks: [command('record')] }]);
-  assert.deepEqual(hooks.PreToolUse, [{ matcher: 'Write|Edit|MultiEdit|NotebookEdit|Bash', hooks: [command('guard')] }]);
+  const matcher = 'Write|Edit|MultiEdit|NotebookEdit|Bash';
+  assert.deepEqual(hooks.PreToolUse.find((registration) => registration.matcher === matcher), {
+    matcher,
+    hooks: [command('guard')],
+  });
 });
 
 test('Given_a_custom_refactor_marker_When_a_write_is_denied_Then_the_reason_names_that_marker', async () => {

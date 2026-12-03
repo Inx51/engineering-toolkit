@@ -1,5 +1,5 @@
 {
-  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1). PostToolUse Bash + PreToolUse writes: the TDD gate (6.3).",
+  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1). PostToolUse Bash + PreToolUse writes: the TDD gate (6.3). PreToolUse file writes: the acceptance-test lock (6.4).",
   "hooks": {
     "SessionStart": [
       {
@@ -30,6 +30,15 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/tdd-gate.mjs\" guard"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/acceptance-lock.mjs\""
           }
         ]
       }
