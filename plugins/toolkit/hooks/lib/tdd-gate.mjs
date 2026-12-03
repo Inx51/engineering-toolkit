@@ -66,7 +66,11 @@ export const record = async ({ cwd, session_id, tool_input, tool_response }) => 
 };
 
 // Bash: only real write targets count, not paths merely mentioned in text.
-const TARGETS = [/>>?\s*([^\s;|&<>]+)/g, /\btee\s+(?:-a\s+)?([^\s;|&]+)/g];
+const TARGETS = [
+  />>?\s*([^\s;|&<>]+)/g,
+  /\btee\s+(?:-a\s+)?([^\s;|&]+)/g,
+  /\bsed\s+-i\S*\s+(?:'[^']*'|"[^"]*"|\S+)\s+([^\s;|&]+)/g,
+];
 
 const bashTargets = (command) =>
   TARGETS.flatMap((pattern) => [...command.matchAll(pattern)].map((match) => match[1].replace(/^['"]|['"]$/g, '')));
