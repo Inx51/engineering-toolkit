@@ -232,6 +232,14 @@ test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_gate_records_bash
   assert.deepEqual(hooks.PreToolUse, [{ matcher: 'Write|Edit|MultiEdit|NotebookEdit|Bash', hooks: [command('guard')] }]);
 });
 
+test('Given_a_custom_refactor_marker_When_a_write_is_denied_Then_the_reason_names_that_marker', async () => {
+  const repo = await repoWith({ tdd_gate: { ...dotnetSettings.tdd_gate, refactor_marker: 'refactor-now' } });
+
+  const output = decisionOf(guard(repo, 'Write', { file_path: join(repo, 'src/Orders/Order.cs') }));
+
+  assert.match(output.permissionDecisionReason, /`echo refactor-now`/);
+});
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();

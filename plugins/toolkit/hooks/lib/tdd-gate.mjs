@@ -40,13 +40,13 @@ const isProduction = (settings, cwd, path) => {
   );
 };
 
-const deny = (files, phase) => ({
+const deny = (files, phase, marker) => ({
   hookEventName: 'PreToolUse',
   permissionDecision: 'deny',
   permissionDecisionReason:
     `TDD gate (red-green-refactor is a Rule): the last test run in this session is '${phase}', so production ` +
     `code may not change (${files.join(', ')}). Write a failing test for the next behaviour, run it and show it red; ` +
-    'then write only the code it demands. After green, run `echo tdd:refactor` before refactoring.',
+    `then write only the code it demands. After green, run \`echo ${marker}\` before refactoring.`,
 });
 
 const outputOf = (response) =>
@@ -114,5 +114,6 @@ export const guard = async ({ cwd, session_id, tool_name, tool_input }) => {
     .filter((path) => path.includes('$') || isProduction(settings, cwd, path));
   if (files.length === 0) return;
   const phase = await phaseOf(cwd, session_id);
-  if (phase !== 'red' && phase !== 'refactor') return deny(files.map((path) => relative(cwd, path)), phase);
+  if (phase === 'red' || phase === 'refactor') return;
+  return deny(files.map((path) => relative(cwd, path)), phase, settings.refactor_marker);
 };
