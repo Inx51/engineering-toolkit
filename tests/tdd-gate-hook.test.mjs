@@ -168,6 +168,7 @@ test('Given_green_When_the_refactor_marker_is_echoed_Then_the_agent_is_told_the_
 
 const nodeTestRuns = {
   spec_reporter_red: ['ℹ tests 5\nℹ pass 4\nℹ fail 1', /red recorded/],
+  spec_reporter_green: ['ℹ tests 5\nℹ pass 5\nℹ fail 0', /green recorded/],
 };
 
 for (const [run, [stdout, note]] of Object.entries(nodeTestRuns)) {
