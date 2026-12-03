@@ -72,6 +72,16 @@ const quietCases = {
   },
 };
 
+test('Given_a_broken_settings_cache_When_the_lock_runs_Then_the_call_passes_with_a_warning', async () => {
+  const repo = await repoWith();
+  await writeFile(join(repo, '.toolkit/cache/settings.json'), '{ "acceptance_lock": ');
+
+  const result = lock(repo, acceptanceTest);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(JSON.parse(result.stdout).systemMessage, /^Acceptance-test lock could not run: /);
+});
+
 for (const [situation, makeRepo] of Object.entries(quietCases)) {
   test(`Given_a_repo_${situation}_When_an_acceptance_test_is_edited_Then_the_lock_stays_silent`, async () => {
     const repo = await makeRepo();
