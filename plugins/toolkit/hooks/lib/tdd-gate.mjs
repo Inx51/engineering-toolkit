@@ -73,8 +73,11 @@ const TARGETS = [
   /\b(?:cp|mv|install)\s+(?:-\S+\s+)*\S+\s+([^\s;|&]+)/g,
 ];
 
+// git commands only write through git itself; their messages may mention anything.
 const bashTargets = (command) =>
-  TARGETS.flatMap((pattern) => [...command.matchAll(pattern)].map((match) => match[1].replace(/^['"]|['"]$/g, '')));
+  /^\s*git\b/.test(command)
+    ? []
+    : TARGETS.flatMap((pattern) => [...command.matchAll(pattern)].map((match) => match[1].replace(/^['"]|['"]$/g, '')));
 
 const writtenPaths = (tool_name, tool_input) =>
   tool_name === 'Bash' ? bashTargets(tool_input.command) : [tool_input.file_path];

@@ -113,6 +113,14 @@ test('Given_no_test_run_When_bash_writes_to_a_path_in_a_shell_variable_Then_the_
   assert.match(output.permissionDecisionReason, /\$TARGET/);
 });
 
+test('Given_no_test_run_When_a_git_command_mentions_a_redirect_Then_it_is_allowed', async () => {
+  const repo = await repoWith();
+
+  const output = decisionOf(guard(repo, 'Bash', { command: 'git commit -m "Rename: Old > src/Orders/Order.cs"' }));
+
+  assert.equal(output, undefined);
+});
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();
