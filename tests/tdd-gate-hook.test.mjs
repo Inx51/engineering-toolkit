@@ -121,6 +121,16 @@ test('Given_no_test_run_When_a_git_command_mentions_a_redirect_Then_it_is_allowe
   assert.equal(output, undefined);
 });
 
+test('Given_no_test_run_When_a_production_notebook_is_edited_Then_the_edit_is_denied', async () => {
+  const repo = await repoWith({
+    tdd_gate: { ...dotnetSettings.tdd_gate, production_globs: { python: ['**/*.ipynb'] } },
+  });
+
+  const output = decisionOf(guard(repo, 'NotebookEdit', { notebook_path: join(repo, 'src/report.ipynb') }));
+
+  assert.equal(output?.permissionDecision, 'deny');
+});
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();

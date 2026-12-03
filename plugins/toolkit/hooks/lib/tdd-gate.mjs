@@ -80,7 +80,9 @@ const bashTargets = (command) =>
     : TARGETS.flatMap((pattern) => [...command.matchAll(pattern)].map((match) => match[1].replace(/^['"]|['"]$/g, '')));
 
 const writtenPaths = (tool_name, tool_input) =>
-  tool_name === 'Bash' ? bashTargets(tool_input.command) : [tool_input.file_path];
+  tool_name === 'Bash'
+    ? bashTargets(tool_input.command)
+    : [tool_input.file_path ?? tool_input.notebook_path].filter(Boolean);
 
 export const guard = async ({ cwd, session_id, tool_name, tool_input }) => {
   const settings = await settingsOf(cwd);
