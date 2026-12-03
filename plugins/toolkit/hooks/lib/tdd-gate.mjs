@@ -1,9 +1,26 @@
 // TDD gate rules (SPEC 6.3): which writes count as production code, and the session's red/green state.
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, matchesGlob, relative } from 'node:path';
 
 const settingsOf = async (cwd) =>
   JSON.parse(await readFile(join(cwd, '.toolkit/cache/settings.json'), 'utf8')).tdd_gate;
+
+const RED = /(failed:[ \t]*[1-9]|Failed!|\b[1-9]\d*[ \t]+failed\b(?!:)|error CS\d+|error TS\d+|\bFAIL\b|Build FAILED)/;
+
+const statePath = (cwd, session) => join(cwd, '.toolkit/cache/tdd', `${session ?? 'unknown'}.json`);
+
+const phaseOf = async (cwd, session) => {
+  try {
+    return JSON.parse(await readFile(statePath(cwd, session), 'utf8')).phase;
+  } catch {
+    return 'none';
+  }
+};
+
+const savePhase = async (cwd, session, phase) => {
+  await mkdir(join(cwd, '.toolkit/cache/tdd'), { recursive: true });
+  await writeFile(statePath(cwd, session), JSON.stringify({ phase, at: new Date().toISOString() }));
+};
 
 const globsOf = (byStack = {}) => Object.values(byStack).flat();
 
@@ -24,8 +41,21 @@ const deny = (files, phase) => ({
     'then write only the code it demands. After green, run `echo tdd:refactor` before refactoring.',
 });
 
-export const guard = async ({ cwd, tool_input }) => {
+const outputOf = (response) =>
+  typeof response === 'object' && response !== null
+    ? ['stdout', 'stderr', 'output'].map((key) => response[key] ?? '').join('\n')
+    : String(response ?? '');
+
+export const record = async ({ cwd, session_id, tool_input, tool_response }) => {
+  const settings = await settingsOf(cwd);
+  const isTestRun = globsOf(settings.test_commands).some((command) => tool_input.command.includes(command));
+  if (isTestRun && RED.test(outputOf(tool_response))) await savePhase(cwd, session_id, 'red');
+};
+
+export const guard = async ({ cwd, session_id, tool_input }) => {
   const settings = await settingsOf(cwd);
   const files = [tool_input.file_path].filter((path) => isProduction(settings, cwd, path));
-  if (files.length > 0) return deny(files.map((path) => relative(cwd, path)), 'none');
+  if (files.length === 0) return;
+  const phase = await phaseOf(cwd, session_id);
+  if (phase !== 'red') return deny(files.map((path) => relative(cwd, path)), phase);
 };

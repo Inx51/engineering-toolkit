@@ -2,9 +2,9 @@
 // TDD gate (SPEC 6.3). `record`: PostToolUse Bash, remembers red/green per session.
 // `guard`: PreToolUse writes, denies production-code changes unless red or a refactor is open.
 import { text } from 'node:stream/consumers';
-import { guard } from './lib/tdd-gate.mjs';
+import { guard, record } from './lib/tdd-gate.mjs';
 
-const modes = { guard };
+const modes = { guard, record };
 
 const run = async () => {
   const event = JSON.parse(await text(process.stdin));

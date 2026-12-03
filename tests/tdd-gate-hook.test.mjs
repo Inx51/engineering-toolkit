@@ -45,3 +45,21 @@ test('Given_no_test_run_When_production_code_is_written_Then_the_write_is_denied
   assert.equal(output.permissionDecision, 'deny');
   assert.match(output.permissionDecisionReason, /src\/Orders\/Order\.cs/);
 });
+
+const record = (repo, command, stdout) =>
+  runGate('record', {
+    hook_event_name: 'PostToolUse',
+    cwd: repo,
+    tool_name: 'Bash',
+    tool_input: { command },
+    tool_response: { stdout, stderr: '' },
+  });
+
+test('Given_a_red_test_run_When_production_code_is_written_Then_the_write_is_allowed', async () => {
+  const repo = await repoWith();
+  record(repo, 'dotnet test', 'Failed!  - Failed:     1, Passed:     4, Skipped:     0, Total:     5');
+
+  const output = decisionOf(guard(repo, 'Write', { file_path: join(repo, 'src/Orders/Order.cs') }));
+
+  assert.equal(output, undefined);
+});
