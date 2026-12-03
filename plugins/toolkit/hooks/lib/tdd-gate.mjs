@@ -6,6 +6,7 @@ const settingsOf = async (cwd) =>
   JSON.parse(await readFile(join(cwd, '.toolkit/cache/settings.json'), 'utf8')).tdd_gate;
 
 const RED = /(failed:[ \t]*[1-9]|Failed!|\b[1-9]\d*[ \t]+failed\b(?!:)|error CS\d+|error TS\d+|\bFAIL\b|Build FAILED)/;
+const GREEN = /(failed:[ \t]*0\b|Passed!|\b\d+[ \t]+passed\b)/;
 
 const statePath = (cwd, session) => join(cwd, '.toolkit/cache/tdd', `${session ?? 'unknown'}.json`);
 
@@ -49,7 +50,10 @@ const outputOf = (response) =>
 export const record = async ({ cwd, session_id, tool_input, tool_response }) => {
   const settings = await settingsOf(cwd);
   const isTestRun = globsOf(settings.test_commands).some((command) => tool_input.command.includes(command));
-  if (isTestRun && RED.test(outputOf(tool_response))) await savePhase(cwd, session_id, 'red');
+  if (!isTestRun) return;
+  const output = outputOf(tool_response);
+  if (RED.test(output)) await savePhase(cwd, session_id, 'red');
+  else if (GREEN.test(output)) await savePhase(cwd, session_id, 'green');
 };
 
 export const guard = async ({ cwd, session_id, tool_input }) => {

@@ -63,3 +63,14 @@ test('Given_a_red_test_run_When_production_code_is_written_Then_the_write_is_all
 
   assert.equal(output, undefined);
 });
+
+test('Given_a_green_run_after_red_When_production_code_is_written_Then_the_write_is_denied_as_green', async () => {
+  const repo = await repoWith();
+  record(repo, 'dotnet test', 'Failed!  - Failed:     1, Passed:     4, Skipped:     0, Total:     5');
+  record(repo, 'dotnet test', 'Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5');
+
+  const output = decisionOf(guard(repo, 'Edit', { file_path: join(repo, 'src/Orders/Order.cs') }));
+
+  assert.equal(output.permissionDecision, 'deny');
+  assert.match(output.permissionDecisionReason, /last test run in this session is 'green'/);
+});
