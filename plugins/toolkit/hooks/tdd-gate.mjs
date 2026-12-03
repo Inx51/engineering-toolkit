@@ -9,7 +9,9 @@ const modes = { guard, record };
 const run = async () => {
   const event = JSON.parse(await text(process.stdin));
   const output = await modes[process.argv[2]]?.(event);
-  if (output) process.stdout.write(JSON.stringify({ hookSpecificOutput: output }));
+  return output && { hookSpecificOutput: output };
 };
 
-await run();
+// Never fails the tool call: a gate that cannot run lets it through and says so.
+const result = await run().catch((error) => ({ systemMessage: `TDD gate could not run: ${error.message}` }));
+if (result) process.stdout.write(JSON.stringify(result));

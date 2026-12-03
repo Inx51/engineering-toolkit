@@ -213,6 +213,16 @@ for (const mode of ['guard', 'record']) {
   });
 }
 
+test('Given_a_broken_settings_cache_When_the_guard_runs_Then_the_call_passes_with_a_warning', async () => {
+  const repo = await repoWith();
+  await writeFile(join(repo, '.toolkit/cache/settings.json'), '{ "tdd_gate": ');
+
+  const result = guard(repo, 'Write', { file_path: join(repo, 'src/Orders/Order.cs') });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(JSON.parse(result.stdout).systemMessage, /^TDD gate could not run: /);
+});
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();
