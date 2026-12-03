@@ -104,6 +104,15 @@ const bashWrites = {
   cp: 'cp -f /tmp/draft.cs src/Orders/Order.cs',
 };
 
+test('Given_no_test_run_When_bash_writes_to_a_path_in_a_shell_variable_Then_the_command_is_denied', async () => {
+  const repo = await repoWith();
+
+  const output = decisionOf(guard(repo, 'Bash', { command: 'cp /tmp/draft "$TARGET"' }));
+
+  assert.equal(output?.permissionDecision, 'deny');
+  assert.match(output.permissionDecisionReason, /\$TARGET/);
+});
+
 for (const [writer, command] of Object.entries(bashWrites)) {
   test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
     const repo = await repoWith();

@@ -81,9 +81,10 @@ const writtenPaths = (tool_name, tool_input) =>
 
 export const guard = async ({ cwd, session_id, tool_name, tool_input }) => {
   const settings = await settingsOf(cwd);
+  // A path hidden in a shell variable can't be checked, so it counts as production code.
   const files = writtenPaths(tool_name, tool_input)
     .map((path) => resolve(cwd, path))
-    .filter((path) => isProduction(settings, cwd, path));
+    .filter((path) => path.includes('$') || isProduction(settings, cwd, path));
   if (files.length === 0) return;
   const phase = await phaseOf(cwd, session_id);
   if (phase !== 'red' && phase !== 'refactor') return deny(files.map((path) => relative(cwd, path)), phase);
