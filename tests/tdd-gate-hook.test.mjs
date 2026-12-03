@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const hook = fileURLToPath(new URL('../plugins/toolkit/hooks/tdd-gate.mjs', import.meta.url));
+
+const dotnetSettings = {
+  tdd_gate: {
+    enabled: true,
+    refactor_marker: 'tdd:refactor',
+    test_commands: { dotnet: ['dotnet test'] },
+    production_globs: { dotnet: ['**/*.cs'] },
+    never_blocked_globs: { core: ['**/*.md'], dotnet: ['**/*.Tests/**'] },
+  },
+};
+
+const repoWith = async (settings = dotnetSettings) => {
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-tdd-'));
+  await mkdir(join(repo, '.toolkit/cache'), { recursive: true });
+  await writeFile(join(repo, '.toolkit/cache/settings.json'), JSON.stringify(settings));
+  return repo;
+};
+
+const runGate = (mode, event) =>
+  spawnSync('node', [hook, mode], { input: JSON.stringify({ session_id: 's1', ...event }), encoding: 'utf8' });
+
+const guard = (repo, tool_name, tool_input) =>
+  runGate('guard', { hook_event_name: 'PreToolUse', cwd: repo, tool_name, tool_input });
+
+const decisionOf = (result) => {
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput : undefined;
+};
+
+test('Given_no_test_run_When_production_code_is_written_Then_the_write_is_denied', async () => {
+  const repo = await repoWith();
+
+  const output = decisionOf(guard(repo, 'Write', { file_path: join(repo, 'src/Orders/Order.cs') }));
+
+  assert.equal(output.hookEventName, 'PreToolUse');
+  assert.equal(output.permissionDecision, 'deny');
+  assert.match(output.permissionDecisionReason, /src\/Orders\/Order\.cs/);
+});
