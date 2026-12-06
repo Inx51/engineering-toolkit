@@ -22,7 +22,9 @@ export const phaseOf = async (cwd, session) => (await stateOf(cwd, session)).pha
 
 export const mutationOf = async (cwd, session) => (await stateOf(cwd, session)).mutation;
 
-const MUTATION_SCORE = /final mutation score is ([\d.]+)/;
+// Stryker.NET "The final mutation score is 85.71 %"; StrykerJS "Final mutation score (of) 85.71 …" (only with
+// thresholds.break) or its table row "All files | 85.71 |"; Gremlins "Test efficacy: 85.71%".
+const MUTATION_SCORE = /(?:final mutation score (?:is |of )?|^All files\s*\|\s*|Test efficacy:\s*)([\d.]+)/im;
 
 const recordMutation = async (cwd, session, command, output) => {
   const commands = Object.values((await hookSettings(cwd, 'mutation_gate')).commands ?? {});

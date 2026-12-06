@@ -144,6 +144,42 @@ test('Given_a_passing_mutation_run_and_then_a_new_red_and_green_When_production_
   assert.equal(outputOf(commit(repo))?.hookSpecificOutput.permissionDecision, 'deny');
 });
 
+const otherTools = {
+  strykerjs_break_line: {
+    stack: 'frontend',
+    file: 'src/lib/cart.ts',
+    command: 'npx stryker run --incremental',
+    output: (score) => `INFO MutationTestReportHelper Final mutation score of ${score} is greater than or equal to break threshold 80`,
+  },
+  strykerjs_table: {
+    stack: 'frontend',
+    file: 'src/lib/cart.ts',
+    command: 'npx stryker run --incremental',
+    output: (score) => `File      | total  | covered | # killed\nAll files | ${score} |  ${score} |       12`,
+  },
+  gremlins: {
+    stack: 'go',
+    file: 'internal/orders/place.go',
+    command: 'gremlins unleash --diff --threshold-efficacy 80',
+    output: (score) => `Killed: 12, Lived: 3, Not covered: 0\nTest efficacy: ${score}%\nMutator coverage: 100.00%`,
+  },
+};
+
+for (const [tool, { stack, file, command, output }] of Object.entries(otherTools)) {
+  test(`Given_a_${tool}_run_at_the_threshold_When_its_code_is_committed_Then_the_commit_passes`, async () => {
+    const repo = await repoWith({
+      ...settings,
+      tdd_gate: { ...settings.tdd_gate, production_globs: { [stack]: [`**/*${file.slice(file.lastIndexOf('.'))}`] } },
+      mutation_gate: { ...settings.mutation_gate, commands: { [stack]: command } },
+    });
+    await stage(repo, file);
+    recordRun(repo, 'dotnet test', green);
+    recordRun(repo, command, output('80.00'));
+
+    assert.equal(outputOf(commit(repo)), undefined);
+  });
+}
+
 test('Given_a_mutation_run_below_the_threshold_When_production_code_is_committed_Then_the_commit_is_denied_naming_the_score', async () => {
   const repo = await repoWith();
   await stage(repo, 'src/Orders/PlaceOrder.cs');
