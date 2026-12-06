@@ -29,25 +29,33 @@ const deny = (findings, fix) => ({
 // Until the Tool Catalogue data exists (build step 8), the install hint lives here.
 const INSTALL_HINT = 'install the binary from https://github.com/gitleaks/gitleaks/releases and put it on the PATH';
 
-const notInstalled = (tool) =>
-  `Secret scan (DLV-09): ${tool} is not installed, so nothing was scanned for secrets (${INSTALL_HINT}).`;
+const notInstalled = (tool) => `${tool} is not installed, so nothing was scanned for secrets (${INSTALL_HINT}).`;
+
+const failed = (tool, result) =>
+  `${tool} failed (exit ${result.status}: ${result.stderr.trim().split('\n').at(-1)}), so nothing was scanned for secrets.`;
 
 // fail_closed: only the user lets an unscanned commit or push through.
-const withoutScanner = (tool, failClosed) =>
-  failClosed
+const unscanned = (why, failClosed) => {
+  const message = `Secret scan (DLV-09): ${why}`;
+  return failClosed
     ? {
         hookEventName: 'PreToolUse',
         permissionDecision: 'ask',
-        permissionDecisionReason: `${notInstalled(tool)} Approve only if you accept going ahead unscanned.`,
+        permissionDecisionReason: `${message} Approve only if you accept going ahead unscanned.`,
       }
-    : { systemMessage: notInstalled(tool) };
+    : { systemMessage: message };
+};
+
+// gitleaks exits 0 when clean and 1 with findings; anything else means it did not scan.
+const SCANNED = [0, 1];
 
 export const scan = async ({ cwd, tool_input }) => {
   const scope = SCOPES[scopeOf(tool_input.command)];
   if (!scope) return;
   const settings = await hookSettings(cwd, 'secret_scan');
   const result = spawnSync(settings.tool, ['git', ...scope.args, ...REPORT], { cwd, encoding: 'utf8' });
-  if (result.error?.code === 'ENOENT') return withoutScanner(settings.tool, settings.fail_closed);
+  if (result.error?.code === 'ENOENT') return unscanned(notInstalled(settings.tool), settings.fail_closed);
+  if (!SCANNED.includes(result.status)) return unscanned(failed(settings.tool, result), settings.fail_closed);
   const findings = JSON.parse(result.stdout);
   if (findings.length > 0) return deny(findings, scope.fix);
 };

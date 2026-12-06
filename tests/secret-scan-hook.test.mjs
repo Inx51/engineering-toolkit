@@ -106,6 +106,19 @@ test('Given_a_missing_scanner_that_fails_open_When_committing_Then_the_commit_pa
   assert.match(output.systemMessage, /gitleaks-not-installed is not installed, so nothing was scanned for secrets/);
 });
 
+test('Given_a_scanner_that_fails_When_committing_Then_the_user_is_asked_with_its_error', async () => {
+  const bin = await mkdtemp(join(tmpdir(), 'toolkit-secrets-bin-'));
+  const brokenScanner = join(bin, 'gitleaks');
+  await writeFile(brokenScanner, '#!/bin/sh\necho "failed to load config .gitleaks.toml" >&2\nexit 126\n', { mode: 0o755 });
+  const repo = await repoWith({ secret_scan: { ...settings.secret_scan, tool: brokenScanner } });
+  await stage(repo, 'src/appsettings.json', '{}');
+
+  const output = outputOf(scan(repo, 'git commit -m "Add settings"'))?.hookSpecificOutput;
+
+  assert.equal(output?.permissionDecision, 'ask');
+  assert.match(output.permissionDecisionReason, /failed to load config \.gitleaks\.toml/);
+});
+
 test('Given_only_clean_changes_staged_When_committing_Then_the_scan_stays_silent', needsGitleaks, async () => {
   const repo = await repoWith();
   await stage(repo, 'src/appsettings.json', '{ "GitHub": { "TokenSecretName": "github-token" } }');
