@@ -83,6 +83,19 @@ test('Given_a_secret_in_a_commit_not_yet_pushed_When_pushing_Then_the_push_is_de
   assert.match(output.permissionDecisionReason, new RegExp(`src/appsettings\\.json:1 \\(github-pat\\) in ${sha}`));
 });
 
+const missingScanner = { ...settings.secret_scan, tool: 'gitleaks-not-installed' };
+
+test('Given_a_missing_scanner_that_fails_closed_When_committing_Then_the_user_is_asked_with_an_install_hint', async () => {
+  const repo = await repoWith({ secret_scan: missingScanner });
+  await stage(repo, 'src/appsettings.json', '{}');
+
+  const output = outputOf(scan(repo, 'git commit -m "Add settings"'))?.hookSpecificOutput;
+
+  assert.equal(output?.permissionDecision, 'ask');
+  assert.match(output.permissionDecisionReason, /gitleaks-not-installed is not installed/);
+  assert.match(output.permissionDecisionReason, /github\.com\/gitleaks\/gitleaks/);
+});
+
 test('Given_only_clean_changes_staged_When_committing_Then_the_scan_stays_silent', needsGitleaks, async () => {
   const repo = await repoWith();
   await stage(repo, 'src/appsettings.json', '{ "GitHub": { "TokenSecretName": "github-token" } }');
