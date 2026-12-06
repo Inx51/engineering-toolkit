@@ -103,6 +103,17 @@ test('Given_a_passing_mutation_run_and_a_refactor_ending_green_When_production_c
   assert.equal(outputOf(commit(repo)), undefined);
 });
 
+test('Given_a_passing_mutation_run_and_then_a_new_red_and_green_When_production_code_is_committed_Then_the_commit_is_denied', async () => {
+  const repo = await repoWith();
+  await stage(repo, 'src/Orders/PlaceOrder.cs');
+  recordRun(repo, 'dotnet test', green);
+  recordRun(repo, 'dotnet stryker --since --break-at 80', strykerNet('85.00'));
+  recordRun(repo, 'dotnet test', 'Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6');
+  recordRun(repo, 'dotnet test', green);
+
+  assert.equal(outputOf(commit(repo))?.hookSpecificOutput.permissionDecision, 'deny');
+});
+
 test('Given_a_mutation_run_below_the_threshold_When_production_code_is_committed_Then_the_commit_is_denied_naming_the_score', async () => {
   const repo = await repoWith();
   await stage(repo, 'src/Orders/PlaceOrder.cs');
