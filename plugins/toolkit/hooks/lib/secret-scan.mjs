@@ -53,6 +53,7 @@ export const scan = async ({ cwd, tool_input }) => {
   const scope = SCOPES[scopeOf(tool_input.command)];
   if (!scope) return;
   const settings = await hookSettings(cwd, 'secret_scan');
+  if (settings.enabled === false) return;
   const result = spawnSync(settings.tool, ['git', ...scope.args, ...REPORT], { cwd, encoding: 'utf8' });
   if (result.error?.code === 'ENOENT') return unscanned(notInstalled(settings.tool), settings.fail_closed);
   if (!SCANNED.includes(result.status)) return unscanned(failed(settings.tool, result), settings.fail_closed);

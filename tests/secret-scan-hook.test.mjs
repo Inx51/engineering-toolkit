@@ -119,6 +119,23 @@ test('Given_a_scanner_that_fails_When_committing_Then_the_user_is_asked_with_its
   assert.match(output.permissionDecisionReason, /failed to load config \.gitleaks\.toml/);
 });
 
+const quietCases = {
+  without_a_settings_cache: {},
+  with_the_scan_switched_off: { secret_scan: { ...settings.secret_scan, enabled: false } },
+};
+
+for (const [situation, repoSettings] of Object.entries(quietCases)) {
+  test(`Given_a_repo_${situation}_When_a_secret_is_committed_Then_the_scan_stays_silent`, async () => {
+    const repo = await repoWith(repoSettings);
+    await stage(repo, 'src/appsettings.json', `{ "GitHub": { "Token": "${githubToken}" } }`);
+
+    const result = scan(repo, 'git commit -m "Add settings"');
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '');
+  });
+}
+
 test('Given_only_clean_changes_staged_When_committing_Then_the_scan_stays_silent', needsGitleaks, async () => {
   const repo = await repoWith();
   await stage(repo, 'src/appsettings.json', '{ "GitHub": { "TokenSecretName": "github-token" } }');
