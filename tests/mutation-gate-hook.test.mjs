@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -79,6 +79,18 @@ test('Given_a_green_run_and_no_mutation_run_When_another_command_runs_Then_the_g
   recordRun(repo, 'dotnet test', green);
 
   assert.equal(outputOf(commit(repo, 'git status')), undefined);
+});
+
+test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_mutation_gate_runs_before_Bash', async () => {
+  const { hooks: registered } = JSON.parse(await readFile(join(hooks, 'hooks.json'), 'utf8'));
+
+  assert.deepEqual(
+    registered.PreToolUse.find((registration) => registration.matcher === 'Bash'),
+    {
+      matcher: 'Bash',
+      hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/mutation-gate.mjs"' }],
+    },
+  );
 });
 
 const quietCases = {
