@@ -185,6 +185,7 @@ Source: 15, 22, 29, 30 Q2, Q3.
 {workspace root}/.toolkit/cache/
   workspace.md            # index: systems; repos → system + roles; last scan
   systems/{system}.md     # one system: shape, Hosts, Modules, scan facts
+  scan.json               # per repo: roles, HEAD, scan date (the scan script; read by SessionStart)
 ```
 
 - `.toolkit/.gitignore` lives inside the toolkit's own folder, so the toolkit never edits the repo's `.gitignore`. *Rule* (15, 30 Q3)
@@ -196,7 +197,7 @@ Source: 15, 22, 29, 30 Q2, Q3.
 - The repo wins over scan facts (memory updated, change mentioned in one line); memory never overrides code. *Rule*
 - Roles come from marker files, as a set per repo: `*.sln(x)`/`*.csproj`/`go.mod` → app, `package.json` with a frontend framework → frontend, `kustomization.yaml` → kubernetes, `*.bicep` → bicep, pipeline YAML → ci.
 - First run: a skill needing workspace facts with no workspace cache offers the scan; it never creates the folder silently. *Rule*
-- Freshness: the `SessionStart` hook compares HEAD SHAs; a changed repo is rescanned the first time a skill needs facts about it; full rescan on request; no time-based expiry.
+- Freshness: the `SessionStart` hook compares HEAD SHAs with `scan.json`; a changed repo is rescanned the first time a skill needs facts about it; full rescan on request; no time-based expiry.
 
 ---
 
@@ -291,9 +292,10 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 
 ### 5.7 `toolkit:scan-workspace`
 
-- **Description**: "Scans the repos in this workspace and records systems, repo roles, shapes, Hosts and Modules. Use when workspace facts are missing or stale, the user asks to scan or rescan, or a new repo was cloned."
+- **Description**: "Scans the repos in this workspace and records systems, repo roles, shapes, Hosts and Modules. Use when a question needs workspace facts (which repos, systems, Hosts or Modules exist, what a repo is, which repo builds or deploys what; load it before exploring the code), those facts are missing or stale, the user asks to scan or rescan, or a new repo was cloned."
 - **Trigger**: auto (another skill offers it when no workspace cache exists, 15 Q13) or `/toolkit:scan-workspace` (full rescan).
-- **Reads**: repo files, repo `CLAUDE.md`. **Writes**: `{root}/.toolkit/cache/workspace.md`, `systems/{system}.md` (section 3). Never anything committed.
+- **Reads**: repo files, repo `CLAUDE.md`. **Writes**: `{root}/.toolkit/cache/workspace.md`, `systems/{system}.md`, `scan.json` (section 3). Never anything committed.
+- **Split** (build decision 2026-12-06): a script (`scan.mjs`) finds the root and writes `scan.json` (roles from marker files, HEAD, date), the facts a script finds for certain; the skill reads the repos for systems, shape, Hosts and Modules and writes the markdown. `workspace.md` keeps a `## Systems` heading, which `SessionStart` injects alone when the file is over its limit.
 - **Evals**: + "/toolkit:scan-workspace" + "I just cloned the billing repo, what is it?" + (no workspace cache) "Which repos deploy the Ordering API?" → offers the scan − "Search the code for OrderPlaced." − "Scan this image for vulnerabilities."
 
 ### 5.8 `toolkit:advisor`

@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeProfileCache } from './profile-cache.mjs';
 import { fittingIndexOf } from './profile-index.mjs';
 import { defaultStacks, resolveProfiles } from './profile-list.mjs';
 import { settingsOf } from './settings-merge.mjs';
+import { workspaceContextOf } from './workspace-context.mjs';
+import { childReposOf } from './workspace-scan.mjs';
 
 const wholeStacksOf = async (pluginRoot) =>
   new Set((await defaultStacks(pluginRoot)).filter((stack) => stack.areas === false).map((stack) => stack.path));
@@ -30,8 +31,6 @@ const loadRepo = async (cwd, options) => {
   return index;
 };
 
-const isRepo = (dir) => existsSync(join(dir, '.git'));
-
 const repoRootOf = (dir) => {
   try {
     return execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }).trim();
@@ -40,18 +39,16 @@ const repoRootOf = (dir) => {
   }
 };
 
-const childReposOf = async (dir) =>
-  (await readdir(dir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && isRepo(join(dir, entry.name)))
-    .map((entry) => entry.name)
-    .sort();
-
 /**
  * Builds each reachable repo's cache (the repo holding cwd, or every repo directly under it); returns the text to inject.
  * Options: pluginRoot, isPluginEnabled(plugin), toolkitVersion (the installed commit; default 'local').
  */
 export const loadProfiles = async ({ cwd, ...given }) => {
-  const options = { toolkitVersion: 'local', ...given };
+  const repos = await loadRepos(cwd, { toolkitVersion: 'local', ...given });
+  return [repos, await workspaceContextOf(cwd)].filter(Boolean).join('\n');
+};
+
+const loadRepos = async (cwd, options) => {
   const repoRoot = repoRootOf(cwd);
   if (repoRoot !== undefined) return loadRepo(repoRoot, options);
   const parts = [];
