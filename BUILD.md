@@ -46,7 +46,6 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
 
 - While the user-level gate is still installed it reads write targets in any Bash text, heredoc bodies and `=>` included: write test files with the Edit/Write tools (absolute paths), not `cat >> … <<EOF` or Python one-liners holding `>`.
 - Mutation gate follow-ups (not blocking): `git commit -a` / `--all` gates only what was staged before the call, not the tracked changes `-a` adds; in a commit mixing a gated stack and one without a command, the "skipped" message is not shown; Stryker.NET's `--since` (compares against a target branch) and the hook timeout for long mutation runs are still to verify against the pinned version (SPEC 11); whether a failing Bash call (non-zero exit, e.g. Gremlins exit 10) reaches `PostToolUse` at all is unverified: a run below threshold then leaves no score, and the commit is still denied as "no run".
-- `docs/PRINCIPLES.md` (table of all principles, generated 2026-12-03 from the Profiles on request) is uncommitted; ask the user whether to keep it in the repo.
 
 ## Resume here
 
