@@ -29,20 +29,25 @@ const deny = (findings, fix) => ({
 // Until the Tool Catalogue data exists (build step 8), the install hint lives here.
 const INSTALL_HINT = 'install the binary from https://github.com/gitleaks/gitleaks/releases and put it on the PATH';
 
-const askWithoutScanner = (tool) => ({
-  hookEventName: 'PreToolUse',
-  permissionDecision: 'ask',
-  permissionDecisionReason:
-    `Secret scan (DLV-09): ${tool} is not installed, so nothing was scanned for secrets (${INSTALL_HINT}). ` +
-    'Approve only if you accept going ahead unscanned.',
-});
+const notInstalled = (tool) =>
+  `Secret scan (DLV-09): ${tool} is not installed, so nothing was scanned for secrets (${INSTALL_HINT}).`;
+
+// fail_closed: only the user lets an unscanned commit or push through.
+const withoutScanner = (tool, failClosed) =>
+  failClosed
+    ? {
+        hookEventName: 'PreToolUse',
+        permissionDecision: 'ask',
+        permissionDecisionReason: `${notInstalled(tool)} Approve only if you accept going ahead unscanned.`,
+      }
+    : { systemMessage: notInstalled(tool) };
 
 export const scan = async ({ cwd, tool_input }) => {
   const scope = SCOPES[scopeOf(tool_input.command)];
   if (!scope) return;
   const settings = await hookSettings(cwd, 'secret_scan');
   const result = spawnSync(settings.tool, ['git', ...scope.args, ...REPORT], { cwd, encoding: 'utf8' });
-  if (result.error?.code === 'ENOENT') return askWithoutScanner(settings.tool);
+  if (result.error?.code === 'ENOENT') return withoutScanner(settings.tool, settings.fail_closed);
   const findings = JSON.parse(result.stdout);
   if (findings.length > 0) return deny(findings, scope.fix);
 };
