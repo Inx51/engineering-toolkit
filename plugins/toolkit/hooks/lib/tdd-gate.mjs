@@ -10,12 +10,28 @@ const GREEN = /(failed:[ \t]*0\b|Passed!|\b\d+[ \t]+passed\b|^(?:ℹ|#) fail 0\b
 
 const statePath = (cwd, session) => join(cwd, '.toolkit/cache/tdd', `${session ?? 'unknown'}.json`);
 
-export const phaseOf = async (cwd, session) => {
+const stateOf = async (cwd, session) => {
   try {
-    return JSON.parse(await readFile(statePath(cwd, session), 'utf8')).phase;
+    return JSON.parse(await readFile(statePath(cwd, session), 'utf8'));
   } catch {
-    return 'none';
+    return { phase: 'none' };
   }
+};
+
+export const phaseOf = async (cwd, session) => (await stateOf(cwd, session)).phase;
+
+export const mutationOf = async (cwd, session) => (await stateOf(cwd, session)).mutation;
+
+const MUTATION_SCORE = /final mutation score is ([\d.]+)/;
+
+const recordMutation = async (cwd, session, command, output) => {
+  const commands = Object.values((await hookSettings(cwd, 'mutation_gate')).commands ?? {});
+  const isMutationRun = commands.some((configured) => command.includes(configured.split(' --')[0]));
+  const score = output.match(MUTATION_SCORE)?.[1];
+  if (!isMutationRun || score === undefined) return false;
+  const state = await stateOf(cwd, session);
+  await writeFile(statePath(cwd, session), JSON.stringify({ ...state, mutation: { score: Number(score) } }));
+  return true;
 };
 
 const savePhase = async (cwd, session, phase) => {
@@ -62,9 +78,10 @@ export const record = async ({ cwd, session_id, tool_input, tool_response }) => 
     await savePhase(cwd, session_id, 'refactor');
     return note('TDD gate: refactor open. Change structure only; run the tests next and keep them green.');
   }
+  const output = outputOf(tool_response);
+  if (await recordMutation(cwd, session_id, tool_input.command, output)) return;
   const isTestRun = globsOf(settings.test_commands).some((command) => tool_input.command.includes(command));
   if (!isTestRun) return;
-  const output = outputOf(tool_response);
   const phase = RED.test(output) ? 'red' : GREEN.test(output) ? 'green' : undefined;
   if (!phase) return;
   await savePhase(cwd, session_id, phase);

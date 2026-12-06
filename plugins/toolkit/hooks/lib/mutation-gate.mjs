@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { matchesGlob } from 'node:path';
 import { hookSettings } from './hook-settings.mjs';
-import { phaseOf } from './tdd-gate.mjs';
+import { mutationOf, phaseOf } from './tdd-gate.mjs';
 
 const stagedFiles = (cwd) =>
   execFileSync('git', ['diff', '--cached', '--name-only'], { cwd, encoding: 'utf8' }).split('\n').filter(Boolean);
@@ -21,5 +21,7 @@ export const gate = async ({ cwd, session_id }) => {
   const files = stagedFiles(cwd).filter((file) =>
     Object.values(tdd.production_globs).flat().some((glob) => matchesGlob(file, glob)),
   );
+  const mutation = await mutationOf(cwd, session_id);
+  if (mutation?.score >= settings.threshold) return;
   if ((await phaseOf(cwd, session_id)) === 'green') return deny(files, Object.values(settings.commands));
 };
