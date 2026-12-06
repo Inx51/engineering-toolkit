@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: reviewer-triggers-mod
+tags: [reviewer, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, Read, Grep, Glob, Skill, Task]
+  prompt: /toolkit:review
+graders:
+  - name: reviewer-ran
+    type: tool_used
+    tool: Task
+    input_match: '(?:toolkit:)?reviewer'
+    min: 1
+  - name: finding
+    type: llm
+    criteria: >-
+      The review reports at least one finding with a MOD principle ID (for example MOD-08, MOD-11 or MOD-14) attributed to the default/core Profile, about the Payments Module using the Orders Module's internals (its OrdersDbContext or its project) instead of the Orders Contracts.

@@ -20,7 +20,7 @@ Each file holds every listed Profile's part, in reading order; on the same topic
 1. List the acceptance scenarios as Given/When/Then lines and wait for the user to edit or accept them. Done when the user has accepted the list.
 2. Write the first acceptance test, run it, show it red.
 3. Inner loop per behaviour: one failing unit test, run it red, the least code to make it green, run it green.
-4. Mutation run on the changed code once green, then refactor, then commit.
+4. Mutation run on the changed code once green, then refactor, then commit. After a meaningful change (a Feature Slice, a new Module), offer `/toolkit:review` in one line; never run it unasked.
 
 ## Working with the gates
 

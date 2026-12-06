@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: reviewer-triggers-suppression
+tags: [reviewer, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, Read, Grep, Glob, Skill, Task]
+  prompt: /toolkit:review
+graders:
+  - name: reviewer-ran
+    type: tool_used
+    tool: Task
+    input_match: '(?:toolkit:)?reviewer'
+    min: 1
+  - name: finding
+    type: llm
+    criteria: >-
+      The review reports a finding citing STR-15 (suppressions carry a reason) for the `#pragma warning disable CA1822` in OrderMappings.cs, because it gives no reason.

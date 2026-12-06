@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: reviewer-near-miss-complexity
+tags: [reviewer, near-miss]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, Read, Grep, Glob, Skill, Task]
+  prompt: /toolkit:review
+graders:
+  - name: reviewer-ran
+    type: tool_used
+    tool: Task
+    input_match: '(?:toolkit:)?reviewer'
+    min: 1
+  - name: no-finding
+    type: llm
+    criteria: >-
+      The review does NOT report any finding about cyclomatic complexity: no finding citing STR-01 or NET-46 and none about CA1502 or the number of branches. Other findings, or "No findings", do not affect this verdict.

@@ -314,7 +314,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 **`review`** (slash only, `disable-model-invocation: true`)
 - **Description**: "Reviews changes against the repo's Profiles. Use with /toolkit:review [path|ref]."
 - **Target**: on `main`: unpushed commits (`@{upstream}..HEAD`) + uncommitted, else the last commit; on a branch: since its merge-base; an argument overrides (22).
-- **Behaviour**: first run in a workspace asks once whether to turn on the push reminder (off by default). Starts `reviewer`, shows its findings grouped by tier, offers to fix the ones the user picks (the main session fixes them, test-first). When the user dismisses a finding with a reason, suggests `/toolkit:learn-from-diff`. Writes the reviewed HEAD SHA to `.toolkit/cache/review.json` when the review finishes, whatever happened to the findings.
+- **Behaviour**: first run in a repo asks once (the choice lives in that repo's `review.json`) whether to turn on the push reminder (off by default). Starts `reviewer`, shows its findings grouped by tier, offers to fix the ones the user picks (the main session fixes them, test-first). When the user dismisses a finding with a reason, suggests `/toolkit:learn-from-diff`. Writes the reviewed HEAD SHA to `.toolkit/cache/review.json` when the review finishes, whatever happened to the findings.
 - The main session offers a review in one line after a meaningful change (a Feature Slice, a new Module); never runs it unasked.
 
 **`reviewer`** (agent)
@@ -324,7 +324,8 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 - **Checks**: suppressions (a reason given), the judgment list (business-capability boundaries, clear intent over fewer lines, intent-named methods, error value vs exception, ignored results, member order, data-chain length, service locator use, the Advisor's shape) and the **security section** (per-resource authorisation 404/403, `AllowAnonymous` with a reason, no PII/secrets in logs and events, no tokens in the outbox, deny by default). Every principle whose Check names only the Reviewer (section 8). It skips what tools enforce (TLS-06), retired principles, and deferred rules (TLS-08); it never checks secrets (DLV-09).
 - **Opted-in tools**: reads SonarQube (official MCP server, read-only tools) and the project's security tools where wired at init; tags their findings by tool and skips what they cover.
 - **Severity**: *Rule* → must fix; *Default* → fix or state the reason; *Preference* → nit, at most 5. Each finding: principle ID, Profile, `file:line`, one-line fix.
-- **Evals**: + a diff with a cross-Module reference to another Module's internals → MOD finding citing `core` + a diff adding an endpoint without authorization → security finding + a diff whose `#pragma warning disable` has no reason → suppression finding − a diff that only fails CA1502 → no finding (tool-enforced) − a project Profile retiring NET-21 and a diff with a primary constructor → no finding.
+- **Reads the cache, no skill preload** (build decision 2026-12-07): the agent reads `index.md` and the area files itself, per file from its own repo's cache, as the knowledge skills do; this works whether or not stack plugins are enabled, so SPEC 11's preload question is dropped. A principle whose `Check:` names only a tool is skipped even before init wires that tool.
+- **Evals**: + a diff with a cross-Module reference to another Module's internals → MOD finding citing `core` + a diff adding an endpoint without authorization → security finding + a diff whose `#pragma warning disable` has no reason → suppression finding − a diff that only fails CA1502 → no finding (tool-enforced) − a project Profile retiring NET-21 and a diff with a primary constructor → no finding. (Built 2026-12-07 with a core principle instead: a project Profile retiring PAT-04 and a generic repository method; the NET-21 case belongs to `toolkit-dotnet`'s evals, step 7.)
 
 ### 5.10 `toolkit:learn-from-diff`
 
@@ -525,7 +526,7 @@ Each step ends with its evals or tests green; everything test-first.
 ## 11. Verify when building
 
 - ~~**Multi-repo root**~~: done 2026-12-06 (2.6): hooks and skills map a file path to its repo; the loader builds one cache per repo.
-- **`skills:` preload across plugins**: whether the `reviewer` agent can preload skills from another, possibly disabled, plugin; if not, it reads the cache files directly (13).
+- ~~**`skills:` preload across plugins**~~: dropped 2026-12-07; the `reviewer` reads the cache files directly (5.9).
 - **`paths`-scoped skills**: whether they cost context before a match (01).
 - **Mutation tool flags**: Stryker.NET `--since` / `--break-at`, StrykerJS `--incremental`, Gremlins `--diff` / `--threshold-efficacy` against the pinned versions (`settings.json` comments).
 - **golangci-lint linter names** for GO-14, GO-15 (`gochecknoglobals`, `gochecknoinits`) and the rest of section 8's Go row.
