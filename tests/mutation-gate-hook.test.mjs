@@ -81,7 +81,23 @@ test('Given_a_green_run_and_no_mutation_run_When_another_command_runs_Then_the_g
   assert.equal(outputOf(commit(repo, 'git status')), undefined);
 });
 
-const strykerNet =(score) => `[12:00:01 INF] The final mutation score is ${score} %`;
+const notMutated = {
+  non_code: 'README.md',
+  test_code: 'src/Orders.Tests/PlaceOrderTests.cs',
+  excluded_code: 'src/Host/Program.cs',
+};
+
+for (const [kind, file] of Object.entries(notMutated)) {
+  test(`Given_a_green_run_and_only_${kind}_staged_When_committed_Then_the_commit_passes`, async () => {
+    const repo = await repoWith();
+    await stage(repo, file);
+    recordRun(repo, 'dotnet test', green);
+
+    assert.equal(outputOf(commit(repo)), undefined);
+  });
+}
+
+const strykerNet = (score) => `[12:00:01 INF] The final mutation score is ${score} %`;
 
 test('Given_a_mutation_run_at_the_threshold_after_green_When_production_code_is_committed_Then_the_commit_passes', async () => {
   const repo = await repoWith();

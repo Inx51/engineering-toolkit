@@ -31,9 +31,14 @@ export const gate = async ({ cwd, session_id, tool_input }) => {
   if (!isCommit(tool_input.command)) return;
   const tdd = await hookSettings(cwd, 'tdd_gate');
   const settings = await hookSettings(cwd, 'mutation_gate');
-  const files = stagedFiles(cwd).filter((file) =>
-    Object.values(tdd.production_globs).flat().some((glob) => matchesGlob(file, glob)),
+  const matchesAny = (file, byStack = {}) => Object.values(byStack).flat().some((glob) => matchesGlob(file, glob));
+  const files = stagedFiles(cwd).filter(
+    (file) =>
+      matchesAny(file, tdd.production_globs) &&
+      !matchesAny(file, tdd.never_blocked_globs) &&
+      !matchesAny(file, settings.exclude_globs),
   );
+  if (files.length === 0) return;
   const mutation = await mutationOf(cwd, session_id);
   if (mutation?.score >= settings.threshold) return;
   if (mutation) return belowThreshold(mutation.score, settings.threshold);
