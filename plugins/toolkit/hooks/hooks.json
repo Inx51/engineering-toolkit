@@ -1,5 +1,5 @@
 {
-  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1). PostToolUse Bash + PreToolUse writes: the TDD gate (6.3). PreToolUse file writes: the acceptance-test lock (6.4). PreToolUse Bash: the mutation gate on git commit (6.5).",
+  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1). PostToolUse Bash + PreToolUse writes: the TDD gate (6.3). PreToolUse file writes: the acceptance-test lock (6.4). PreToolUse Bash: the mutation gate on git commit (6.5) and the secret scan on git commit and push (6.6).",
   "hooks": {
     "SessionStart": [
       {
@@ -48,6 +48,10 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/mutation-gate.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/secret-scan.mjs\""
           }
         ]
       }

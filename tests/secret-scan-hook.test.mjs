@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -117,6 +117,15 @@ test('Given_a_scanner_that_fails_When_committing_Then_the_user_is_asked_with_its
 
   assert.equal(output?.permissionDecision, 'ask');
   assert.match(output.permissionDecisionReason, /failed to load config \.gitleaks\.toml/);
+});
+
+test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_secret_scan_runs_before_Bash', async () => {
+  const { hooks: registered } = JSON.parse(await readFile(join(hooks, 'hooks.json'), 'utf8'));
+
+  assert.deepEqual(
+    registered.PreToolUse.find((registration) => registration.matcher === 'Bash')?.hooks[1],
+    { type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/secret-scan.mjs"' },
+  );
 });
 
 const quietCases = {

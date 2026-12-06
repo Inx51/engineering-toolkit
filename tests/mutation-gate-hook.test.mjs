@@ -85,11 +85,8 @@ test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_mutation_gate_run
   const { hooks: registered } = JSON.parse(await readFile(join(hooks, 'hooks.json'), 'utf8'));
 
   assert.deepEqual(
-    registered.PreToolUse.find((registration) => registration.matcher === 'Bash'),
-    {
-      matcher: 'Bash',
-      hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/mutation-gate.mjs"' }],
-    },
+    registered.PreToolUse.find((registration) => registration.matcher === 'Bash')?.hooks[0],
+    { type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/mutation-gate.mjs"' },
   );
 });
 
