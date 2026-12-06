@@ -1,0 +1,7 @@
+{
+  "$comment": "Read top to bottom; on the same topic the later one wins. The project Profile adds this repo's Node code to the process gates.",
+  "profiles": [
+    "default",
+    { "path": ".toolkit/profile" }
+  ]
+}

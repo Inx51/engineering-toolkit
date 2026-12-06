@@ -1,0 +1,8 @@
+{
+  "$comment": "This repo's Node code under the TDD gate (TST-03). No mutation command for node yet: the mutation gate reports it skipped.",
+  "tdd_gate": {
+    "test_commands": { "node": ["npm test", "node --test"] },
+    "production_globs": { "node": ["plugins/**/*.mjs"] },
+    "never_blocked_globs": { "node": ["tests/**"] }
+  }
+}
