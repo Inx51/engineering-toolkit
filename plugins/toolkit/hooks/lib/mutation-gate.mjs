@@ -15,7 +15,10 @@ const deny = (files, commands) => ({
     `Run ${commands.map((command) => `\`${command}\``).join(', ')} first.`,
 });
 
-export const gate = async ({ cwd, session_id }) => {
+const isCommit = (command) => /\bgit\s+commit\b/.test(command);
+
+export const gate = async ({ cwd, session_id, tool_input }) => {
+  if (!isCommit(tool_input.command)) return;
   const tdd = await hookSettings(cwd, 'tdd_gate');
   const settings = await hookSettings(cwd, 'mutation_gate');
   const files = stagedFiles(cwd).filter((file) =>

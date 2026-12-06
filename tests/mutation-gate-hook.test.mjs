@@ -73,7 +73,15 @@ test('Given_a_green_run_and_no_mutation_run_When_production_code_is_committed_Th
   assert.match(output.permissionDecisionReason, /src\/Orders\/PlaceOrder\.cs/);
 });
 
-const strykerNet = (score) => `[12:00:01 INF] The final mutation score is ${score} %`;
+test('Given_a_green_run_and_no_mutation_run_When_another_command_runs_Then_the_gate_stays_silent', async () => {
+  const repo = await repoWith();
+  await stage(repo, 'src/Orders/PlaceOrder.cs');
+  recordRun(repo, 'dotnet test', green);
+
+  assert.equal(outputOf(commit(repo, 'git status')), undefined);
+});
+
+const strykerNet =(score) => `[12:00:01 INF] The final mutation score is ${score} %`;
 
 test('Given_a_mutation_run_at_the_threshold_after_green_When_production_code_is_committed_Then_the_commit_passes', async () => {
   const repo = await repoWith();
