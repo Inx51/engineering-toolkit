@@ -60,6 +60,13 @@ test('Given_a_staged_secret_When_committing_Then_the_commit_is_denied_naming_the
   assert.doesNotMatch(output.permissionDecisionReason, new RegExp(githubToken));
 });
 
+test('Given_a_staged_secret_When_another_command_runs_Then_the_scan_stays_silent', needsGitleaks, async () => {
+  const repo = await repoWith();
+  await stage(repo, 'src/appsettings.json', `{ "GitHub": { "Token": "${githubToken}" } }`);
+
+  assert.equal(outputOf(scan(repo, 'git status')), undefined);
+});
+
 test('Given_only_clean_changes_staged_When_committing_Then_the_scan_stays_silent', needsGitleaks, async () => {
   const repo = await repoWith();
   await stage(repo, 'src/appsettings.json', '{ "GitHub": { "TokenSecretName": "github-token" } }');

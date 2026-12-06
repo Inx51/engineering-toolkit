@@ -13,7 +13,8 @@ const deny = (findings) => ({
     '. Remove the secret and load it from the secret mechanism instead.',
 });
 
-export const scan = async ({ cwd }) => {
+export const scan = async ({ cwd, tool_input }) => {
+  if (!/\bgit\s+commit\b/.test(tool_input.command)) return;
   const settings = await hookSettings(cwd, 'secret_scan');
   const result = spawnSync(settings.tool, ['git', '--staged', ...REPORT], { cwd, encoding: 'utf8' });
   const findings = JSON.parse(result.stdout);
