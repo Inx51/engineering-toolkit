@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Test-first development: acceptance (BDD) tests, unit tests, fakes, test layout, mutation testing. Use when starting any feature or fix, writing or naming tests, a test is red, or mutation results come back.
+description: Test-first development: acceptance (BDD) tests, unit tests, fakes, test layout, mutation testing. Use when asked to implement, build or fix anything (load it before exploring the code), writing or naming tests, a test is red, or mutation results come back.
 ---
 
 # Testing

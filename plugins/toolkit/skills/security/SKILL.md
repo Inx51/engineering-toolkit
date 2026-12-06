@@ -1,6 +1,6 @@
 ---
 name: security
-description: Security and observability: authentication, authorization and permissions, secrets, hardening; logging, tracing, metrics and health. Use when an endpoint or message needs access rules, handling identity or secrets, adding logs or traces, or anything with PII.
+description: Security and observability: authentication, authorization and permissions, secrets, hardening; logging, tracing, metrics and health. Use when deciding who may do what (an endpoint or message needs access rules), handling identity or secrets, adding logs or traces, or anything with PII.
 ---
 
 # Security

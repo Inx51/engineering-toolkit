@@ -266,7 +266,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 
 ### 5.3 `toolkit:testing`
 
-- **Description**: "Test-first development: acceptance (BDD) tests, unit tests, fakes, test layout, mutation testing. Use when starting any feature or fix, writing or naming tests, a test is red, or mutation results come back."
+- **Description**: "Test-first development: acceptance (BDD) tests, unit tests, fakes, test layout, mutation testing. Use when asked to implement, build or fix anything (load it before exploring the code), writing or naming tests, a test is red, or mutation results come back."
 - **Trigger**: auto. **Reads**: `core/testing.md`, `core/general.md`.
 - **Behaviour**: lists the scenarios and lets the user edit them before the first test (TST-03); works with the TDD gate (6.3).
 - **Evals**: + "Implement cancel order." + "Stryker says 3 mutants survived in OrderPricing." + "How do I fake the clock in this test?" − "Explain what this LINQ query does." − "Rename the `Orders` table."
@@ -279,7 +279,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 
 ### 5.5 `toolkit:security`
 
-- **Description**: "Security and observability: authentication, authorization and permissions, secrets, hardening; logging, tracing, metrics and health. Use when an endpoint or message needs access rules, handling identity or secrets, adding logs or traces, or anything with PII."
+- **Description**: "Security and observability: authentication, authorization and permissions, secrets, hardening; logging, tracing, metrics and health. Use when deciding who may do what (an endpoint or message needs access rules), handling identity or secrets, adding logs or traces, or anything with PII."
 - **Trigger**: auto. **Reads**: `core/security.md`, `core/observability.md`, `core/general.md`.
 - **Evals**: + "Only the order's owner may cancel it." + "Add logging to the payment consumer." + "Where does the DB password go?" − "Make the button blue." − "Add pagination to the products list."
 
