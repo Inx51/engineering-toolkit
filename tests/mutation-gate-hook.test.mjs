@@ -1,0 +1,74 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const hooks = fileURLToPath(new URL('../plugins/toolkit/hooks/', import.meta.url));
+
+const settings = {
+  tdd_gate: {
+    enabled: true,
+    refactor_marker: 'tdd:refactor',
+    test_commands: { dotnet: ['dotnet test'] },
+    production_globs: { dotnet: ['**/*.cs'] },
+    never_blocked_globs: { dotnet: ['**/*.Tests/**'] },
+  },
+  mutation_gate: {
+    enabled: true,
+    threshold: 80,
+    scope: 'unit',
+    commands: { dotnet: 'dotnet stryker --since --break-at 80' },
+    exclude_globs: { dotnet: ['**/Program.cs'] },
+  },
+};
+
+const green = 'Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5';
+
+const git = (repo, ...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8' });
+
+const repoWith = async (repoSettings = settings) => {
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-mutation-'));
+  git(repo, 'init', '-q');
+  await mkdir(join(repo, '.toolkit/cache'), { recursive: true });
+  await writeFile(join(repo, '.toolkit/cache/settings.json'), JSON.stringify(repoSettings));
+  return repo;
+};
+
+const stage = async (repo, file, content = 'class C {}') => {
+  await mkdir(join(repo, file, '..'), { recursive: true });
+  await writeFile(join(repo, file), content);
+  git(repo, 'add', file);
+};
+
+const pipe = (script, args, event) =>
+  spawnSync('node', [join(hooks, script), ...args], {
+    input: JSON.stringify({ session_id: 's1', ...event }),
+    encoding: 'utf8',
+  });
+
+const recordRun = (repo, command, stdout) =>
+  pipe('tdd-gate.mjs', ['record'], { cwd: repo, tool_name: 'Bash', tool_input: { command }, tool_response: { stdout } });
+
+const commit = (repo, command = 'git commit -m "Orders: place an order"') =>
+  pipe('mutation-gate.mjs', [], { cwd: repo, tool_name: 'Bash', tool_input: { command } });
+
+const outputOf = (result) => {
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout ? JSON.parse(result.stdout) : undefined;
+};
+
+test('Given_a_green_run_and_no_mutation_run_When_production_code_is_committed_Then_the_commit_is_denied_naming_the_command', async () => {
+  const repo = await repoWith();
+  await stage(repo, 'src/Orders/PlaceOrder.cs');
+  recordRun(repo, 'dotnet test', green);
+
+  const output = outputOf(commit(repo))?.hookSpecificOutput;
+
+  assert.equal(output?.hookEventName, 'PreToolUse');
+  assert.equal(output.permissionDecision, 'deny');
+  assert.match(output.permissionDecisionReason, /dotnet stryker --since --break-at 80/);
+  assert.match(output.permissionDecisionReason, /src\/Orders\/PlaceOrder\.cs/);
+});
