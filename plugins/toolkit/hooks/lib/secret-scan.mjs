@@ -16,5 +16,6 @@ const deny = (findings) => ({
 export const scan = async ({ cwd }) => {
   const settings = await hookSettings(cwd, 'secret_scan');
   const result = spawnSync(settings.tool, ['git', '--staged', ...REPORT], { cwd, encoding: 'utf8' });
-  return deny(JSON.parse(result.stdout));
+  const findings = JSON.parse(result.stdout);
+  if (findings.length > 0) return deny(findings);
 };

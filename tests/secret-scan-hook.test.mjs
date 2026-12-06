@@ -59,3 +59,10 @@ test('Given_a_staged_secret_When_committing_Then_the_commit_is_denied_naming_the
   assert.match(output.permissionDecisionReason, /src\/appsettings\.json:1 \(github-pat\)/);
   assert.doesNotMatch(output.permissionDecisionReason, new RegExp(githubToken));
 });
+
+test('Given_only_clean_changes_staged_When_committing_Then_the_scan_stays_silent', needsGitleaks, async () => {
+  const repo = await repoWith();
+  await stage(repo, 'src/appsettings.json', '{ "GitHub": { "TokenSecretName": "github-token" } }');
+
+  assert.equal(outputOf(scan(repo, 'git commit -m "Add settings"')), undefined);
+});
