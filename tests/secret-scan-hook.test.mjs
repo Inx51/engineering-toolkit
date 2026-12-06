@@ -1,0 +1,61 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const hooks = fileURLToPath(new URL('../plugins/toolkit/hooks/', import.meta.url));
+
+const hasGitleaks = spawnSync('gitleaks', ['version']).status === 0;
+const needsGitleaks = { skip: !hasGitleaks && 'gitleaks is not installed' };
+
+const settings = { secret_scan: { enabled: true, tool: 'gitleaks', fail_closed: true } };
+
+// Built at runtime so the scanner never finds a token in this file.
+const githubToken = ['ghp', '8x9QZb3LkT2mNv7Rw4Yc1Hd6Fj0Ps5Ue2Ka9'].join('_');
+
+const git = (repo, ...args) =>
+  execFileSync('git', ['-c', 'user.email=test@example.com', '-c', 'user.name=Test', ...args], {
+    cwd: repo,
+    encoding: 'utf8',
+  });
+
+const repoWith = async (repoSettings = settings) => {
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-secrets-'));
+  git(repo, 'init', '-q');
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'init');
+  await mkdir(join(repo, '.toolkit/cache'), { recursive: true });
+  await writeFile(join(repo, '.toolkit/cache/settings.json'), JSON.stringify(repoSettings));
+  return repo;
+};
+
+const stage = async (repo, file, content) => {
+  await mkdir(join(repo, file, '..'), { recursive: true });
+  await writeFile(join(repo, file), content);
+  git(repo, 'add', file);
+};
+
+const scan = (repo, command) =>
+  spawnSync('node', [join(hooks, 'secret-scan.mjs')], {
+    input: JSON.stringify({ session_id: 's1', cwd: repo, tool_name: 'Bash', tool_input: { command } }),
+    encoding: 'utf8',
+  });
+
+const outputOf = (result) => {
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout ? JSON.parse(result.stdout) : undefined;
+};
+
+test('Given_a_staged_secret_When_committing_Then_the_commit_is_denied_naming_the_file_and_rule', needsGitleaks, async () => {
+  const repo = await repoWith();
+  await stage(repo, 'src/appsettings.json', `{ "GitHub": { "Token": "${githubToken}" } }`);
+
+  const output = outputOf(scan(repo, 'git commit -m "Add settings"'))?.hookSpecificOutput;
+
+  assert.equal(output?.hookEventName, 'PreToolUse');
+  assert.equal(output.permissionDecision, 'deny');
+  assert.match(output.permissionDecisionReason, /src\/appsettings\.json:1 \(github-pat\)/);
+  assert.doesNotMatch(output.permissionDecisionReason, new RegExp(githubToken));
+});
