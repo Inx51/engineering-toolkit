@@ -7,13 +7,23 @@ import { mutationOf, phaseOf } from './tdd-gate.mjs';
 const stagedFiles = (cwd) =>
   execFileSync('git', ['diff', '--cached', '--name-only'], { cwd, encoding: 'utf8' }).split('\n').filter(Boolean);
 
-const deny = (files, commands) => ({
+const deny = (reason) => ({
   hookEventName: 'PreToolUse',
   permissionDecision: 'deny',
-  permissionDecisionReason:
-    `Mutation gate (TST-11): tests are green but no mutation run is recorded for ${files.join(', ')}. ` +
-    `Run ${commands.map((command) => `\`${command}\``).join(', ')} first.`,
+  permissionDecisionReason: `Mutation gate (TST-11): ${reason}`,
 });
+
+const noRun = (files, commands) =>
+  deny(
+    `tests are green but no mutation run is recorded for ${files.join(', ')}. ` +
+      `Run ${commands.map((command) => `\`${command}\``).join(', ')} first.`,
+  );
+
+const belowThreshold = (score, threshold) =>
+  deny(
+    `the last mutation score ${score} % is below the threshold of ${threshold} %. ` +
+      'Kill each surviving mutant with a new failing test, or list it with a reason (equivalent mutant), then run it again.',
+  );
 
 const isCommit = (command) => /\bgit\s+commit\b/.test(command);
 
@@ -26,5 +36,6 @@ export const gate = async ({ cwd, session_id, tool_input }) => {
   );
   const mutation = await mutationOf(cwd, session_id);
   if (mutation?.score >= settings.threshold) return;
-  if ((await phaseOf(cwd, session_id)) === 'green') return deny(files, Object.values(settings.commands));
+  if (mutation) return belowThreshold(mutation.score, settings.threshold);
+  if ((await phaseOf(cwd, session_id)) === 'green') return noRun(files, Object.values(settings.commands));
 };
