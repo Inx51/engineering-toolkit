@@ -36,7 +36,9 @@ const recordMutation = async (cwd, session, command, output) => {
 
 const savePhase = async (cwd, session, phase) => {
   await mkdir(join(cwd, '.toolkit/cache/tdd'), { recursive: true });
-  await writeFile(statePath(cwd, session), JSON.stringify({ phase, at: new Date().toISOString() }));
+  // A mutation run counts until the next red starts a new cycle (TST-11: red → green → mutate → refactor → commit).
+  const { mutation } = phase === 'red' ? {} : await stateOf(cwd, session);
+  await writeFile(statePath(cwd, session), JSON.stringify({ phase, at: new Date().toISOString(), mutation }));
 };
 
 const globsOf = (byStack = {}) => Object.values(byStack).flat();

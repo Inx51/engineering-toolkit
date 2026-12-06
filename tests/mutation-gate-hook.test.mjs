@@ -92,6 +92,17 @@ test('Given_a_mutation_run_at_the_threshold_after_green_When_production_code_is_
   assert.equal(outputOf(commit(repo)), undefined);
 });
 
+test('Given_a_passing_mutation_run_and_a_refactor_ending_green_When_production_code_is_committed_Then_the_commit_passes', async () => {
+  const repo = await repoWith();
+  await stage(repo, 'src/Orders/PlaceOrder.cs');
+  recordRun(repo, 'dotnet test', green);
+  recordRun(repo, 'dotnet stryker --since --break-at 80', strykerNet('85.00'));
+  recordRun(repo, 'echo tdd:refactor', '');
+  recordRun(repo, 'dotnet test', green);
+
+  assert.equal(outputOf(commit(repo)), undefined);
+});
+
 test('Given_a_mutation_run_below_the_threshold_When_production_code_is_committed_Then_the_commit_is_denied_naming_the_score', async () => {
   const repo = await repoWith();
   await stage(repo, 'src/Orders/PlaceOrder.cs');
