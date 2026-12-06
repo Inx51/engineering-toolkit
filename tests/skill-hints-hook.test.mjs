@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,4 +21,32 @@ test('Given_a_prompt_naming_an_endpoint_When_it_is_submitted_Then_the_api_skill_
 
   assert.equal(output?.hookEventName, 'UserPromptSubmit');
   assert.equal(output.additionalContext, 'toolkit hint: this may need the `toolkit:api` skill.');
+});
+
+test('Given_a_prompt_matching_two_skills_When_it_is_submitted_Then_both_are_named_in_one_line', () => {
+  const output = hint('Only the owner may call the cancel endpoint; check the permission.');
+
+  assert.equal(
+    output?.additionalContext,
+    'toolkit hint: this may need the `toolkit:api` or `toolkit:security` skills.',
+  );
+});
+
+const silentPrompts = {
+  without_a_keyword: 'Make the button blue.',
+  with_a_keyword_inside_a_longer_word: 'Fix the login page typo.',
+};
+
+for (const [situation, prompt] of Object.entries(silentPrompts)) {
+  test(`Given_a_prompt_${situation}_When_it_is_submitted_Then_no_hint_is_given`, () => {
+    assert.equal(hint(prompt), undefined);
+  });
+}
+
+test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_hints_run_on_every_prompt', async () => {
+  const { hooks: registered } = JSON.parse(await readFile(join(hooks, 'hooks.json'), 'utf8'));
+
+  assert.deepEqual(registered.UserPromptSubmit, [
+    { hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/skill-hints.mjs"' }] },
+  ]);
 });
