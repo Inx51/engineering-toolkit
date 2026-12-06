@@ -1,0 +1,12 @@
+{
+  "$comment": "Keywords per skill for the hint hook (SPEC 6.2). Whole words, case ignored, a plural 's' allowed; list other word forms explicitly.",
+  "plugin": "toolkit",
+  "skills": {
+    "toolkit:modules": ["module", "contract", "consumer", "event", "outbox", "microservice", "bounded context"],
+    "toolkit:patterns": ["repository", "specification", "result", "exception", "aggregate", "mapping", "complexity"],
+    "toolkit:testing": ["test", "tests", "testing", "acceptance", "mutation", "mutant", "Stryker", "fake", "mock"],
+    "toolkit:api": ["endpoint", "status code", "route", "OpenAPI", "pagination", "HAL", "flag", "feature flag", "versioning"],
+    "toolkit:security": ["auth", "authentication", "authorization", "permission", "secret", "password", "token", "log", "logging", "trace", "tracing", "metric", "health check", "PII"],
+    "toolkit:delivery": ["pipeline", "deploy", "deployment", "Dockerfile", "image", "promote", "rollback", "release", "Renovate", "SBOM", "linter"]
+  }
+}
