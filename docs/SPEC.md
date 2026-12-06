@@ -157,6 +157,8 @@ Knowledge skills tell the model which cache files to read before acting (section
 
 At a folder holding several repos, every file is handled under **its own repo's** Profiles: the loader builds one cache per repo (`{repo}/.toolkit/cache/`), the index names each repo's list, and skills resolve a file's repo from its path. A change spanning repos is judged per file. *(Wiring: verify when building, section 11.)*
 
+Hooks (build decision 2026-12-06): a file's repo is the nearest folder at or above it holding `.toolkit/cache/settings.json` (the loader writes one only at repo roots); its settings and TDD state apply. A test run (`PostToolUse`, whose `cwd` is the shell's directory after the command, checked in a real session) belongs to the repo holding that cwd; a commit or push (`PreToolUse`, before the command's own `cd`) to the repo of a leading `cd <dir> &&`, else of the cwd. Skills resolve a file's repo from its path the same way.
+
 ### 2.7 Editing Profiles
 
 - `/toolkit:create-profile` creates shared Profiles; `/toolkit:init` creates a repo's project Profile (section 5).
@@ -522,7 +524,7 @@ Each step ends with its evals or tests green; everything test-first.
 
 ## 11. Verify when building
 
-- **Multi-repo root**: how a session at a workspace root applies each repo's Profiles (file path → repo in the skills, or Claude Code's nested instruction loading) (29).
+- ~~**Multi-repo root**~~: done 2026-12-06 (2.6): hooks and skills map a file path to its repo; the loader builds one cache per repo.
 - **`skills:` preload across plugins**: whether the `reviewer` agent can preload skills from another, possibly disabled, plugin; if not, it reads the cache files directly (13).
 - **`paths`-scoped skills**: whether they cost context before a match (01).
 - **Mutation tool flags**: Stryker.NET `--since` / `--break-at`, StrykerJS `--incremental`, Gremlins `--diff` / `--threshold-efficacy` against the pinned versions (`settings.json` comments).

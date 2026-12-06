@@ -7,7 +7,7 @@ description: Code-level design: repositories, specifications, error results vs e
 
 ## Before acting
 
-Read these files from the repo's Profile cache, `.toolkit/cache/profile/` at the repo root:
+Read these files from the Profile cache of the repo holding the files you work on, `.toolkit/cache/profile/` at that repo's root (at a workspace root each repo has its own cache; a change spanning repos is judged per file, under each file's repo):
 
 - `core/patterns.md`, `core/structure.md`, `core/general.md`
 - `project.md` (this repo's and its system's answers)

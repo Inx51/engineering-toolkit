@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { matchesGlob } from 'node:path';
 import { hookSettings } from './hook-settings.mjs';
+import { commandDirOf, settingsRootOf } from './settings-root.mjs';
 import { mutationOf, phaseOf } from './tdd-gate.mjs';
 
 const stagedFiles = (cwd) =>
@@ -29,6 +30,11 @@ const isCommit = (command) => /\bgit\s+commit\b/.test(command);
 
 export const gate = async ({ cwd, session_id, tool_input }) => {
   if (!isCommit(tool_input.command)) return;
+  const repo = settingsRootOf(commandDirOf(cwd, tool_input.command));
+  if (repo !== undefined) return gateIn(repo, session_id);
+};
+
+const gateIn = async (cwd, session_id) => {
   const tdd = await hookSettings(cwd, 'tdd_gate');
   const settings = await hookSettings(cwd, 'mutation_gate');
   if (settings.enabled === false) return;

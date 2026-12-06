@@ -2,6 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, matchesGlob, relative, resolve } from 'node:path';
 import { hookSettings } from './hook-settings.mjs';
+import { settingsRootOf } from './settings-root.mjs';
 
 const settingsOf = (cwd) => hookSettings(cwd, 'tdd_gate');
 
@@ -72,7 +73,13 @@ const isRefactorMarker = (command, marker) => {
   return echo === 'echo' && rest.length === 0 && [marker, `'${marker}'`, `"${marker}"`].includes(word);
 };
 
-export const record = async ({ cwd, session_id, tool_input, tool_response }) => {
+// PostToolUse reports the shell's cwd after the command, so the run belongs to the repo holding cwd.
+export const record = async (event) => {
+  const repo = settingsRootOf(event.cwd);
+  if (repo !== undefined) return recordIn({ ...event, cwd: repo });
+};
+
+const recordIn = async ({ cwd, session_id, tool_input, tool_response }) => {
   const settings = await settingsOf(cwd);
   if (settings.enabled === false) return;
   if (isRefactorMarker(tool_input.command, settings.refactor_marker)) {
@@ -119,15 +126,21 @@ const writtenPaths = (tool_name, tool_input) =>
     ? bashTargets(tool_input.command)
     : [tool_input.file_path ?? tool_input.notebook_path].filter(Boolean);
 
+// A path hidden in a shell variable can't be checked: it counts as production code of the cwd's repo.
+const repoOfWrite = (path, cwd) => settingsRootOf(path.includes('$') ? cwd : path);
+
+const blockedWrite = async (path, cwd, session) => {
+  const repo = repoOfWrite(path, cwd);
+  const settings = repo === undefined ? { enabled: false } : await settingsOf(repo);
+  if (settings.enabled === false || !(path.includes('$') || isProduction(settings, repo, path))) return undefined;
+  const phase = await phaseOf(repo, session);
+  return phase === 'red' || phase === 'refactor' ? undefined : { file: relative(cwd, path), phase, settings };
+};
+
 export const guard = async ({ cwd, session_id, tool_name, tool_input }) => {
-  const settings = await settingsOf(cwd);
-  if (settings.enabled === false) return;
-  // A path hidden in a shell variable can't be checked, so it counts as production code.
-  const files = writtenPaths(tool_name, tool_input)
-    .map((path) => resolve(cwd, path))
-    .filter((path) => path.includes('$') || isProduction(settings, cwd, path));
-  if (files.length === 0) return;
-  const phase = await phaseOf(cwd, session_id);
-  if (phase === 'red' || phase === 'refactor') return;
-  return deny(files.map((path) => relative(cwd, path)), phase, settings.refactor_marker);
+  const blocked = [];
+  for (const path of writtenPaths(tool_name, tool_input)) blocked.push(await blockedWrite(resolve(cwd, path), cwd, session_id));
+  const denied = blocked.filter(Boolean);
+  if (denied.length === 0) return;
+  return deny(denied.map((write) => write.file), denied[0].phase, denied[0].settings.refactor_marker);
 };

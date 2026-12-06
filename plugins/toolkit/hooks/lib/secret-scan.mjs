@@ -1,6 +1,7 @@
 // Secret scan (SPEC 6.6, DLV-09): the scanner, never a model, decides whether a commit or push holds a secret.
 import { spawnSync } from 'node:child_process';
 import { hookSettings } from './hook-settings.mjs';
+import { commandDirOf, settingsRootOf } from './settings-root.mjs';
 
 const REPORT = ['--no-banner', '--log-level', 'error', '--redact', '--report-format', 'json', '--report-path', '-'];
 
@@ -52,6 +53,11 @@ const SCANNED = [0, 1];
 export const scan = async ({ cwd, tool_input }) => {
   const scope = SCOPES[scopeOf(tool_input.command)];
   if (!scope) return;
+  const repo = settingsRootOf(commandDirOf(cwd, tool_input.command));
+  if (repo !== undefined) return scanIn(repo, scope);
+};
+
+const scanIn = async (cwd, scope) => {
   const settings = await hookSettings(cwd, 'secret_scan');
   if (settings.enabled === false) return;
   const result = spawnSync(settings.tool, ['git', ...scope.args, ...REPORT], { cwd, encoding: 'utf8' });

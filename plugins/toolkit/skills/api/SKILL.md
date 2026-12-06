@@ -7,7 +7,7 @@ description: HTTP API design: endpoints, routes, status codes and problem detail
 
 ## Before acting
 
-Read these files from the repo's Profile cache, `.toolkit/cache/profile/` at the repo root:
+Read these files from the Profile cache of the repo holding the files you work on, `.toolkit/cache/profile/` at that repo's root (at a workspace root each repo has its own cache; a change spanning repos is judged per file, under each file's repo):
 
 - `core/api.md`, `core/flags.md`, `core/general.md`
 - `project.md` (this repo's and its system's answers)
