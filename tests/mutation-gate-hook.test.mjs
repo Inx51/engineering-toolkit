@@ -81,6 +81,24 @@ test('Given_a_green_run_and_no_mutation_run_When_another_command_runs_Then_the_g
   assert.equal(outputOf(commit(repo, 'git status')), undefined);
 });
 
+const quietCases = {
+  without_a_settings_cache: { mutation_gate: undefined, tdd_gate: undefined },
+  with_the_gate_switched_off: { ...settings, mutation_gate: { ...settings.mutation_gate, enabled: false } },
+};
+
+for (const [situation, repoSettings] of Object.entries(quietCases)) {
+  test(`Given_a_repo_${situation}_When_production_code_is_committed_after_green_Then_the_gate_stays_silent`, async () => {
+    const repo = await repoWith(repoSettings);
+    await stage(repo, 'src/Orders/PlaceOrder.cs');
+    recordRun(repo, 'dotnet test', green);
+
+    const result = commit(repo);
+
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '');
+  });
+}
+
 const notMutated = {
   non_code: 'README.md',
   test_code: 'src/Orders.Tests/PlaceOrderTests.cs',

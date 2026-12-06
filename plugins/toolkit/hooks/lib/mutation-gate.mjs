@@ -31,6 +31,7 @@ export const gate = async ({ cwd, session_id, tool_input }) => {
   if (!isCommit(tool_input.command)) return;
   const tdd = await hookSettings(cwd, 'tdd_gate');
   const settings = await hookSettings(cwd, 'mutation_gate');
+  if (settings.enabled === false) return;
   const matchesAny = (file, byStack = {}) => Object.values(byStack).flat().some((glob) => matchesGlob(file, glob));
   const files = stagedFiles(cwd).filter(
     (file) =>
