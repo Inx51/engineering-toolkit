@@ -39,6 +39,17 @@ export const gate = async ({ cwd, session_id, tool_input }) => {
       !matchesAny(file, settings.exclude_globs),
   );
   if (files.length === 0) return;
+  const stacks = Object.entries(tdd.production_globs)
+    .filter(([, globs]) => files.some((file) => globs.some((glob) => matchesGlob(file, glob))))
+    .map(([stack]) => stack);
+  const skipped = stacks.filter((stack) => !settings.commands?.[stack]);
+  if (skipped.length === stacks.length) {
+    return {
+      systemMessage: skipped
+        .map((stack) => `Mutation gate: mutation testing skipped for ${stack} (no mutation_gate.commands.${stack}).`)
+        .join(' '),
+    };
+  }
   const mutation = await mutationOf(cwd, session_id);
   if (mutation?.score >= settings.threshold) return;
   if (mutation) return belowThreshold(mutation.score, settings.threshold);

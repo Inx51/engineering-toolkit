@@ -97,6 +97,20 @@ for (const [kind, file] of Object.entries(notMutated)) {
   });
 }
 
+test('Given_a_stack_without_a_mutation_command_When_its_code_is_committed_after_green_Then_the_commit_passes_and_the_user_is_told', async () => {
+  const repo = await repoWith({
+    ...settings,
+    tdd_gate: { ...settings.tdd_gate, production_globs: { ...settings.tdd_gate.production_globs, go: ['**/*.go'] } },
+  });
+  await stage(repo, 'cmd/server/main.go', 'package main');
+  recordRun(repo, 'dotnet test', green);
+
+  const output = outputOf(commit(repo));
+
+  assert.equal(output?.hookSpecificOutput, undefined);
+  assert.match(output.systemMessage, /mutation testing skipped for go \(no mutation_gate\.commands\.go\)/i);
+});
+
 const strykerNet = (score) => `[12:00:01 INF] The final mutation score is ${score} %`;
 
 test('Given_a_mutation_run_at_the_threshold_after_green_When_production_code_is_committed_Then_the_commit_passes', async () => {

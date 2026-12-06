@@ -5,7 +5,9 @@ import { text } from 'node:stream/consumers';
 export const runHook = async (name, handle) => {
   const run = async () => {
     const output = await handle(JSON.parse(await text(process.stdin)));
-    return output && { hookSpecificOutput: output };
+    // A handler returns its event's hookSpecificOutput, or a top-level output such as a systemMessage.
+    if (!output) return undefined;
+    return output.hookEventName ? { hookSpecificOutput: output } : output;
   };
   const result = await run().catch((error) => ({ systemMessage: `${name} could not run: ${error.message}` }));
   if (result) process.stdout.write(JSON.stringify(result));
