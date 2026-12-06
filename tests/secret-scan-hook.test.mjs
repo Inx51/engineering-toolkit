@@ -67,6 +67,22 @@ test('Given_a_staged_secret_When_another_command_runs_Then_the_scan_stays_silent
   assert.equal(outputOf(scan(repo, 'git status')), undefined);
 });
 
+test('Given_a_secret_in_a_commit_not_yet_pushed_When_pushing_Then_the_push_is_denied_naming_the_commit', needsGitleaks, async () => {
+  const remote = await mkdtemp(join(tmpdir(), 'toolkit-secrets-remote-'));
+  git(remote, 'init', '-q', '--bare');
+  const repo = await repoWith();
+  git(repo, 'remote', 'add', 'origin', remote);
+  git(repo, 'push', '-q', 'origin', 'HEAD:main');
+  await stage(repo, 'src/appsettings.json', `{ "GitHub": { "Token": "${githubToken}" } }`);
+  git(repo, 'commit', '-q', '-m', 'Add settings');
+  const sha = git(repo, 'rev-parse', '--short=7', 'HEAD').trim();
+
+  const output = outputOf(scan(repo, 'git push origin HEAD:main'))?.hookSpecificOutput;
+
+  assert.equal(output?.permissionDecision, 'deny');
+  assert.match(output.permissionDecisionReason, new RegExp(`src/appsettings\\.json:1 \\(github-pat\\) in ${sha}`));
+});
+
 test('Given_only_clean_changes_staged_When_committing_Then_the_scan_stays_silent', needsGitleaks, async () => {
   const repo = await repoWith();
   await stage(repo, 'src/appsettings.json', '{ "GitHub": { "TokenSecretName": "github-token" } }');
