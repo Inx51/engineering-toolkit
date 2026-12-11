@@ -1,0 +1,13 @@
+rules:
+  - id: dotnet.suppression-needs-reason
+    message: >-
+      STR-15, NET-46: a suppression carries its reason: `#pragma warning disable X // reason`, or
+      `[SuppressMessage(..., Justification = "reason")]`. Better still, fix the code.
+    languages: [csharp]
+    severity: ERROR
+    metadata:
+      principles: [STR-15, NET-46]
+    # Regex, one line each: a pragma without a trailing comment, an attribute without Justification.
+    pattern-either:
+      - pattern-regex: '#pragma\s+warning\s+disable\b(?![^\n]*//)[^\n]*'
+      - pattern-regex: \[(?:assembly:\s*)?(?:System\.Diagnostics\.CodeAnalysis\.)?SuppressMessage(?:Attribute)?\((?![^\n]*Justification\s*=)

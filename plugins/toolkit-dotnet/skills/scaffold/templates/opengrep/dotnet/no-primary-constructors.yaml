@@ -1,0 +1,12 @@
+rules:
+  - id: dotnet.no-primary-constructors
+    message: >-
+      NET-21: no primary constructors. Declare `private readonly _camelCase` fields and assign them in a
+      classic constructor.
+    languages: [csharp]
+    severity: ERROR
+    metadata:
+      principles: [NET-21]
+    # Regex: a class or struct (not a record) with a parameter list after its name. A declaration split
+    # over several lines is left to the Reviewer.
+    pattern-regex: (?<!record\s)\b(?:class|struct)\s+\w+\s*(?:<[^>]*>)?\s*\(

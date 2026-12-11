@@ -1,0 +1,11 @@
+rules:
+  - id: dotnet.no-positional-records
+    message: >-
+      NET-21, NET-22: no positional records. Give the record get-only properties assigned in a classic
+      constructor.
+    languages: [csharp]
+    severity: ERROR
+    metadata:
+      principles: [NET-21, NET-22]
+    # Regex: `record`, `record class` or `record struct` with a parameter list after its name.
+    pattern-regex: \brecord\s+(?:(?:class|struct)\s+)?\w+\s*(?:<[^>]*>)?\s*\(

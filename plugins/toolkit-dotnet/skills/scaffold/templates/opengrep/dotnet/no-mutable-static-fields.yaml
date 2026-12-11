@@ -1,0 +1,21 @@
+rules:
+  - id: dotnet.no-mutable-static-fields
+    message: >-
+      PAT-15, NET-30: no mutable static state. Use a `const`, a `static readonly` value, or an instance
+      field on a registered service.
+    languages: [csharp]
+    severity: ERROR
+    metadata:
+      principles: [PAT-15, NET-30]
+    pattern-either:
+      # A static field that is not readonly.
+      - patterns:
+          - pattern-either:
+              - pattern: static $T $F;
+              - pattern: static $T $F = $X;
+          - pattern-not: static readonly $T $F;
+          - pattern-not: static readonly $T $F = $X;
+          # The parser reads `static int X { get; } = 1;` as a field too; get-only is immutable.
+          - pattern-not-regex: \{\s*get;\s*\}
+      # A static auto-property with a setter (Opengrep's C# parser takes no property patterns, hence regex).
+      - pattern-regex: \bstatic\s+[\w<>\[\],.?]+(?:\s*<[^>]*>)?\s+\w+\s*\{\s*get;\s*(?:(?:private|protected|internal)\s+)?(?:set|init);

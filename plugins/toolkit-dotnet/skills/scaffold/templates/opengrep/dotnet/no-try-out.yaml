@@ -1,0 +1,11 @@
+rules:
+  - id: dotnet.no-try-out
+    message: >-
+      NET-31: no Try pattern in our code. Return a nullable with an `OrDefault` suffix, or a Result when the
+      reason matters. Calling the BCL's TryParse is fine.
+    languages: [csharp]
+    severity: ERROR
+    metadata:
+      principles: [NET-31]
+    # Regex, declarations only: `bool Try…(…, out …)`. Calls have no `bool` right before the name.
+    pattern-regex: \bbool\s+Try[A-Z]\w*\s*(?:<[^>]*>)?\s*\([^)]*\bout\s

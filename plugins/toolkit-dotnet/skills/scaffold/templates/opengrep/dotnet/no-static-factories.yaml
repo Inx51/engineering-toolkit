@@ -1,0 +1,30 @@
+rules:
+  - id: dotnet.no-static-factories
+    message: >-
+      NET-23, STR-08: objects are built by their constructor. Validate with Guards in the caller, then call
+      the constructor; only an `…Async` factory that must await I/O may be static.
+    languages: [csharp]
+    severity: ERROR
+    metadata:
+      principles: [NET-23, STR-08]
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              class $C { ... }
+          - pattern-inside: |
+              record $C { ... }
+          - pattern-inside: |
+              struct $C { ... }
+      # A static method returning its own type, or its own type wrapped (Result<T>, ...).
+      - pattern-either:
+          - pattern: |
+              static $C $M(...) { ... }
+          - pattern: |
+              static $C $M(...) => $E;
+          - pattern: |
+              static $W<$C> $M(...) { ... }
+          - pattern: |
+              static $W<$C> $M(...) => $E;
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(?!.*Async$)
