@@ -532,5 +532,6 @@ Each step ends with its evals or tests green; everything test-first.
 - **Mutation tool flags**: Stryker.NET `--since` / `--break-at`, StrykerJS `--incremental`, Gremlins `--diff` / `--threshold-efficacy` against the pinned versions (`settings.json` comments).
 - **golangci-lint linter names** for GO-14, GO-15 (`gochecknoglobals`, `gochecknoinits`) and the rest of section 8's Go row.
 - **Go flag provider** for the OpenFeature SDK when no provider is chosen (33).
-- **Hook output formats**: `permissionDecision` "ask"/"deny" and `PostToolUse` `decision: "block"` against the Claude Code version in use; hook timeout for mutation runs.
+- **Hook output formats**: `permissionDecision` "ask"/"deny" against the Claude Code version in use; hook timeout for mutation runs. `PostToolUse` `decision: "block"` + `reason` verified 2026-12-11 (Claude Code 2.1.346): the reason reaches Claude right after the write.
+- **Opengrep rule ids**: ids can't contain `/`; the rules use `{stack}.{name}` (e.g. `dotnet.no-try-out`) in `.toolkit/opengrep/{stack}/{name}.yaml`, so a Profile's `dotnet/no-try-out` names the file (2026-12-11).
 - **gitleaks → Betterleaks** switch once Betterleaks v2 is stable (26).

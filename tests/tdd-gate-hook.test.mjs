@@ -228,7 +228,10 @@ test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_gate_records_bash
   const { hooks } = JSON.parse(await readFile(hooksFile, 'utf8'));
 
   const command = (mode) => ({ type: 'command', command: `node "\${CLAUDE_PLUGIN_ROOT}/hooks/tdd-gate.mjs" ${mode}` });
-  assert.deepEqual(hooks.PostToolUse, [{ matcher: 'Bash', hooks: [command('record')] }]);
+  assert.deepEqual(hooks.PostToolUse.find((registration) => registration.matcher === 'Bash'), {
+    matcher: 'Bash',
+    hooks: [command('record')],
+  });
   const matcher = 'Write|Edit|MultiEdit|NotebookEdit|Bash';
   assert.deepEqual(hooks.PreToolUse.find((registration) => registration.matcher === matcher), {
     matcher,
