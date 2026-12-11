@@ -8,7 +8,8 @@ Committed config is the enforcement (TLS-05). The templates are in `${CLAUDE_SKI
 |---|---|---|
 | `solution/Directory.Build.props` | solution root | NET-45: nullable, warnings as errors, `latest-recommended`, code style in build, NuGet audit (high and critical fail) |
 | `solution/Directory.Packages.props` | solution root | Central Package Management; BannedApiAnalyzers and VS Threading analyzers for every project |
-| `solution/.editorconfig` | solution root | CA1502, CA1852, CA1822, CA2016, CA1848, CA2254, RS0030 as errors; IDE0290 off; naming (NET-40) |
+| `solution/.editorconfig` | solution root | CA1502, CA1852, CA1822, CA2016, CA1848, CA2254, RS0030 as errors; IDE0290 off; CA1716 off (NET-01's `.Module.` namespaces); CA1707 off in `*.Tests` (NET-82's `Given_…` names); naming (NET-40) |
+| `solution/global.json` | solution root | opts `dotnet test` in to Microsoft.Testing.Platform for xUnit v3; add the `sdk` pin for a new system ([system.md](system.md)) |
 | `solution/CodeMetricsConfig.txt` | solution root | CA1502 threshold 3 (STR-01, NET-46) |
 | `solution/BannedSymbols.txt` | solution root | NET-32 and the banned-dependency principles, for every project |
 | `solution/src/Modules/Directory.Build.props` + `BannedSymbols.Modules.txt` | `src/Modules/` | bans only for Modules: `IHttpContextAccessor`, `IConfiguration[...]`, `IsInRole` |

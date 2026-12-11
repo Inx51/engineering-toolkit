@@ -6,7 +6,7 @@ The shape is settled before anything is created (MOD-02, MOD-03). Names below us
 
 - `{Prefix}.slnx` at the root, solution folders mirroring the disk folders.
 - The build config ([config.md](config.md)).
-- `global.json` pinning the SDK major the user runs (`dotnet --version`), `rollForward: latestFeature`.
+- `global.json` from the templates, plus an `sdk` section pinning the SDK the user runs (`dotnet --version`), `rollForward: latestFeature`.
 
 ## Small workload (function, worker, CLI)
 
