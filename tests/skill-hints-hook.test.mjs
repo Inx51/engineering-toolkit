@@ -1,16 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const hooks = fileURLToPath(new URL('../plugins/toolkit/hooks/', import.meta.url));
 
-const hint = (prompt) => {
+const emptyHome = mkdtempSync(join(tmpdir(), 'toolkit-hints-home-'));
+
+const hint = (prompt, cwd = hooks) => {
   const result = spawnSync('node', [join(hooks, 'skill-hints.mjs')], {
-    input: JSON.stringify({ session_id: 's1', hook_event_name: 'UserPromptSubmit', cwd: hooks, prompt }),
+    input: JSON.stringify({ session_id: 's1', hook_event_name: 'UserPromptSubmit', cwd, prompt }),
     encoding: 'utf8',
+    env: { ...process.env, HOME: emptyHome },
   });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput : undefined;
@@ -30,6 +35,27 @@ test('Given_a_prompt_matching_two_skills_When_it_is_submitted_Then_both_are_name
     output?.additionalContext,
     'toolkit hint: this may need the `toolkit:api` or `toolkit:security` skills.',
   );
+});
+
+const repoEnabling = (enabledPlugins) => {
+  const repo = mkdtempSync(join(tmpdir(), 'toolkit-hints-repo-'));
+  mkdirSync(join(repo, '.claude'));
+  writeFileSync(join(repo, '.claude/settings.json'), JSON.stringify({ enabledPlugins }));
+  return repo;
+};
+
+test('Given_toolkit_dotnet_enabled_When_a_prompt_names_dotnet_or_csharp_Then_the_dotnet_skill_is_hinted', () => {
+  const repo = repoEnabling({ 'toolkit-dotnet@engineering-toolkit': true });
+
+  for (const prompt of ['Which .NET version do we target?', 'Write this in C# please.', 'Add a csproj.']) {
+    assert.equal(hint(prompt, repo)?.additionalContext, 'toolkit hint: this may need the `toolkit-dotnet:dotnet` skill.');
+  }
+});
+
+test('Given_toolkit_dotnet_not_enabled_When_a_prompt_names_csharp_Then_no_dotnet_hint_is_given', () => {
+  const repo = repoEnabling({ 'toolkit-go@engineering-toolkit': true });
+
+  assert.equal(hint('Write this in C# please.', repo), undefined);
 });
 
 const silentPrompts = {

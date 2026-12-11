@@ -3,15 +3,11 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { text } from 'node:stream/consumers';
-import { pluginEnabledCheck, toolkitVersionOf } from './lib/plugin-state.mjs';
+import { pluginEnabledCheck, settingsPathsFor, toolkitVersionOf } from './lib/plugin-state.mjs';
 import { loadProfiles } from './lib/profile-loader.mjs';
 
 const load = async (cwd) => {
-  const isPluginEnabled = await pluginEnabledCheck([
-    join(cwd, '.claude/settings.local.json'),
-    join(cwd, '.claude/settings.json'),
-    join(homedir(), '.claude/settings.json'),
-  ]);
+  const isPluginEnabled = await pluginEnabledCheck(settingsPathsFor(cwd));
   const toolkitVersion = await toolkitVersionOf(join(homedir(), '.claude/plugins/installed_plugins.json'));
   const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT;
   return loadProfiles({ cwd, pluginRoot, isPluginEnabled, toolkitVersion });

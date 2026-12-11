@@ -43,6 +43,11 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
   - [x] Push reminder (2026-12-07): `hooks/push-reminder.mjs`, registered in the `PreToolUse` Bash entry, README row. Repo = leading `cd <dir> &&`, else cwd. Never blocks. 6 pipe tests.
   - [x] Evals (2026-12-11): 5 cases (`evals/reviewer-*`, `case.yaml` + `scaffold.sh` sourcing `evals/_fixtures/ordering.sh`), all pass with `--runs 1` (~$1.90). Run: `claude plugin eval plugins/toolkit --ablation none --tag reviewer --runs 1 --scaffold --allow-tools Bash --trust-plugin --no-publish` (the sandbox needs `socat` + bubblewrap). Fixes found on the way: the subagent tool is `Agent`, not `Task` (allowed_tools and the `reviewer-ran` grader); `pluginEnabledCheck` now always counts `toolkit` itself as enabled, since a `--plugin-dir` toolkit appears in no settings file and `default/core` was being dropped; the review skill relays the reviewer's findings and never re-adds a skipped principle (disagreement goes in one line after the tiers).
 - [ ] 7. Stack plugins: `dotnet`, then `go`, `frontend`, `kubernetes` + `bicep`: knowledge skill, templates, Opengrep rules (tested), Scaffolder.
+  - [x] `dotnet` knowledge skill (2026-12-11): `plugins/toolkit-dotnet/skills/dotnet/SKILL.md` (area table → which `dotnet/*.md` to read), README row. No `paths` frontmatter: the docs don't say whether `paths` hides a skill until a match (SPEC 11). Hints: one hook in `toolkit`; `hints.json` now holds `toolkit-dotnet:dotnet` keywords, hinted only while that plugin is enabled (`settingsPathsFor` shared with the loader); keywords match with lookarounds so `.NET` and `C#` work. 2 new pipe tests (HOME pointed at an empty folder).
+  - [x] `dotnet` evals (2026-12-11): 6 cases in `plugins/toolkit-dotnet/evals/` (2 prompt triggers, a file edit, a mixed .NET/Go/Svelte repo, near-misses "Add a Go handler" and "What's a Module?"), all pass on 1 run (~$0.50). **The eval runner skips a plugin whose `dependencies` are missing**, so run stack evals with `scripts/eval-stack.sh toolkit-dotnet --ablation none --runs 1 --scaffold --trust-plugin --no-publish` (evaluates a copy without `dependencies`). "What's a Module?" loaded `dotnet` alone in the sandbox (no `toolkit:modules` there); the description now says it isn't for language-neutral design questions.
+  - [ ] `dotnet` templates (`Directory.Build.props`, `.editorconfig`, `BannedSymbols.txt`, …).
+  - [ ] Opengrep rules for NET (section 8 row: PAT-15, STR-08, STR-15, NET-10, NET-21/22/23/30/31/46), tested; the Opengrep hook (6.7) in `toolkit`. Opengrep is not installed: ask the user before downloading (TLS-02).
+  - [ ] `dotnet` Scaffolder (5.14) + its evals; the NET-21 retirement eval.
 - [ ] 8. Tool Catalogue data + `init`.
 - [ ] 9. Advisor, `extract-module`.
 - [ ] 10. `learn-from-diff`, `create-profile`.
@@ -69,4 +74,4 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
 
 ## Resume here
 
-Step 7: stack plugins, starting with `dotnet` (knowledge skill, templates, Opengrep rules with tests, Scaffolder; it takes the NET-21 retirement eval). Start the session in this repo so the gate covers its code.
+Step 7, `dotnet`: knowledge skill and its evals done. Next: templates, then Opengrep (ask before installing it), then the Scaffolder. Start the session in this repo so the gate covers its code.

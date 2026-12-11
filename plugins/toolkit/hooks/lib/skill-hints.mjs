@@ -3,11 +3,15 @@ import { readFile } from 'node:fs/promises';
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Whole words, case ignored, a plural "s" allowed: "log" matches "logs" but not "login".
-const mentions = (prompt, keyword) => new RegExp(`\\b${escape(keyword)}s?\\b`, 'i').test(prompt);
+// Whole words, case ignored, a plural "s" allowed: "log" matches "logs" but not "login". Lookarounds rather
+// than \b, so keywords that start or end with a symbol (".NET", "C#") match too.
+const mentions = (prompt, keyword) => new RegExp(`(?<!\\w)${escape(keyword)}s?(?!\\w)`, 'i').test(prompt);
 
-const matchingSkills = (prompt, skills) =>
+const pluginOf = (skill) => skill.slice(0, skill.indexOf(':'));
+
+const matchingSkills = (prompt, skills, isPluginEnabled) =>
   Object.entries(skills)
+    .filter(([skill]) => isPluginEnabled(pluginOf(skill)))
     .filter(([, keywords]) => keywords.some((keyword) => mentions(prompt, keyword)))
     .map(([skill]) => `\`${skill}\``);
 
@@ -17,9 +21,10 @@ const skillList = (names) => {
   return `${names.slice(0, -1).join(', ')} or ${names.at(-1)} skills`;
 };
 
-export const hintsFor = async (hintsFile, event) => {
+/** A stack plugin's skills are hinted only while that plugin is enabled (isPluginEnabled from plugin-state). */
+export const hintsFor = async (hintsFile, event, isPluginEnabled) => {
   const { plugin, skills } = JSON.parse(await readFile(hintsFile, 'utf8'));
-  const matched = matchingSkills(event.prompt ?? '', skills);
+  const matched = matchingSkills(event.prompt ?? '', skills, isPluginEnabled);
   if (matched.length === 0) return undefined;
   return {
     hookEventName: 'UserPromptSubmit',

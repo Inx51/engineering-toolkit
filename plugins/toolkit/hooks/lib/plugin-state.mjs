@@ -1,3 +1,5 @@
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { readTextIfExists } from './files.mjs';
 
 const marketplace = 'engineering-toolkit';
@@ -13,6 +15,13 @@ const enabledPluginsIn = async (settingsPath) => {
   const text = await readTextIfExists(settingsPath);
   return text === undefined ? {} : (JSON.parse(text).enabledPlugins ?? {});
 };
+
+/** The settings files deciding which plugins are enabled for cwd, from most to least local. */
+export const settingsPathsFor = (cwd) => [
+  join(cwd, '.claude/settings.local.json'),
+  join(cwd, '.claude/settings.json'),
+  join(homedir(), '.claude/settings.json'),
+];
 
 /**
  * A check for whether one of this marketplace's plugins is enabled. settingsPaths run from most to least

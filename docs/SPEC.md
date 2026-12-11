@@ -394,10 +394,10 @@ All hooks ship in `toolkit/hooks/hooks.json` (hint hooks in each plugin), are st
 - **Effect**: per repo in reach (the repo, or each repo under a workspace root): resolve `profiles.json` (none → `default`), fetch git Profiles into `cache/profiles/` (fetch only when the `ref` moved or on first use; offline → last fetched copy, with a one-line warning), skip stack Profiles of disabled plugins, write the cache (2.5). Inject: each repo's `index.md` + the workspace `workspace.md` + a one-line list of repos whose HEAD changed since the last scan (only the systems list + path if over ~8,000 chars). No workspace cache → injects no workspace part.
 - **Settings**: none (always on).
 
-### 6.2 Skill hints (`UserPromptSubmit`, one per plugin)
+### 6.2 Skill hints (`UserPromptSubmit`, in `toolkit`)
 
 - **Effect**: keyword match on the prompt; injects one line, e.g. "toolkit hint: this may need the `toolkit:api` skill". Keywords in the plugin (`hooks/hints.json`), e.g. `toolkit`: module, contract, consumer, event, outbox, repository, result, endpoint, status code, flag, auth, permission, secret, log, trace, pipeline, deploy, Dockerfile, test, mutation; `toolkit-dotnet`: .NET, C#, EF, Aspire, csproj; `toolkit-go`: Go, golang, go.mod; `toolkit-frontend`: page, component, Svelte, React, Vue, Playwright; `toolkit-infra`: overlay, Kustomize, manifest, pod, Bicep, resource group.
-- **Settings**: none. A disabled plugin gives no hints.
+- **Settings**: none. One hook in `toolkit` holds every plugin's keywords (`hooks/hints.json`, keyed by skill); a stack plugin's skills are hinted only while that plugin is enabled (same check as the loader), so a disabled plugin gives no hints (decided 2026-12-11: no copy of the script per stack plugin).
 
 ### 6.3 TDD gate (`PostToolUse` Bash + `PreToolUse` Write|Edit|MultiEdit|NotebookEdit|Bash)
 
@@ -527,7 +527,8 @@ Each step ends with its evals or tests green; everything test-first.
 
 - ~~**Multi-repo root**~~: done 2026-12-06 (2.6): hooks and skills map a file path to its repo; the loader builds one cache per repo.
 - ~~**`skills:` preload across plugins**~~: dropped 2026-12-07; the `reviewer` reads the cache files directly (5.9).
-- **`paths`-scoped skills**: whether they cost context before a match (01).
+- **`paths`-scoped skills**: whether they cost context before a match, and whether they can still trigger from a prompt alone (01). The docs don't say (checked 2026-12-11); the stack knowledge skills ship without `paths` until a session check (`/context`, before and after touching a matching file) settles it.
+- **Stack plugin evals**: `claude plugin eval` skips a plugin whose `dependencies` are missing, and loads only the target; `scripts/eval-stack.sh` evaluates a copy without `dependencies` (2026-12-11). Cases that need `toolkit`'s hooks or skills can't run that way yet.
 - **Mutation tool flags**: Stryker.NET `--since` / `--break-at`, StrykerJS `--incremental`, Gremlins `--diff` / `--threshold-efficacy` against the pinned versions (`settings.json` comments).
 - **golangci-lint linter names** for GO-14, GO-15 (`gochecknoglobals`, `gochecknoinits`) and the rest of section 8's Go row.
 - **Go flag provider** for the OpenFeature SDK when no provider is chosen (33).
