@@ -23,6 +23,8 @@ When `reminder` is `ask`, ask the user once whether a `git push` should name the
 
 Start the `toolkit:reviewer` agent. Give it the repo root and the target JSON. Then show its findings grouped by tier, as it reported them: **Must fix**, **Fix or state the reason**, **Nits**.
 
+Relay, don't re-review. Show each finding in the tier and with the principle ID the reviewer gave. Never add a finding the reviewer didn't report: a principle it skipped was skipped on purpose (for example because a tool is meant to enforce it). If you disagree with a finding or with something it skipped, say so in one line after the findings and leave the tiers as they are.
+
 ## 4. After the findings
 
 - Offer to fix the findings the user picks. You fix them in this session, test-first (the `testing` skill's loop); the reviewer never edits.

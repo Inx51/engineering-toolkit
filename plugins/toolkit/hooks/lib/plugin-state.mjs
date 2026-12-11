@@ -17,10 +17,13 @@ const enabledPluginsIn = async (settingsPath) => {
 /**
  * A check for whether one of this marketplace's plugins is enabled. settingsPaths run from most to least
  * local (local, project, user); the first that mentions the plugin decides; mentioned nowhere = disabled.
+ * The toolkit itself always counts as enabled: this code only runs inside its hooks, and a toolkit loaded
+ * with --plugin-dir (as in evals) appears in no settings file.
  */
 export const pluginEnabledCheck = async (settingsPaths) => {
   const scopes = await Promise.all(settingsPaths.map(enabledPluginsIn));
   return (plugin) => {
+    if (plugin === 'toolkit') return true;
     const key = `${plugin}@${marketplace}`;
     return scopes.find((enabled) => key in enabled)?.[key] === true;
   };

@@ -43,3 +43,11 @@ test('Given_settings_at_several_scopes_When_checking_a_plugin_Then_the_most_loca
   assert.equal(isPluginEnabled('toolkit-dotnet'), true);
   assert.equal(isPluginEnabled('toolkit-frontend'), false);
 });
+
+test('Given_no_settings_mention_the_toolkit_When_checking_the_toolkit_itself_Then_it_is_enabled_because_its_hook_is_running', async () => {
+  const user = await jsonFile({ enabledPlugins: { 'toolkit-dotnet@engineering-toolkit': true } });
+
+  const isPluginEnabled = await pluginEnabledCheck([user]);
+
+  assert.equal(isPluginEnabled('toolkit'), true);
+});

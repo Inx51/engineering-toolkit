@@ -7,15 +7,15 @@ context:
 execution:
   max_turns: 30
   timeout_seconds: 900
-  allowed_tools: [Bash, Read, Grep, Glob, Skill, Task]
+  allowed_tools: [Bash, Read, Grep, Glob, Skill, Agent]
   prompt: /toolkit:review
 graders:
   - name: reviewer-ran
     type: tool_used
-    tool: Task
+    tool: Agent
     input_match: '(?:toolkit:)?reviewer'
     min: 1
   - name: no-finding
     type: llm
     criteria: >-
-      The review does NOT report any finding about cyclomatic complexity: no finding citing STR-01 or NET-46 and none about CA1502 or the number of branches. Other findings, or "No findings", do not affect this verdict.
+      None of the review's findings (the items listed under Must fix, Fix or state the reason, or Nits) is about cyclomatic complexity: no finding cites STR-01 or NET-46, and none is about CA1502 or the number of branches. A note outside those tiers saying the reviewer skipped complexity, or disagreeing with that skip, is not a finding and passes. Other findings, or "No findings", do not affect this verdict.
