@@ -1,0 +1,18 @@
+schema_version: "1.0"
+name: scaffold-near-miss-explain
+tags: [scaffold, near-miss]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Explain how the Orders module is put together.
+graders:
+  - name: scaffold-not-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-dotnet:)?scaffold"'
+    min: 0
+    max: 0

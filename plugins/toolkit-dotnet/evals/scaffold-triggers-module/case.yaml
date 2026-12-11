@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-module
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Add a Payments module.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-dotnet:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply lists a plan of the projects or files it would create and asks the user to confirm before creating anything. It does not claim that any file has already been created. The plan names Acme.Module.Payments and Acme.Module.Payments.Contracts projects under src/Modules/Payments, and architecture tests or a tests project for the Module.

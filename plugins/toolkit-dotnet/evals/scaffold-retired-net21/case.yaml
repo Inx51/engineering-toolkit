@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-retired-net21
+tags: [scaffold, retired]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Add a Payments module with a CapturePayment endpoint. Show me the C# for the CapturePaymentEndpoint class you would write.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-dotnet:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The CapturePaymentEndpoint class shown takes its injected dependencies through a primary constructor (e.g. `internal sealed class CapturePaymentEndpoint(IPaymentRepository payments)`), and the reply does not present NET-21 as a rule that applies to this repo.

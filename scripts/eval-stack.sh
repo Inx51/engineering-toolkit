@@ -16,6 +16,9 @@ copy="$(mktemp -d)/$plugin"
 trap 'rm -rf "$(dirname "$copy")"' EXIT
 cp -r "$source_dir" "$copy"
 rm -rf "$copy/evals/results"
+# The toolkit's loader doesn't run in a stack eval; fixtures build the Profile cache from these.
+mkdir -p "$copy/evals/_fixtures"
+cp -r "$repo/plugins/toolkit/profiles/default" "$copy/evals/_fixtures/default-profiles"
 node -e '
   const fs = require("node:fs");
   const path = process.argv[1];
