@@ -1,0 +1,8 @@
+<!-- Module projects: the root settings plus the bans that apply only inside Modules (NET-08, NET-10, NET-65). -->
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <ItemGroup>
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Modules.txt" />
+  </ItemGroup>
+</Project>

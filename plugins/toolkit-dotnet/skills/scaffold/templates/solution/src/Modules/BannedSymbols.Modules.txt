@@ -1,0 +1,10 @@
+// Banned inside Module projects only (BannedApiAnalyzers, RS0030); Hosts and ServiceDefaults may use these.
+
+// NET-08: HttpContext is bound as an endpoint parameter.
+T:Microsoft.AspNetCore.Http.IHttpContextAccessor;NET-08: bind HttpContext as an endpoint parameter
+
+// NET-10: configuration through the Options pattern, not the indexer.
+P:Microsoft.Extensions.Configuration.IConfiguration.Item(System.String);NET-10: bind an Options class with BindConfiguration
+
+// NET-65, SEC-04: permissions, not roles.
+M:System.Security.Claims.ClaimsPrincipal.IsInRole(System.String);NET-65: check a permission policy, not a role

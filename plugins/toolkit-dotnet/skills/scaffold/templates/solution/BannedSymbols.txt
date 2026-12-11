@@ -1,0 +1,40 @@
+// Banned in every project (BannedApiAnalyzers, RS0030). Module-only bans are in src/Modules/BannedSymbols.Modules.txt.
+// A project Profile that retires one of these principles removes its lines here, with the reason in the Profile.
+
+// PAT-01, PAT-12: no mediators; no new MassTransit.
+N:MediatR;PAT-12: no third-party mediator; the endpoint is the handler (PAT-01)
+N:Mediator;PAT-12: no third-party mediator; the endpoint is the handler (PAT-01)
+N:MassTransit;PAT-12: no new MassTransit; use the MessageBus Framework Library
+N:Wolverine;PAT-12: no third-party mediator or bus; use the MessageBus Framework Library
+
+// PAT-10, PAT-12: mapping by hand.
+N:AutoMapper;PAT-10: map by hand in mapping functions
+N:Mapster;PAT-10: map by hand in mapping functions
+N:Riok.Mapperly;PAT-10: map by hand in mapping functions
+
+// PAT-08, PAT-12: our own Guards.
+N:Ardalis.GuardClauses;PAT-08: use the Guards Framework Library
+N:Dawn;PAT-08: use the Guards Framework Library
+N:Throw;PAT-08: use the Guards Framework Library
+T:CommunityToolkit.Diagnostics.Guard;PAT-08: use the Guards Framework Library
+
+// OBS-01, NET-70: OpenTelemetry only, wired in ServiceDefaults; no vendor SDKs.
+N:Microsoft.ApplicationInsights;OBS-01: use OpenTelemetry (the Azure Monitor Distro is wired in ServiceDefaults)
+N:Datadog.Trace;OBS-01: use OpenTelemetry
+N:NewRelic.Api.Agent;OBS-01: use OpenTelemetry
+N:Elastic.Apm;OBS-01: use OpenTelemetry
+N:Sentry;OBS-01: use OpenTelemetry
+
+// SEC-01: any OIDC provider through the built-in JWT bearer middleware; Hosts never issue tokens.
+N:Auth0;SEC-01: no IdP SDKs; validate tokens with AddJwtBearer
+N:Okta;SEC-01: no IdP SDKs; validate tokens with AddJwtBearer
+N:Microsoft.Identity.Web;SEC-01: no IdP SDKs; validate tokens with AddJwtBearer
+N:Duende.IdentityServer;SEC-01: Hosts never issue tokens
+N:OpenIddict;SEC-01: Hosts never issue tokens
+
+// NET-60: built-in OpenAPI.
+N:Swashbuckle.AspNetCore;NET-60: use the built-in OpenAPI support
+
+// TST-08, NET-80: no in-memory database provider; NSubstitute for interactions.
+T:Microsoft.EntityFrameworkCore.InMemoryDbContextOptionsExtensions;TST-08: no in-memory provider; use Testcontainers or a hand-written fake
+N:Moq;NET-80: use NSubstitute for interactions, fakes for state

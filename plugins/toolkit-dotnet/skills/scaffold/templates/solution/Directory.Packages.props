@@ -1,0 +1,12 @@
+<!-- Central Package Management (NET-45): every package version is set here, once. Versions are kept current by Renovate (DLV-13). -->
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Analyzers for every project; build-time only, nothing ships. -->
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
+  </ItemGroup>
+</Project>

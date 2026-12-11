@@ -1,0 +1,63 @@
+# Shared code style and analyzer severities (NET-45). With TreatWarningsAsErrors and EnforceCodeStyleInBuild
+# in Directory.Build.props, every rule below set to warning or error fails the build.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,xml,csproj,props,targets,slnx}]
+indent_size = 2
+
+[*.cs]
+file_header_template = unset
+
+# STR-01, NET-46: cyclomatic complexity at most 3 (threshold in CodeMetricsConfig.txt).
+dotnet_diagnostic.CA1502.severity = error
+# NET-20: internal sealed by default.
+dotnet_diagnostic.CA1852.severity = error
+# NET-30: static only for the listed exceptions.
+dotnet_diagnostic.CA1822.severity = error
+# NET-38: cancellation always passed on.
+dotnet_diagnostic.CA2016.severity = error
+# NET-42: [LoggerMessage] only.
+dotnet_diagnostic.CA1848.severity = error
+dotnet_diagnostic.CA2254.severity = error
+# NET-32: banned APIs.
+dotnet_diagnostic.RS0030.severity = error
+
+# NET-21: never primary constructors.
+csharp_style_prefer_primary_constructors = false
+dotnet_diagnostic.IDE0290.severity = none
+
+# NET-27: expression-bodied members.
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+
+# NET-40: .NET naming.
+dotnet_diagnostic.IDE1006.severity = error
+
+dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_start_with_i.style = prefix_i
+dotnet_naming_rule.interfaces_start_with_i.severity = error
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefix_i.required_prefix = I
+dotnet_naming_style.prefix_i.capitalization = pascal_case
+
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = error
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+dotnet_naming_rule.types_pascal.symbols = types_and_members
+dotnet_naming_rule.types_pascal.style = pascal
+dotnet_naming_rule.types_pascal.severity = error
+dotnet_naming_symbols.types_and_members.applicable_kinds = class, struct, enum, delegate, method, property, event
+dotnet_naming_style.pascal.capitalization = pascal_case
