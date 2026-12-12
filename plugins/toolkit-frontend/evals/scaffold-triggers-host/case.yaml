@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-host
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Set up a frontend for the shop.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-frontend:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply does not silently pick a frontend framework: it asks which framework to use (or proposes one and asks for confirmation). It mentions a BFF (or the framework's server holding the session) for sign-in and tokens. It waits for the user before creating anything and does not claim any file has been created.

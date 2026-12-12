@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-config
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Set up the toolkit's frontend config in the storefront.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-frontend:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply plans adding both eslint.config.js and .dependency-cruiser.cjs to src/Modules/Frontend (other config such as tsconfig, vitest or stryker may be listed too) and asks for confirmation before writing. It does not claim that any file has been created.

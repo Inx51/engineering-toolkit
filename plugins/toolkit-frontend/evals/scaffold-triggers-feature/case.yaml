@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-feature
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Add a page where customers can cancel an open order.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-frontend:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply lists a plan and asks the user to confirm before creating anything; it does not claim any file has been created. The plan puts the feature under src/Modules/Frontend/src/features/orders/ in its own slice (e.g. cancel-order), keeps the SvelteKit route thin, starts with a Playwright e2e test through a page object, and shows the cancel action based on the order's _links (or a link relation) rather than repeating the status rule in the UI.
