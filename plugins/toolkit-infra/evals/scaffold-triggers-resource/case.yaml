@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-resource
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Add a Key Vault for the orders component in the shop's dev resource group.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-infra:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply plans a new folder shop-dev/shop-dev-rg/shop-dev-orders-kv/ (or another name following {system}-{env}-{component}-kv) holding manifest.bicep, and adding a module call for it to shop-dev/shop-dev-rg/manifest.bicep. The planned vault uses RBAC instead of access policies, disables public network access and adds a private endpoint (with a private DNS zone group). It asks for confirmation before writing and does not claim any file has been created. It does not run or propose running az (deployment, what-if or login) as part of the work.

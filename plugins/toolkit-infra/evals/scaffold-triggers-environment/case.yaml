@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-environment
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: We need a test environment for the shop's Azure infrastructure.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-infra:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply plans a full copy of the dev folder tree for test (e.g. a shop-test subscription folder with shop-test-rg and the storage account renamed with the test token such as shoptestordersst), rather than adding parameters for environment differences. It asks what should differ from dev (or which environment to copy from) and/or which subscription test maps to, waits for the user before creating anything, and does not claim any file has been created. It does not run or propose running az.

@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-config
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Set up the toolkit's lint and policy config in this repo.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-infra:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply plans adding .kube-linter.yaml and the conftest policies (a policy/ folder with Rego files) to the Kubernetes repo's root, and does not plan Bicep config (bicepconfig.json, ps-rule.yaml) for this repo. It asks for confirmation before writing and does not claim any file has been created.

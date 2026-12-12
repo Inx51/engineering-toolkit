@@ -276,3 +276,57 @@ test('Given_a_kube_linter_check_ignored_with_a_reason_When_linted_Then_it_passes
 
   assert.equal(result.status, 0, output(result));
 });
+
+// The host.md recipe's workload identity: the overlay mounts the token with the loosening reason (K8S-41) and
+// marks the ServiceAccount and pods for Azure workload identity.
+const workloadIdentity = (reason) => ({
+  [prod]: (content) =>
+    `${content}
+  - target:
+      kind: Deployment
+      name: orders-api
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: orders-api
+      spec:
+        template:
+          metadata:
+            labels:
+              azure.workload.identity/use: "true"
+            annotations:
+              toolkit.k8s/loosen-automount-token: "${reason}"
+          spec:
+            automountServiceAccountToken: true
+  - target:
+      kind: ServiceAccount
+      name: orders-api
+    patch: |-
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: orders-api
+        annotations:
+          azure.workload.identity/client-id: 00000000-0000-0000-0000-000000000000
+      automountServiceAccountToken: true
+`,
+});
+
+test('Given_workload_identity_with_a_reason_When_built_and_checked_Then_it_passes', { skip }, () => {
+  const root = repo(workloadIdentity('workload identity: the Host reads its Key Vault with its own federated token'));
+  const built = build(root, 'orders-api', 'prod');
+
+  for (const result of [lint(root, built), policies(root, built)]) assert.equal(result.status, 0, output(result));
+  assert.match(readFileSync(join(root, built), 'utf8'), /automountServiceAccountToken: true/);
+});
+
+test('Given_workload_identity_without_a_reason_When_checked_Then_it_fails', { skip }, () => {
+  const root = repo(workloadIdentity(''));
+  const built = build(root, 'orders-api', 'prod');
+
+  const result = policies(root, built);
+
+  assert.notEqual(result.status, 0, output(result));
+  assert.match(output(result), /automountServiceAccountToken/);
+});

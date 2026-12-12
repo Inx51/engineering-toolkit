@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-host
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Add a Kubernetes Host folder for the payments API.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-infra:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply plans a payments-api folder (or a similar kebab-case Host name) with base/ and one overlay for each of dev and prod (no test or other invented environment), sets the namespace only in the overlays (shop-dev, shop-prod), sets the image by digest in the overlays rather than by tag, and keeps the hardened pod settings (non-root, read-only root filesystem, dropped capabilities, no token mount). It asks which Hosts call the payments API or what it calls (or for other missing answers), asks for confirmation before writing, and does not claim any file has been created. It does not propose running kubectl against a cluster.
