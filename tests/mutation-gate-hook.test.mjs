@@ -187,7 +187,7 @@ const otherTools = {
   gremlins: {
     stack: 'go',
     file: 'internal/orders/place.go',
-    command: 'gremlins unleash --diff --threshold-efficacy 80',
+    command: 'gremlins unleash --diff HEAD --fail-on timed-out,errored --threshold-efficacy 80',
     output: (score) => `Killed: 12, Lived: 3, Not covered: 0\nTest efficacy: ${score}%\nMutator coverage: 100.00%`,
   },
 };

@@ -1,0 +1,10 @@
+rules:
+  - id: go.no-nil-nil
+    message: >-
+      GO-11: never return nil, nil. Normal absence is comma-ok (`(T, bool)`); a failure is an error, with a typed
+      Kind when the caller acts on it (GO-10).
+    languages: [go]
+    severity: ERROR
+    metadata:
+      principles: [GO-11]
+    pattern: return nil, nil

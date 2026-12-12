@@ -29,9 +29,9 @@
     }
   },
   "mutation_gate": {
-    "$comment": "Flag names: verify against the pinned Gremlins version when building.",
+    "$comment": "Checked against Gremlins 0.8.0 (2026-12-12): --diff takes a ref; HEAD mutates only uncommitted changes, so the run covers what the commit will hold. --fail-on lets a timed-out or errored mutant fail the run. Exit 10 below the threshold.",
     "commands": {
-      "go": "gremlins unleash --diff --threshold-efficacy 80"
+      "go": "gremlins unleash --diff HEAD --fail-on timed-out,errored --threshold-efficacy 80"
     }
   },
   "opengrep": {

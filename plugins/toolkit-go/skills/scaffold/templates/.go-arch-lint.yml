@@ -1,0 +1,32 @@
+# go-arch-lint config from the toolkit's Go Profile (MOD-08, GO-01, GO-02): a Module may import any Module's
+# contracts package, never another Module's implementation. Tested with go-arch-lint 1.19.3.
+# The Scaffolder repeats each section between `{module} begin` and `{module} end` once per Module, with the
+# Module's package name for {module}, and drops the marker lines.
+version: 3
+workdir: .
+
+allow:
+  depOnAnyVendor: true
+
+components:
+  host:
+    in: cmd/**
+  platform:
+    in: internal/platform/**
+  contracts:
+    in: internal/*/contracts
+  # {module} begin
+  {module}:
+    in: internal/{module}/**
+  # {module} end
+
+commonComponents:
+  - platform
+
+deps:
+  host:
+    anyProjectDeps: true
+  # {module} begin
+  {module}:
+    mayDependOn: [contracts]
+  # {module} end

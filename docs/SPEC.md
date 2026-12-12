@@ -466,12 +466,12 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | BannedApiAnalyzers | IDE, build, CI | `BannedSymbols.txt` | OBS-01, PAT-01, PAT-08, PAT-10, PAT-12, SEC-01, TST-08, NET-08, NET-10, NET-32, NET-65, NET-70, NET-80 |
 | VS Threading analyzers | IDE, build, CI | `Directory.Build.props` | STR-11, STR-13, NET-38 |
 | ArchUnitNET | `dotnet test`, CI | architecture tests per Module | MOD-08, MOD-09, MOD-10, MOD-11, MOD-15, MOD-18, MSG-01, NET-01, NET-02, NET-04, NET-06, NET-20 |
-| golangci-lint | IDE, build, CI | `.golangci.yml` | PAT-07 + GO-10 (errcheck), STR-01 + GO-30 (cyclop), STR-03 + GO-31 (funlen), STR-11 + GO-17 (contextcheck), STR-15 (nolintlint), OBS-03 + GO-42 (sloglint), GO-03 + GO-44 (depguard), GO-11 (errorlint, ST1005), GO-15, GO-21 + GO-22 (forbidigo), GO-32 (revive), GO-33 (govet) |
+| golangci-lint | IDE, build, CI | `.golangci.yml` | PAT-07 + GO-10 (errcheck), STR-01 + GO-30 (cyclop), STR-03 + GO-31 (funlen), STR-11 + GO-17 (contextcheck), STR-15 (nolintlint), OBS-03 + GO-42 (sloglint), GO-03 + GO-44 (depguard), GO-11 (errorlint, ST1005), GO-14 (recvcheck, gocritic `ptrToRefParam`), GO-15 (gochecknoglobals, gochecknoinits), GO-21 + GO-22 (forbidigo), GO-17 + GO-32 (revive), GO-33 (govet) |
 | go-arch-lint | CI, hook | `.go-arch-lint.yml` | MOD-08, GO-01, GO-02 |
 | ESLint (+ Svelte, Playwright plugins) | IDE, hook, CI | `eslint.config.js` | STR-15, FE-20, FE-41, FE-42 |
 | dependency-cruiser | hook, CI | `.dependency-cruiser.cjs` | FE-03, FE-42 |
 | `tsc --strict` | build | `tsconfig.json` | FE-01 |
-| Opengrep (own rules) | hook (6.7), CI | `.toolkit/opengrep/{stack}/` | PAT-15, STR-08, STR-15, NET-10, NET-21, NET-22, NET-23, NET-30, NET-31, NET-46 |
+| Opengrep (own rules) | hook (6.7), CI | `.toolkit/opengrep/{stack}/` | PAT-15, STR-08, STR-15, NET-10, NET-21, NET-22, NET-23, NET-30, NET-31, NET-46, GO-11 (`return nil, nil`), GO-17 (ctx in a struct) |
 | Bicep linter | IDE, hook, CI | `bicepconfig.json` | BCP-11, BCP-41 |
 | PSRule for Azure | CI | `ps-rule.yaml` | BCP-20, BCP-21, BCP-30, BCP-31, BCP-41, DLV-10, SEC-08 |
 | conftest (own Rego) | hook, CI | `policy/` | DLV-03, K8S-02, K8S-04, K8S-11, K8S-21, K8S-40, K8S-50 |
@@ -529,8 +529,8 @@ Each step ends with its evals or tests green; everything test-first.
 - ~~**`skills:` preload across plugins**~~: dropped 2026-12-07; the `reviewer` reads the cache files directly (5.9).
 - **`paths`-scoped skills**: whether they cost context before a match, and whether they can still trigger from a prompt alone (01). The docs don't say (checked 2026-12-11); the stack knowledge skills ship without `paths` until a session check (`/context`, before and after touching a matching file) settles it.
 - **Stack plugin evals**: `claude plugin eval` skips a plugin whose `dependencies` are missing, and loads only the target; `scripts/eval-stack.sh` evaluates a copy without `dependencies` (2026-12-11). Cases that need `toolkit`'s hooks or skills can't run that way yet.
-- **Mutation tool flags**: Stryker.NET `--since` / `--break-at`, StrykerJS `--incremental`, Gremlins `--diff` / `--threshold-efficacy` against the pinned versions (`settings.json` comments).
-- **golangci-lint linter names** for GO-14, GO-15 (`gochecknoglobals`, `gochecknoinits`) and the rest of section 8's Go row.
+- **Mutation tool flags**: Stryker.NET `--since` / `--break-at`, StrykerJS `--incremental` against the pinned versions; Gremlins done 2026-12-12 (0.8.0: `--diff HEAD --fail-on timed-out,errored --threshold-efficacy 80`) (`settings.json` comments).
+- ~~**golangci-lint linter names**~~: done 2026-12-12 against golangci-lint 2.16.0 (GO-14: `recvcheck`, gocritic `ptrToRefParam`; GO-15: `gochecknoglobals`, `gochecknoinits`); each tested in `tests/go-templates.test.mjs`.
 - **Go flag provider** for the OpenFeature SDK when no provider is chosen (33).
 - **Hook output formats**: `permissionDecision` "ask"/"deny" against the Claude Code version in use; hook timeout for mutation runs. `PostToolUse` `decision: "block"` + `reason` verified 2026-12-11 (Claude Code 2.1.346): the reason reaches Claude right after the write.
 - **Opengrep rule ids**: ids can't contain `/`; the rules use `{stack}.{name}` (e.g. `dotnet.no-try-out`) in `.toolkit/opengrep/{stack}/{name}.yaml`, so a Profile's `dotnet/no-try-out` names the file (2026-12-11).

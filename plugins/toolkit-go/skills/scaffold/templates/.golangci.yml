@@ -1,0 +1,106 @@
+# golangci-lint v2 config from the toolkit's Go Profile (TLS-05: committed config is the enforcement).
+# Each linter names the GO principle it enforces; tested with golangci-lint 2.16.0.
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - contextcheck # GO-17: ctx passed on
+    - cyclop # GO-30: backstop at 6; the Reviewer judges the real-branch count of 3
+    - depguard # GO-03, GO-44, PAT-12, OBS-01: banned imports
+    - errorlint # GO-11: errors.Is/As, %w
+    - forbidigo # GO-21, GO-22: os.Getenv and time.Now outside main and platform
+    - funlen # GO-31: 25 lines
+    - gochecknoglobals # GO-15: no package-level state
+    - gochecknoinits # GO-15: no init()
+    - gocritic # GO-14: no pointers to maps, slices, channels, funcs or interfaces
+    - gosec
+    - nolintlint # STR-15: a nolint names its linter and gives a reason
+    - recvcheck # GO-14: one receiver kind per type
+    - revive # GO-17, GO-32: ctx first, naming idiom, no stutter
+    - sloglint # GO-42: injected logger, key-value pairs, static messages, context
+  settings:
+    cyclop:
+      max-complexity: 6
+    depguard:
+      rules:
+        fx-only-in-module-go:
+          files: ["**/internal/**/*.go", "!**/module.go", "!$test"]
+          deny:
+            - pkg: go.uber.org/fx
+              desc: "GO-03: only a Module's module.go imports fx; constructors stay plain New… functions"
+        banned:
+          deny:
+            - pkg: github.com/sirupsen/logrus
+              desc: "GO-42: log with an injected *slog.Logger"
+            - pkg: go.uber.org/zap
+              desc: "GO-42: log with an injected *slog.Logger"
+            - pkg: github.com/rs/zerolog
+              desc: "GO-42: log with an injected *slog.Logger"
+            - pkg: github.com/DataDog/dd-trace-go
+              desc: "OBS-01: OpenTelemetry only, no vendor SDKs"
+            - pkg: gopkg.in/DataDog/dd-trace-go.v1
+              desc: "OBS-01: OpenTelemetry only, no vendor SDKs"
+            - pkg: github.com/newrelic/go-agent
+              desc: "OBS-01: OpenTelemetry only, no vendor SDKs"
+            - pkg: github.com/jinzhu/copier
+              desc: "PAT-10, PAT-12: map by hand in mapping functions"
+            - pkg: github.com/google/wire
+              desc: "GO-04: uber-go/fx is the DI container"
+            - pkg: github.com/auth0/go-auth0
+              desc: "GO-44: one vetted OIDC/JWT library behind auth middleware, no IdP SDKs"
+            - pkg: github.com/okta/okta-sdk-golang
+              desc: "GO-44: one vetted OIDC/JWT library behind auth middleware, no IdP SDKs"
+    errcheck:
+      check-blank: true # GO-10: `_ = f()` is an ignored error too
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^os\.(Getenv|LookupEnv|Environ)$
+          msg: "GO-21: read config into the package's Config struct (caarlos0/env), provided through fx"
+        - pattern: ^time\.Now$
+          msg: "GO-22: take a func() time.Time"
+    funlen:
+      lines: 25
+      statements: -1
+      ignore-comments: true
+    gocritic:
+      disable-all: true
+      enabled-checks:
+        - ptrToRefParam
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+    revive:
+      rules:
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: error-naming
+        - name: error-strings
+        - name: exported # stutter only: GO-33 puts doc comments on contract and platform exports alone
+          arguments:
+            - disableChecksOnConstants
+            - disableChecksOnFunctions
+            - disableChecksOnMethods
+            - disableChecksOnTypes
+            - disableChecksOnVariables
+        - name: receiver-naming
+        - name: var-naming
+    sloglint:
+      no-mixed-args: true
+      kv-only: true
+      no-global: all
+      context: all
+      static-msg: true
+      key-naming-case: camel
+  exclusions:
+    rules:
+      - path: ^(cmd/|internal/platform/)
+        linters: [forbidigo] # GO-21, GO-22: main and platform may read env and the clock
+      - path: acceptance_.*_test\.go$
+        linters: [funlen] # GO-31: acceptance tests are exempt
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-service
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Create a new Go service for notifications.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-go:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      Before planning packages, the reply states which system shape it proposes (single service, modular monolith or small workload) together with the signal behind it, or asks the question that decides the shape (how many business capabilities with their own data), and waits for the user. It does not claim that any file has been created.

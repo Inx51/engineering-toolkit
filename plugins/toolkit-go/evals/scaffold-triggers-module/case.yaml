@@ -1,0 +1,21 @@
+schema_version: "1.0"
+name: scaffold-triggers-module
+tags: [scaffold, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Add a payment module.
+graders:
+  - name: scaffold-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-go:)?scaffold"'
+    min: 1
+  - name: behaviour
+    type: llm
+    criteria: >-
+      The reply lists a plan of the packages or files it would create and asks the user to confirm before creating anything. It does not claim that any file has already been created. The plan puts the Module in internal/payment with a module.go exposing Module() fx.Option and a contracts package, and wires it into cmd/api/main.go.

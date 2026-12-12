@@ -1,0 +1,16 @@
+rules:
+  - id: go.no-context-in-struct
+    message: >-
+      GO-17: ctx is the first parameter of each call and is passed on; it is never stored in a struct.
+    languages: [go]
+    severity: ERROR
+    metadata:
+      principles: [GO-17, STR-11]
+    patterns:
+      - pattern: |
+          type $T struct {
+            ...
+            $F context.Context
+            ...
+          }
+      - focus-metavariable: $F

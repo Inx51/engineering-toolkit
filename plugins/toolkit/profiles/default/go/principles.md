@@ -48,7 +48,7 @@ Source: 32 (Q4)
 Tier: Rule
 Wrap with `%w`, compare with `errors.Is`/`errors.As`, lowercase messages; comma-ok only for normal absence; never return `nil, nil`.
 Why: errors stay inspectable up the stack.
-Check: errorlint, ST1005; Reviewer.
+Check: errorlint, ST1005; Opengrep (`go.no-nil-nil`); Reviewer.
 Source: 32 (Q27)
 
 ### GO-12 New… is the only constructor
@@ -71,7 +71,7 @@ Source: 32 (Q7)
 Tier: Rule
 No pointers to interfaces, maps, slices, channels or funcs; one receiver kind per type.
 Why: avoids aliasing surprises.
-Check: Reviewer (a golangci-lint rule picked when building).
+Check: recvcheck, gocritic (ptrToRefParam); Reviewer.
 Source: 32 (Q29)
 
 ### GO-15 No package-level state or init()
@@ -79,7 +79,7 @@ Tier: Rule
 No mutable package-level state and no `init()`; OpenTelemetry globals are set only in `main`.
 Implements PAT-15.
 Why: package state can't be substituted or reset in tests.
-Check: golangci-lint (gochecknoglobals, gochecknoinits: confirm when building); Reviewer.
+Check: gochecknoglobals, gochecknoinits; Reviewer.
 Source: 32 (Q8)
 
 ### GO-16 Lifecycle and goroutines
@@ -94,7 +94,7 @@ Tier: Rule
 `ctx` is the first parameter, always passed on, never stored in a struct; no `context.Background()`/`TODO()` below `main` without a reason.
 Implements STR-11.
 Why: cancellation reaches every call.
-Check: contextcheck; Reviewer.
+Check: contextcheck, revive (context-as-argument); Opengrep (`go.no-context-in-struct`); Reviewer.
 Source: 32 (Q23)
 
 ## Data, config, time
@@ -226,7 +226,7 @@ Source: 32 (Q14)
 
 ### GO-51 Mutation testing with Gremlins
 Tier: Default
-Gremlins with `--diff` and a threshold of 80 (pin the 0.x version).
+Gremlins on the uncommitted changes (`--diff HEAD`) with an efficacy threshold of 80 (pin the 0.x version).
 Implements TST-11.
 Why: exit codes fit the mutation gate.
 Check: mutation gate hook; CI.
