@@ -19,6 +19,11 @@ const stateOf = async (cwd, session) => {
   }
 };
 
+const writeState = async (cwd, session, state) => {
+  await mkdir(join(cwd, '.toolkit/cache/tdd'), { recursive: true });
+  await writeFile(statePath(cwd, session), JSON.stringify(state));
+};
+
 export const phaseOf = async (cwd, session) => (await stateOf(cwd, session)).phase;
 
 export const mutationOf = async (cwd, session) => (await stateOf(cwd, session)).mutation;
@@ -32,16 +37,14 @@ const recordMutation = async (cwd, session, command, output) => {
   const isMutationRun = commands.some((configured) => command.includes(configured.split(' --')[0]));
   const score = output.match(MUTATION_SCORE)?.[1];
   if (!isMutationRun || score === undefined) return false;
-  const state = await stateOf(cwd, session);
-  await writeFile(statePath(cwd, session), JSON.stringify({ ...state, mutation: { score: Number(score) } }));
+  await writeState(cwd, session, { ...(await stateOf(cwd, session)), mutation: { score: Number(score) } });
   return true;
 };
 
 const savePhase = async (cwd, session, phase) => {
-  await mkdir(join(cwd, '.toolkit/cache/tdd'), { recursive: true });
   // A mutation run counts until the next red starts a new cycle (TST-11: red → green → mutate → refactor → commit).
   const { mutation } = phase === 'red' ? {} : await stateOf(cwd, session);
-  await writeFile(statePath(cwd, session), JSON.stringify({ phase, at: new Date().toISOString(), mutation }));
+  await writeState(cwd, session, { phase, at: new Date().toISOString(), mutation });
 };
 
 const globsOf = (byStack = {}) => Object.values(byStack).flat();

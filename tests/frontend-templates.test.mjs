@@ -1,5 +1,5 @@
 // The frontend templates (`package.json` dev dependencies, `tsconfig.json`, `eslint.config.js`,
-// `.dependency-cruiser.cjs`) check a real TypeScript project: clean code passes, each enforced rule fails its
+// `.dependency-cruiser.cjs`, `vitest.config.ts`, `stryker.config.json`) check a real TypeScript project: clean code passes, each enforced rule fails its
 // own copy. The template's pinned dev dependencies are installed from npm once into a cache folder (user
 // approved 2026-12-12); skipped without npm or network.
 import { test } from 'node:test';
@@ -109,7 +109,7 @@ test('Given_orders_When_the_orders_page_opens_Then_the_heading_shows', async ({ 
 const project = (changes = {}) => {
   const root = mkdtempSync(join(toolsHome, 'project-'));
   write(root, 'package.json', JSON.stringify({ name: 'frontend', private: true, type: 'module' }));
-  for (const file of ['tsconfig.json', 'eslint.config.js', '.dependency-cruiser.cjs']) {
+  for (const file of ['tsconfig.json', 'eslint.config.js', '.dependency-cruiser.cjs', 'vitest.config.ts', 'stryker.config.json']) {
     cpSync(join(templates, file), join(root, file));
   }
   for (const [path, content] of Object.entries({ ...clean, ...changes })) write(root, path, content);
@@ -277,3 +277,107 @@ for (const [situation, [path, content, rule, extra = {}]] of Object.entries(boun
     assert.match(output(result), new RegExp(rule));
   });
 }
+
+// Unit tests (Vitest) and mutation testing (StrykerJS) with the Profile's commands.
+const hooks = fileURLToPath(new URL('../plugins/toolkit/hooks/', import.meta.url));
+const frontendSettings = JSON.parse(readFileSync(fileURLToPath(new URL('../plugins/toolkit/profiles/default/frontend/settings.json', import.meta.url)), 'utf8'));
+const mutationCommand = frontendSettings.mutation_gate.commands.frontend;
+
+const discount = `export function discount(total: number): number {
+  if (total >= 100) {
+    return total * 0.1;
+  }
+  return 0;
+}
+`;
+
+const strongTests = `import { describe, expect, it } from 'vitest';
+import { discount } from './discount.js';
+
+describe('discount', () => {
+  it('Given_a_total_of_100_When_discounted_Then_ten_percent_is_off', () => {
+    expect(discount(100)).toBe(10);
+  });
+
+  it('Given_a_total_under_100_When_discounted_Then_nothing_is_off', () => {
+    expect(discount(99.99)).toBe(0);
+  });
+});
+`;
+
+const weakTests = `import { expect, it } from 'vitest';
+import { discount } from './discount.js';
+
+it('Given_a_total_When_discounted_Then_a_number_comes_back', () => {
+  expect(typeof discount(150)).toBe('number');
+});
+`;
+
+const unitProject = (tests) =>
+  project({
+    'src/features/orders/common/discount.ts': discount,
+    'src/features/orders/common/discount.test.ts': tests,
+  });
+
+// The Profile's mutation command scoped to the changed file, as the skills tell the agent to run it
+// (StrykerJS has no --since; a first incremental run would mutate every file). Run with the installed
+// binaries, which npx resolves too.
+const changedFile = 'src/features/orders/common/discount.ts';
+const scopedMutationCommand = `${mutationCommand} --mutate ${changedFile}`;
+
+const mutate = (root) => {
+  const [, name, ...args] = scopedMutationCommand.split(' ');
+  return tool(root, name, ...args);
+};
+
+// The TDD gate records a run of `command` from its real output; returns the session state it wrote.
+const recorded = (root, command, stdout) => {
+  mkdirSync(join(root, '.toolkit/cache'), { recursive: true });
+  writeFileSync(join(root, '.toolkit/cache/settings.json'), JSON.stringify({
+    tdd_gate: { enabled: true, refactor_marker: 'tdd:refactor', ...frontendSettings.tdd_gate },
+    mutation_gate: { enabled: true, threshold: 80, scope: 'unit', commands: frontendSettings.mutation_gate.commands },
+  }));
+  const event = { session_id: 's1', cwd: root, tool_name: 'Bash', tool_input: { command }, tool_response: { stdout } };
+  const result = spawnSync('node', [join(hooks, 'tdd-gate.mjs'), 'record'], { input: JSON.stringify(event), encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(readFileSync(join(root, '.toolkit/cache/tdd/s1.json'), 'utf8'));
+};
+
+const recordedScore = (root, stdout) => recorded(root, scopedMutationCommand, stdout).mutation?.score;
+
+test('Given_unit_and_e2e_tests_When_vitest_runs_Then_only_the_unit_tests_run', { skip }, () => {
+  const root = unitProject(strongTests);
+
+  const result = tool(root, 'vitest', 'run');
+
+  assert.equal(result.status, 0, output(result));
+  assert.match(output(result), /Test Files\s+1 passed \(1\)/);
+  assert.equal(recorded(root, 'npx vitest run', result.stdout).phase, 'green');
+});
+
+test('Given_a_failing_unit_test_When_vitest_runs_Then_the_gate_records_red', { skip }, () => {
+  const root = unitProject(strongTests.replace('toBe(10)', 'toBe(11)'));
+
+  const result = tool(root, 'vitest', 'run');
+
+  assert.notEqual(result.status, 0, output(result));
+  assert.equal(recorded(root, 'npx vitest run', result.stdout).phase, 'red');
+});
+
+test('Given_strong_tests_When_the_mutation_command_runs_Then_it_passes_and_the_gate_reads_the_score', { skip, timeout: 300_000 }, () => {
+  const root = unitProject(strongTests);
+
+  const result = mutate(root);
+
+  assert.equal(result.status, 0, output(result));
+  assert.ok(recordedScore(root, result.stdout) >= 80, output(result));
+});
+
+test('Given_weak_tests_When_the_mutation_command_runs_Then_it_fails_below_80_and_the_gate_reads_the_score', { skip, timeout: 300_000 }, () => {
+  const root = unitProject(weakTests);
+
+  const result = mutate(root);
+
+  assert.notEqual(result.status, 0, output(result));
+  assert.ok(recordedScore(root, result.stdout) < 80, output(result));
+});

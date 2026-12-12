@@ -33,7 +33,7 @@
     }
   },
   "mutation_gate": {
-    "$comment": "Verify flags against the pinned StrykerJS version when building.",
+    "$comment": "Checked against StrykerJS 10.1.1 with the template stryker.config.json (thresholds.break 80 prints the final score, exit 1 below it). StrykerJS has no --since: append `--mutate <changed files>`, which still counts as this command (matched up to its first ` --`).",
     "commands": {
       "frontend": "npx stryker run --incremental"
     }

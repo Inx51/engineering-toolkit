@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "TST-11, FE-42: mutation testing of unit-tested code (Stryker warns on unknown keys except a _comment suffix). thresholds.break = the mutation gate's threshold (80), and it makes StrykerJS print the final score the TDD gate reads. Run as `npx stryker run --incremental --mutate <changed files>` (mutation_gate.commands.frontend plus the scope: StrykerJS has no --since).",
+  "testRunner": "vitest",
+  "checkers": ["typescript"],
+  "tsconfigFile": "tsconfig.json",
+  "mutate": [
+    "src/**/*.{ts,tsx,js,svelte,vue}",
+    "!src/**/*.{test,spec}.*",
+    "!src/**/generated/**"
+  ],
+  "thresholds": { "high": 90, "low": 80, "break": 80 },
+  "incrementalFile": "reports/stryker-incremental.json",
+  "reporters": ["clear-text", "progress", "html"],
+  "tempDirName": ".stryker-tmp"
+}
