@@ -1,0 +1,5 @@
+# K8S-02, K8S-30: opt-in autoscaling; an overlay lists it under `components`.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - hpa.yaml

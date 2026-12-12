@@ -1,0 +1,14 @@
+# K8S-40: default deny, in and out, for every pod in the namespace. Each Host's own NetworkPolicy allows
+# what it needs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  annotations:
+    # K8S-41: the reason for skipping a check is the annotation's value.
+    ignore-check.kube-linter.io/dangling-networkpolicy: "selects every pod of the namespace; the Hosts it covers are built from their own folders"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress

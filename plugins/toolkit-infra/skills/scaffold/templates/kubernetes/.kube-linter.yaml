@@ -1,0 +1,22 @@
+# K8S-50: kube-linter on every built overlay (`kustomize build <host>/overlays/<env> | kube-linter lint -`).
+# The default checks stay on (run-as-non-root, no-read-only-root-fs, privilege-escalation-container,
+# unset-cpu/memory-requirements, latest-tag, host-*, pdb-*, …); these are added. Loosening a check needs the
+# annotation `ignore-check.kube-linter.io/<check>: "<reason>"` on the object (K8S-41, STR-15).
+checks:
+  include:
+    # K8S-40: a dedicated ServiceAccount per Host; isolated pods (a NetworkPolicy selects each pod).
+    - default-service-account
+    - non-isolated-pod
+    - dangling-networkpolicy
+    # K8S-30: probes on every container.
+    - no-liveness-probe
+    - no-readiness-probe
+    - dangling-horizontalpodautoscaler
+    # SEC-08: least privilege for RBAC a Host ships.
+    - access-to-secrets
+    - access-to-create-pods
+    - cluster-admin-role-binding
+    - wildcard-in-rules
+    - writable-host-mount
+    - unsafe-proc-mount
+    - privileged-ports

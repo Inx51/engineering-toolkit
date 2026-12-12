@@ -474,7 +474,7 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | Opengrep (own rules) | hook (6.7), CI | `.toolkit/opengrep/{stack}/` | PAT-15, STR-08, STR-15, NET-10, NET-21, NET-22, NET-23, NET-30, NET-31, NET-46, GO-11 (`return nil, nil`), GO-17 (ctx in a struct) |
 | Bicep linter | IDE, hook, CI | `bicepconfig.json` | BCP-11, BCP-41 |
 | PSRule for Azure | CI | `ps-rule.yaml` | BCP-20, BCP-21, BCP-30, BCP-31, BCP-41, DLV-10, SEC-08 |
-| conftest (own Rego) | hook, CI | `policy/` | DLV-03, K8S-02, K8S-04, K8S-11, K8S-21, K8S-40, K8S-50 |
+| conftest (own Rego) | hook, CI | `policy/` | DLV-03, K8S-02, K8S-04, K8S-11, K8S-21, K8S-30, K8S-40, K8S-41, K8S-50 |
 | kube-linter | hook, CI | `.kube-linter.yaml` | STR-15, K8S-30, K8S-40, K8S-41, K8S-50 |
 | gitleaks (secret scan) | hook (6.6), CI | `.gitleaks.toml` | DLV-09, SEC-07, K8S-21, NET-66 |
 | Dependency audit (`NuGetAudit`, govulncheck, `npm audit`) | build, CI | `Directory.Build.props`, pipeline | SEC-11, DLV-11, GO-61 |

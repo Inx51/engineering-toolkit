@@ -1,0 +1,5 @@
+# K8S-40: what every namespace of the system holds, deployed per environment like a Host (K8S-02).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - networkpolicy.yaml

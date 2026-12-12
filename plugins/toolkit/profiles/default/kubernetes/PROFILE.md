@@ -77,7 +77,7 @@ Source: 06
 Tier: Default
 Liveness on `/alive`, readiness on `/health` (OBS-08); resource requests in `base/`, tuned per overlay; `replicas: 1` in base, raised by overlays; HPA/PDB via components.
 Why: sane defaults, tuned per environment.
-Check: kube-linter; Reviewer.
+Check: kube-linter; conftest (probe paths); Reviewer.
 Source: 06
 
 ## Zero trust
@@ -93,7 +93,7 @@ Source: 06
 Tier: Rule
 Loosening any K8S-40 setting requires an explicit patch with a comment stating the reason (for kube-linter, the reason is the ignore annotation's value). The user has the final say.
 Why: exceptions are deliberate and reviewable.
-Check: kube-linter annotations; Reviewer flags loosening without a reason.
+Check: kube-linter ignore annotations and conftest `toolkit.k8s/loosen-<rule>` annotations, both with a non-empty reason; Reviewer flags loosening without a reason.
 Source: 06, 26
 
 ## Tools

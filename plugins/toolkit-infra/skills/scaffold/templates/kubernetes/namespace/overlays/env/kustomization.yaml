@@ -1,0 +1,6 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# K8S-11: the namespace is set here only (default {system}-{env}).
+namespace: {system}-{env}
+resources:
+  - ../../base

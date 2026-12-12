@@ -1,0 +1,13 @@
+# K8S-02: the Host's base. No namespace (K8S-11) and no image tag or digest (K8S-04): overlays set both.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+labels:
+  - pairs:
+      app.kubernetes.io/name: {host}
+      app.kubernetes.io/part-of: {system}
+    includeSelectors: true
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml

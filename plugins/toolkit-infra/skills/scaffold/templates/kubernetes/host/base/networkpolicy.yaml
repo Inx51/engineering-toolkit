@@ -1,0 +1,31 @@
+# K8S-40: the namespace denies everything by default (namespace/base); this allows what the Host needs.
+# Add an ingress rule per caller and an egress rule per dependency, each named in a comment.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {host}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {host}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Callers in the same namespace, on the http port.
+    - from:
+        - podSelector: {}
+      ports:
+        - port: http
+  egress:
+    # DNS.
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP

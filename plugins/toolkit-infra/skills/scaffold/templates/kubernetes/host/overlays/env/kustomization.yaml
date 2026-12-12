@@ -1,0 +1,34 @@
+# K8S-02: one overlay per environment ({env} from the project Profile, K8S-10). The folder is named after it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# K8S-11: the namespace is set here only (default {system}-{env}).
+namespace: {system}-{env}
+resources:
+  - ../../base
+# components:
+#   - ../../components/hpa
+#   - ../../components/pdb
+# K8S-04, DLV-03: the image by digest only; the build pipeline sets it with
+# `kustomize edit set image {host}={registry}/{host}@sha256:…`. The zero digest is a placeholder until then.
+images:
+  - name: {host}
+    newName: {registry}/{host}
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+# K8S-30: replicas per environment.
+replicas:
+  - name: {host}
+    count: 1
+# K8S-20: environment config as Section__Key variables; feature flags on in dev only (FLG-03).
+configMapGenerator:
+  - name: {host}-config
+    literals:
+      - ASPNETCORE_ENVIRONMENT={env}
+# K8S-30: resources tuned per environment.
+patches:
+  - target:
+      kind: Deployment
+      name: {host}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: 256Mi

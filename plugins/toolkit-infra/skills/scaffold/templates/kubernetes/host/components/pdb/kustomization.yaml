@@ -1,0 +1,5 @@
+# K8S-02, K8S-30: opt-in disruption budget, for overlays with more than one replica.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - pdb.yaml
