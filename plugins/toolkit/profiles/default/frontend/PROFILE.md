@@ -31,7 +31,7 @@ Source: 23
 Tier: Default
 A BFF holds the session and attaches tokens when proxying; one origin, no CORS. SPA → a small BFF Host (e.g. .NET + YARP) serving the static build; SSR framework (e.g. Next, Nuxt, SvelteKit) → its server is the BFF. The session lives in an encrypted (chunked) cookie; a server-side store only when the user asks. Never tokens in browser storage.
 Why: tokens never reach JavaScript; SEC-09 stays simple.
-Check: Reviewer (security section).
+Check: ESLint (no `localStorage` / `sessionStorage`); Reviewer (security section).
 Source: 20, 23 (amended by 11)
 
 ### FE-11 Generated API client
@@ -60,7 +60,7 @@ Tier: Default
 Feature flags are evaluated in the BFF on the server and passed to the page; no flag SDK in the browser.
 Implements FLG-04.
 Why: one evaluation point, nothing exposed to the client.
-Check: Reviewer.
+Check: ESLint (flag SDK imports banned); Reviewer.
 Source: 33
 
 ## UI
@@ -90,7 +90,7 @@ Source: 23
 Tier: Default
 When translations are needed, a CMS is added (chosen per project; default none); no i18n library in the frontend.
 Why: content stays with content owners.
-Check: Reviewer.
+Check: ESLint (i18n library imports banned); Reviewer.
 Source: 23, 34
 
 ## Local development

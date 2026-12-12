@@ -1,0 +1,20 @@
+{
+  "$comment": "Merged into the frontend's package.json by the Scaffolder: the scripts and the pinned devDependencies the templates are tested with (tests/frontend-templates.test.mjs). A framework adds its own packages (e.g. eslint-plugin-svelte, svelte-check). TypeScript stays on 6.0: typescript-eslint 8 supports <6.1.",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p .",
+    "boundaries": "depcruise src e2e",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-playwright": "2.12.2",
+    "globals": "17.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

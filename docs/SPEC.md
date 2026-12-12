@@ -468,7 +468,7 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | ArchUnitNET | `dotnet test`, CI | architecture tests per Module | MOD-08, MOD-09, MOD-10, MOD-11, MOD-15, MOD-18, MSG-01, NET-01, NET-02, NET-04, NET-06, NET-20 |
 | golangci-lint | IDE, build, CI | `.golangci.yml` | PAT-07 + GO-10 (errcheck), STR-01 + GO-30 (cyclop), STR-03 + GO-31 (funlen), STR-11 + GO-17 (contextcheck), STR-15 (nolintlint), OBS-03 + GO-42 (sloglint), GO-03 + GO-44 (depguard), GO-11 (errorlint, ST1005), GO-14 (recvcheck, gocritic `ptrToRefParam`), GO-15 (gochecknoglobals, gochecknoinits), GO-21 + GO-22 (forbidigo), GO-17 + GO-32 (revive), GO-33 (govet) |
 | go-arch-lint | CI, hook | `.go-arch-lint.yml` | MOD-08, GO-01, GO-02 |
-| ESLint (+ Svelte, Playwright plugins) | IDE, hook, CI | `eslint.config.js` | STR-15, FE-20, FE-41, FE-42 |
+| ESLint (+ typescript-eslint, Playwright, eslint-comments and the framework's plugin) | IDE, hook, CI | `eslint.config.js` | STR-01, STR-03, STR-04, STR-11, STR-15, FE-01, FE-10, FE-14, FE-20, FE-23, FE-41, FE-42 |
 | dependency-cruiser | hook, CI | `.dependency-cruiser.cjs` | FE-03, FE-42 |
 | `tsc --strict` | build | `tsconfig.json` | FE-01 |
 | Opengrep (own rules) | hook (6.7), CI | `.toolkit/opengrep/{stack}/` | PAT-15, STR-08, STR-15, NET-10, NET-21, NET-22, NET-23, NET-30, NET-31, NET-46, GO-11 (`return nil, nil`), GO-17 (ctx in a struct) |
