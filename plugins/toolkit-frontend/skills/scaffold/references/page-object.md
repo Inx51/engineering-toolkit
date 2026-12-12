@@ -62,7 +62,7 @@ test('Given_an_open_order_When_the_customer_cancels_it_Then_it_shows_as_cancelle
 - Every page an e2e test visits gets the axe check, failing on serious/critical (FE-22): put it in a shared fixture once the second test needs it.
 - Sign-in goes through the BFF against the dev IdP with a test user, stored once with Playwright's `storageState` setup project; never fake auth (FE-30).
 - Feature flags: one test per flag state (FLG-07), with the state set through the BFF's configuration for the run.
-- `@axe-core/playwright` is added when the first e2e test is (ask; pin the version).
+- `@axe-core/playwright` comes with the template's devDependencies ([config.md](config.md)).
 
 ## Once red
 

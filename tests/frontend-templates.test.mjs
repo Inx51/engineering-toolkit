@@ -386,12 +386,8 @@ test('Given_weak_tests_When_the_mutation_command_runs_Then_it_fails_below_80_and
 const recipe = readFileSync(fileURLToPath(new URL('../plugins/toolkit-frontend/skills/scaffold/references/page-object.md', import.meta.url)), 'utf8');
 const [pageObjectExample, specExample] = [...recipe.matchAll(/```ts\n([\s\S]*?)```/g)].map((match) => match[1]);
 
-// Until @axe-core/playwright is installed, the spec is checked without its axe lines.
-const withoutAxe = (spec) =>
-  spec.replace(/^import AxeBuilder.*\n/m, '').replace(/^ {2}const \{ violations \}.*\n^ {2}expect\(violations.*\n/m, '');
-
 test('Given_the_page_object_recipe_When_its_examples_are_linted_and_type_checked_Then_both_pass', { skip }, () => {
-  const root = project({ 'e2e/pages/order-page.ts': pageObjectExample, 'e2e/order.spec.ts': withoutAxe(specExample) });
+  const root = project({ 'e2e/pages/order-page.ts': pageObjectExample, 'e2e/order.spec.ts': specExample });
 
   for (const [name, ...args] of [['eslint', 'e2e'], ['tsc', '--noEmit', '-p', '.']]) {
     const result = tool(root, name, ...args);

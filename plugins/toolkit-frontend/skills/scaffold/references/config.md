@@ -26,6 +26,6 @@ The templates are framework-neutral. With the framework the project names, also:
 ## Rules
 
 - **Never overwrite a file that exists.** Compare it with the template and show the user the settings it lacks; add them only after a yes. An existing repo may defer a rule instead (TLS-08): that answer goes into the project Profile with its reason.
-- The templates were tested with the exact versions in the template `package.json` (ESLint 10, typescript-eslint 8, TypeScript 6.0, dependency-cruiser 18, Vitest 5, StrykerJS 10, Playwright 1.66). TypeScript stays below 6.1 until typescript-eslint supports newer; let Renovate move the rest (DLV-13).
+- The templates were tested with the exact versions in the template `package.json` (ESLint 10, typescript-eslint 8, TypeScript 6.0, dependency-cruiser 18, Vitest 5, StrykerJS 10, Playwright 1.66, @axe-core/playwright 4.14). TypeScript stays below 6.1 until typescript-eslint supports newer; let Renovate move the rest (DLV-13).
 - After copying, run `npx eslint .`, the type check and `npx depcruise src e2e`. An existing codebase may now fail on many rules: list the counts per rule and ask whether to fix, or defer per rule (TLS-08). Don't fix a whole codebase unasked.
 - A project Profile that retires a principle also removes what enforces it: the ESLint rule or ban list entry, or the dependency-cruiser rule, with the reason as a comment.
