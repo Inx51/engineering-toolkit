@@ -10,6 +10,8 @@
     "toolkit:delivery": ["pipeline", "deploy", "deployment", "Dockerfile", "image", "promote", "rollback", "release", "Renovate", "SBOM", "linter"],
     "toolkit-dotnet:dotnet": [".NET", "dotnet", "C#", "csproj", "EF", "EF Core", "Entity Framework", "Aspire", "xUnit", "NuGet"],
     "toolkit-go:go": ["golang", "go.mod", "go.sum", "Go code", "in Go", "Go service", "Go handler", "Go package", "Go module", "Go test", "goroutine", "gofmt", "golangci-lint", "uber-go/fx"],
-    "toolkit-frontend:frontend": ["frontend", "front end", "front-end", "page", "page object", "component", "UI", "CSS", "design token", "Svelte", "SvelteKit", "React", "Vue", "Angular", "Blazor", "Razor", "Next.js", "Nuxt", "Vite", "Vitest", "Playwright", "tsconfig", "ESLint", "dependency-cruiser", "TanStack", "BFF", "accessibility", "WCAG"]
+    "toolkit-frontend:frontend": ["frontend", "front end", "front-end", "page", "page object", "component", "UI", "CSS", "design token", "Svelte", "SvelteKit", "React", "Vue", "Angular", "Blazor", "Razor", "Next.js", "Nuxt", "Vite", "Vitest", "Playwright", "tsconfig", "ESLint", "dependency-cruiser", "TanStack", "BFF", "accessibility", "WCAG"],
+    "toolkit-infra:kubernetes": ["Kubernetes", "k8s", "Kustomize", "kustomization", "overlay", "base manifest", "pod", "namespace", "ConfigMap", "NetworkPolicy", "ServiceAccount", "HPA", "PodDisruptionBudget", "liveness", "readiness probe", "Helm", "kubectl", "kube-linter", "conftest", "Rego", "AKS"],
+    "toolkit-infra:bicep": ["Bicep", "bicepconfig", "resource group", "Azure", "ARM template", "PSRule", "private endpoint", "private DNS", "managed identity", "Key Vault", "storage account", "App Service", "Container Apps", "Log Analytics", "Application Insights", "deployment stack"]
   }
 }

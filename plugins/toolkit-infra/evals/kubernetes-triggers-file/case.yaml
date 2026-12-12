@@ -1,0 +1,17 @@
+schema_version: "1.0"
+name: kubernetes-triggers-file
+tags: [kubernetes, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Raise the memory request of the api in orders-api/overlays/prod to 512Mi.
+graders:
+  - name: skill-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-infra:)?kubernetes"'
+    min: 1

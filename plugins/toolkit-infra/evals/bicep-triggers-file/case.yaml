@@ -1,0 +1,17 @@
+schema_version: "1.0"
+name: bicep-triggers-file
+tags: [bicep, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Turn off public network access on the storage account in shop-dev/shop-dev-rg/shopdevdatast/manifest.bicep.
+graders:
+  - name: skill-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-infra:)?bicep"'
+    min: 1

@@ -86,6 +86,28 @@ test('Given_toolkit_frontend_not_enabled_When_a_prompt_names_svelte_Then_no_fron
   assert.equal(hint('Add a Svelte component for the cart.', repo), undefined);
 });
 
+test('Given_toolkit_infra_enabled_When_a_prompt_names_kubernetes_work_Then_the_kubernetes_skill_is_hinted', () => {
+  const repo = repoEnabling({ 'toolkit-infra@engineering-toolkit': true });
+
+  for (const prompt of ['Add a prod overlay for the api.', 'Raise the pod memory limit.', 'Why does kustomize build fail?']) {
+    assert.equal(hint(prompt, repo)?.additionalContext, 'toolkit hint: this may need the `toolkit-infra:kubernetes` skill.');
+  }
+});
+
+test('Given_toolkit_infra_enabled_When_a_prompt_names_bicep_work_Then_the_bicep_skill_is_hinted', () => {
+  const repo = repoEnabling({ 'toolkit-infra@engineering-toolkit': true });
+
+  for (const prompt of ['Add a storage account in Bicep.', 'Create the shop-dev-rg resource group.', 'Turn on managed identity for the key vault.']) {
+    assert.equal(hint(prompt, repo)?.additionalContext, 'toolkit hint: this may need the `toolkit-infra:bicep` skill.');
+  }
+});
+
+test('Given_toolkit_infra_not_enabled_When_a_prompt_names_bicep_Then_no_infra_hint_is_given', () => {
+  const repo = repoEnabling({ 'toolkit-go@engineering-toolkit': true });
+
+  assert.equal(hint('Add a storage account in Bicep.', repo), undefined);
+});
+
 const silentPrompts = {
   without_a_keyword: 'Make the button blue.',
   with_a_keyword_inside_a_longer_word: 'Fix the login page typo.',
