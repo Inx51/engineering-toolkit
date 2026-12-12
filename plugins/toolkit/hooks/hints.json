@@ -1,5 +1,5 @@
 {
-  "$comment": "Keywords per skill for the hint hook (SPEC 6.2). Whole words, case ignored, a plural 's' allowed; list other word forms explicitly. A stack plugin's skills are hinted only while that plugin is enabled.",
+  "$comment": "Keywords per skill for the hint hook (SPEC 6.2). Whole words, case ignored, a plural 's' allowed; list other word forms explicitly. A stack plugin's skills are hinted only while that plugin is enabled. Bare \"Go\" is left out: with case ignored it would match \"go ahead\".",
   "plugin": "toolkit",
   "skills": {
     "toolkit:modules": ["module", "contract", "consumer", "event", "outbox", "microservice", "bounded context"],
@@ -8,6 +8,7 @@
     "toolkit:api": ["endpoint", "status code", "route", "OpenAPI", "pagination", "HAL", "flag", "feature flag", "versioning"],
     "toolkit:security": ["auth", "authentication", "authorization", "permission", "secret", "password", "token", "log", "logging", "trace", "tracing", "metric", "health check", "PII"],
     "toolkit:delivery": ["pipeline", "deploy", "deployment", "Dockerfile", "image", "promote", "rollback", "release", "Renovate", "SBOM", "linter"],
-    "toolkit-dotnet:dotnet": [".NET", "dotnet", "C#", "csproj", "EF", "EF Core", "Entity Framework", "Aspire", "xUnit", "NuGet"]
+    "toolkit-dotnet:dotnet": [".NET", "dotnet", "C#", "csproj", "EF", "EF Core", "Entity Framework", "Aspire", "xUnit", "NuGet"],
+    "toolkit-go:go": ["golang", "go.mod", "go.sum", "Go code", "in Go", "Go service", "Go handler", "Go package", "Go module", "Go test", "goroutine", "gofmt", "golangci-lint", "uber-go/fx"]
   }
 }

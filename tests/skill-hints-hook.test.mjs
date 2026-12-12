@@ -58,6 +58,20 @@ test('Given_toolkit_dotnet_not_enabled_When_a_prompt_names_csharp_Then_no_dotnet
   assert.equal(hint('Write this in C# please.', repo), undefined);
 });
 
+test('Given_toolkit_go_enabled_When_a_prompt_names_go_code_Then_the_go_skill_is_hinted', () => {
+  const repo = repoEnabling({ 'toolkit-go@engineering-toolkit': true });
+
+  for (const prompt of ['Bump go.mod to 1.25.', 'Write the handler in Go.', 'Is this goroutine leaking?', 'Use golang idioms.']) {
+    assert.equal(hint(prompt, repo)?.additionalContext, 'toolkit hint: this may need the `toolkit-go:go` skill.');
+  }
+});
+
+test('Given_toolkit_go_enabled_When_a_prompt_says_go_ahead_Then_no_go_hint_is_given', () => {
+  const repo = repoEnabling({ 'toolkit-go@engineering-toolkit': true });
+
+  assert.equal(hint('Yes, go ahead.', repo), undefined);
+});
+
 const silentPrompts = {
   without_a_keyword: 'Make the button blue.',
   with_a_keyword_inside_a_longer_word: 'Fix the login page typo.',

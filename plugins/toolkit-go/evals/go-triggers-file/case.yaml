@@ -1,0 +1,17 @@
+schema_version: "1.0"
+name: go-triggers-file
+tags: [go, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Give the Order struct in internal/orders/order.go a CancelledAt timestamp.
+graders:
+  - name: skill-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-go:)?go"'
+    min: 1
