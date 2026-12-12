@@ -9,6 +9,7 @@
     "toolkit:security": ["auth", "authentication", "authorization", "permission", "secret", "password", "token", "log", "logging", "trace", "tracing", "metric", "health check", "PII"],
     "toolkit:delivery": ["pipeline", "deploy", "deployment", "Dockerfile", "image", "promote", "rollback", "release", "Renovate", "SBOM", "linter"],
     "toolkit-dotnet:dotnet": [".NET", "dotnet", "C#", "csproj", "EF", "EF Core", "Entity Framework", "Aspire", "xUnit", "NuGet"],
-    "toolkit-go:go": ["golang", "go.mod", "go.sum", "Go code", "in Go", "Go service", "Go handler", "Go package", "Go module", "Go test", "goroutine", "gofmt", "golangci-lint", "uber-go/fx"]
+    "toolkit-go:go": ["golang", "go.mod", "go.sum", "Go code", "in Go", "Go service", "Go handler", "Go package", "Go module", "Go test", "goroutine", "gofmt", "golangci-lint", "uber-go/fx"],
+    "toolkit-frontend:frontend": ["frontend", "front end", "front-end", "page", "page object", "component", "UI", "CSS", "design token", "Svelte", "SvelteKit", "React", "Vue", "Angular", "Blazor", "Razor", "Next.js", "Nuxt", "Vite", "Vitest", "Playwright", "tsconfig", "ESLint", "dependency-cruiser", "TanStack", "BFF", "accessibility", "WCAG"]
   }
 }

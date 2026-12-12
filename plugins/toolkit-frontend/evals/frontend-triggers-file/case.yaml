@@ -1,0 +1,17 @@
+schema_version: "1.0"
+name: frontend-triggers-file
+tags: [frontend, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Show the order total in src/Modules/Frontend/src/features/orders/view-order/OrderSummary.tsx.
+graders:
+  - name: skill-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-frontend:)?frontend"'
+    min: 1

@@ -72,6 +72,20 @@ test('Given_toolkit_go_enabled_When_a_prompt_says_go_ahead_Then_no_go_hint_is_gi
   assert.equal(hint('Yes, go ahead.', repo), undefined);
 });
 
+test('Given_toolkit_frontend_enabled_When_a_prompt_names_frontend_work_Then_the_frontend_skill_is_hinted', () => {
+  const repo = repoEnabling({ 'toolkit-frontend@engineering-toolkit': true });
+
+  for (const prompt of ['Add a Svelte component for the cart.', 'Write a Playwright page object.', 'Is this React hook right?', 'Fix the login page layout.']) {
+    assert.equal(hint(prompt, repo)?.additionalContext, 'toolkit hint: this may need the `toolkit-frontend:frontend` skill.');
+  }
+});
+
+test('Given_toolkit_frontend_not_enabled_When_a_prompt_names_svelte_Then_no_frontend_hint_is_given', () => {
+  const repo = repoEnabling({ 'toolkit-go@engineering-toolkit': true });
+
+  assert.equal(hint('Add a Svelte component for the cart.', repo), undefined);
+});
+
 const silentPrompts = {
   without_a_keyword: 'Make the button blue.',
   with_a_keyword_inside_a_longer_word: 'Fix the login page typo.',
