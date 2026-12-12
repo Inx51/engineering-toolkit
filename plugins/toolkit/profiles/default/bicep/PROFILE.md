@@ -59,14 +59,14 @@ Source: 07, 26
 Tier: Default
 Subscription: its name. RG: `{system}-{env}-rg`. Resource: `{system}-{env}-{component}-{abbr}` (CAF abbreviations). One environment token per environment; no region unless multi-region. A customer convention found by scanning or asking wins. When a name breaks Azure limits (e.g. storage: no hyphens, 24 chars; Key Vault: 24 chars; global uniqueness), propose a shortened variant (strip hyphens, shorten the component first) and ask; no silent `uniqueString` suffix.
 Why: names are readable and predictable.
-Check: PSRule naming rules; Reviewer.
+Check: PSRule naming rules (`AZURE_RESOURCE_GROUP_NAME_FORMAT`, `AZURE_STORAGE_ACCOUNT_NAME_FORMAT` in `ps-rule.yaml`); Reviewer.
 Source: 07
 
 ### BCP-21 Tags
 Tier: Default
 The tag convention is a Profile answer (default e.g. `system`, `environment`, `owner`); tag values are asked when manifests are generated.
 Why: cost and ownership reporting differ per customer.
-Check: PSRule; Reviewer.
+Check: PSRule (`Azure.Resource.RequiredTags`, tags listed in `ps-rule.yaml`); Reviewer.
 Source: 07, 34
 
 ## Identity and network
@@ -75,14 +75,14 @@ Source: 07, 34
 Tier: Rule
 Managed identity everywhere (workload identity for AKS pods); local and key auth disabled (`disableLocalAuth`, no key-based connection strings); Key Vault on RBAC, not access policies; least-privilege role assignments scoped to the resource, not the RG. Loosening needs a written reason next to it.
 Why: nothing to steal (SEC-07, SEC-08).
-Check: PSRule for Azure; Reviewer.
+Check: PSRule for Azure (e.g. `Azure.KeyVault.RBAC`, `Azure.Storage.LocalAuth`); Reviewer.
 Source: 07
 
 ### BCP-31 Private by default
 Tier: Default
 `publicNetworkAccess: Disabled` + private endpoints with private DNS zones by default in every environment; opting out (some projects can't use private endpoints) is explicit, with the reason written next to it.
 Why: the network surface is opt-in.
-Check: PSRule; Reviewer.
+Check: PSRule (service firewall rules and the toolkit's `Toolkit.Azure.PrivateByDefault`; an opt-out is a `suppression` entry in `ps-rule.yaml` with the reason as a comment); Reviewer.
 Source: 07
 
 ### BCP-32 Observability resources
@@ -105,5 +105,5 @@ Source: 07
 Tier: Default
 `bicepconfig.json` in every Bicep repo with core linter rules as errors (e.g. `secure-secrets-in-params`, `secure-parameter-default`, `no-hardcoded-env-urls`, `outputs-should-not-contain-secrets`); latest GA API versions, no preview without a stated reason; PSRule for Azure in CI (Checkov optional).
 Why: mistakes fail the build, not the deployment.
-Check: committed `bicepconfig.json` and PSRule config.
+Check: committed `bicepconfig.json` and PSRule config; CI fails on every failing PSRule rule, whatever its level.
 Source: 07, 26

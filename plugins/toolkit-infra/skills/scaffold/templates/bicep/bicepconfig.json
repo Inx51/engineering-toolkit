@@ -1,0 +1,33 @@
+// BCP-41: the Bicep linter, run by `bicep lint` and `bicep build` (offline). Errors fail the build.
+{
+  "analyzers": {
+    "core": {
+      "enabled": true,
+      "rules": {
+        // BCP-11: parameters only for secrets, always @secure() and never with a default.
+        "secure-secrets-in-params": { "level": "error" },
+        "secure-parameter-default": { "level": "error" },
+        "secure-params-in-nested-deploy": { "level": "error" },
+        "use-secure-value-for-secure-inputs": { "level": "error" },
+        "protect-commandtoexecute-secrets": { "level": "error" },
+        "adminusername-should-not-be-literal": { "level": "error" },
+        // BCP-41: no secrets in outputs, no cloud-specific URLs.
+        "outputs-should-not-contain-secrets": { "level": "error" },
+        "no-hardcoded-env-urls": { "level": "error" },
+        // Dead code and needless wiring.
+        "no-unused-params": { "level": "error" },
+        "no-unused-vars": { "level": "error" },
+        "no-unused-existing-resources": { "level": "error" },
+        "no-unnecessary-dependson": { "level": "error" },
+        "use-resource-id-functions": { "level": "error" },
+        "use-stable-resource-identifiers": { "level": "error" },
+        // BCP-41: latest GA API versions; a warning, since it turns red as versions age, not as code changes.
+        "use-recent-api-versions": { "level": "warning", "maxAgeInDays": 730 },
+        // BCP-11: values, the location included, go straight into the manifest; a full copy per environment
+        // (BCP-10) replaces location parameters.
+        "no-hardcoded-location": { "level": "off" },
+        "explicit-values-for-loc-params": { "level": "off" }
+      }
+    }
+  }
+}

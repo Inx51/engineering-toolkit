@@ -1,0 +1,16 @@
+# BCP-31: private by default. PSRule for Azure checks firewalls per service, not publicNetworkAccess itself;
+# this rule does, for every resource that has the property. A project that can't use private endpoints opts out
+# per resource in ps-rule.yaml (`suppression`), with the reason as a comment next to it.
+---
+apiVersion: github.com/microsoft/PSRule/v1
+kind: Rule
+metadata:
+  name: Toolkit.Azure.PrivateByDefault
+spec:
+  level: Error
+  where:
+    field: properties.publicNetworkAccess
+    exists: true
+  condition:
+    field: properties.publicNetworkAccess
+    equals: Disabled

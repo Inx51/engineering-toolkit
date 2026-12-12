@@ -1,0 +1,36 @@
+# BCP-41: PSRule for Azure, run in CI (and locally) with pwsh as
+#   $failed = @(Invoke-PSRule -InputPath . -Option ps-rule.yaml -Format File -Outcome Fail,Error -WarningAction SilentlyContinue); $failed | Format-Table RuleName,TargetName,Outcome | Out-String -Width 200; if ($failed.Count -gt 0) { exit 1 }
+# Not Assert-PSRule: PSRule 2.x passes failing Warning-level rules (Azure.KeyVault.RBAC is one), and
+# Execution.Break only arrived in 3.0. This way every failing rule fails the run, whatever its level.
+# It expands the Bicep files locally with the standalone Bicep CLI. It never signs in to Azure and needs no
+# subscription; keep it that way (no AZURE_BICEP_USE_AZURE_CLI, no az).
+requires:
+  PSRule: '>=2.9.0 <3.0.0'
+  PSRule.Rules.Azure: '>=1.47.0'
+
+include:
+  module:
+    - PSRule.Rules.Azure
+
+input:
+  pathIgnore:
+    - '**'
+    - '!**/manifest.bicep'
+
+configuration:
+  AZURE_BICEP_FILE_EXPANSION: true
+  AZURE_BICEP_FILE_EXPANSION_TIMEOUT: 60
+  AZURE_BICEP_USE_AZURE_CLI: false
+  AZURE_BICEP_CHECK_TOOL: true
+  AZURE_BICEP_MINIMUM_VERSION: '0.49.2'
+
+  # BCP-20: names from the convention ({system}-{env}-rg; storage {system}{env}{component}st).
+  AZURE_RESOURCE_GROUP_NAME_FORMAT: '^{system}-(dev|test|prod)-rg$'
+  AZURE_STORAGE_ACCOUNT_NAME_FORMAT: '^{system}(dev|test|prod)[a-z0-9]+st$'
+
+  # BCP-21: the tag convention from the project Profile.
+  AZURE_RESOURCE_GROUP_REQUIRED_TAGS: ['system', 'environment', 'owner']
+  AZURE_RESOURCE_REQUIRED_TAGS: ['system', 'environment', 'owner']
+
+  # The regions the project allows.
+  AZURE_RESOURCE_ALLOWED_LOCATIONS: ['{location}']
