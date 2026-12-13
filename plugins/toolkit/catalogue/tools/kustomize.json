@@ -41,7 +41,8 @@
     "native"
   ],
   "hook": null,
-  "ci": "kustomize build overlays/{env}",
+  "ci": "mkdir -p rendered && for dir in $(git ls-files '*overlays/*/kustomization.yaml' | xargs -r -n1 dirname); do kustomize build \"$dir\" > \"rendered/$(echo \"$dir\" | tr / _).yaml\"; done",
+  "ci_phase": "prepare",
   "config": [],
   "principles": [
     "K8S-50"

@@ -16,7 +16,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "dotnet build -warnaserror",
+  "ci": "dotnet build --no-restore -warnaserror",
   "config": [],
   "principles": [
     "NET-47"

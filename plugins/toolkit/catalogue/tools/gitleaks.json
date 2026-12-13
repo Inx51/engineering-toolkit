@@ -41,7 +41,7 @@
     "native"
   ],
   "hook": "gitleaks git --staged --redact",
-  "ci": "gitleaks git --redact --log-opts=\"{base}..HEAD\"",
+  "ci": "gitleaks git --redact --log-opts=\"$BASE..HEAD\"",
   "config": [],
   "principles": [
     "DLV-09",

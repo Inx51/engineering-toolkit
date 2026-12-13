@@ -17,7 +17,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "dotnet build && git diff --exit-code -- \"*.json\"",
+  "ci": "git diff --exit-code -- '*openapi*.json'",
   "config": [],
   "principles": [
     "API-06",

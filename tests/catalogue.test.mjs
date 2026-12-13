@@ -139,6 +139,9 @@ test('Given_each_tool_When_checking_how_it_runs_Then_its_modes_hook_and_CI_comma
       assert.ok(command === null || (typeof command === 'string' && command.length > 0), `${tool.id}: hook/ci`);
       assert.doesNotMatch(command ?? '', /:latest\b|@latest\b|@main\b/, `${tool.id}: no floating tags`);
     }
+    // The pipeline sets BASE (the commit to compare with) and IMAGE (an image it built); nothing else is filled in.
+    assert.doesNotMatch(tool.ci ?? '', /\{[a-z-]+\}/, `${tool.id}: ci has no placeholders`);
+    assert.ok(['prepare', 'check', 'image-prepare', 'image'].includes(tool.ci_phase ?? 'check'), `${tool.id}: ci_phase`);
   }
 });
 

@@ -17,7 +17,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "dotnet build -warnaserror",
+  "ci": "dotnet build --no-restore -warnaserror",
   "config": [
     "toolkit-dotnet/skills/scaffold/templates/solution/BannedSymbols.txt",
     "toolkit-dotnet/skills/scaffold/templates/solution/src/Modules/BannedSymbols.Modules.txt",

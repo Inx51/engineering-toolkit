@@ -41,7 +41,7 @@
     "native"
   ],
   "hook": "bicep lint {file}",
-  "ci": "bicep lint main.bicep",
+  "ci": "for file in $(git ls-files '*.bicep'); do bicep lint \"$file\"; done",
   "config": [
     "toolkit-infra/skills/scaffold/templates/bicep/bicepconfig.json"
   ],

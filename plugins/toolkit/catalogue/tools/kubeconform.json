@@ -41,7 +41,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "kustomize build overlays/{env} | kubeconform -strict -summary -",
+  "ci": "kubeconform -strict -summary rendered/",
   "config": [],
   "principles": [
     "K8S-50"

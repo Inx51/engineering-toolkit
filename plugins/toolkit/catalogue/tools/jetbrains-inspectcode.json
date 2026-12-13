@@ -16,7 +16,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "dotnet jb inspectcode {solution} --severity=WARNING",
+  "ci": "dotnet jb inspectcode \"$(git ls-files '*.sln' '*.slnx' | head -1)\" --severity=WARNING",
   "config": [],
   "principles": [
     "NET-47"

@@ -41,7 +41,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "oasdiff breaking --fail-on ERR {base-openapi} {openapi}",
+  "ci": "for doc in $(git ls-files '*openapi*.json' '*openapi*.yaml'); do git show \"$BASE:$doc\" > base-openapi 2>/dev/null || continue; oasdiff breaking --fail-on ERR base-openapi \"$doc\"; done",
   "config": [],
   "principles": [
     "API-02",

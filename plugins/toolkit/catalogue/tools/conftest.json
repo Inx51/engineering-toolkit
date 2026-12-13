@@ -40,7 +40,7 @@
     "native"
   ],
   "hook": "conftest test --policy policy {file}",
-  "ci": "kustomize build overlays/{env} | conftest test --policy policy -",
+  "ci": "conftest test --policy policy rendered/",
   "config": [
     "toolkit-infra/skills/scaffold/templates/kubernetes/policy/layout.rego",
     "toolkit-infra/skills/scaffold/templates/kubernetes/policy/workloads.rego"

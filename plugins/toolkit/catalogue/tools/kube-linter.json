@@ -40,7 +40,7 @@
     "native"
   ],
   "hook": "kube-linter lint {file}",
-  "ci": "kustomize build overlays/{env} | kube-linter lint -",
+  "ci": "kube-linter lint rendered/",
   "config": [
     "toolkit-infra/skills/scaffold/templates/kubernetes/.kube-linter.yaml"
   ],

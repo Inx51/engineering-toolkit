@@ -17,7 +17,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "dotnet stryker --since:{base} --break-at 80",
+  "ci": "dotnet stryker --since:\"$BASE\" --break-at 80",
   "config": [],
   "principles": [
     "TST-11",

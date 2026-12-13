@@ -1,0 +1,12 @@
+{
+  "$comment": "What the generated pipelines use besides the catalogue's tools. GitHub actions are pinned by commit SHA (tag in `version`, resolved 2026-12-13 with git ls-remote; Renovate updates both). Azure DevOps tasks are built into the platform and can only be pinned by major version.",
+  "github": {
+    "checkout": { "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "version": "v7.0.1" },
+    "setup-dotnet": { "uses": "actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73", "version": "v6.1.0" },
+    "setup-node": { "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", "version": "v7.2.0" }
+  },
+  "azure-devops": {
+    "use-dotnet": "UseDotNet@2",
+    "use-node": "UseNode@1"
+  }
+}

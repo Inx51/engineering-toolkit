@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 
-const FRONTEND_PACKAGES = [
+export const FRONTEND_PACKAGES = [
   'react', 'vue', 'svelte', '@sveltejs/kit', '@angular/core', 'next', 'nuxt', 'solid-js', 'preact', 'astro',
 ];
 
@@ -51,7 +51,8 @@ export const workspaceRootOf = async (cwd) => {
   return { ask: dirname(cwd) };
 };
 
-const filesOf = (repo) => git(repo, 'ls-files', '--cached', '--others', '--exclude-standard').split('\n').filter(Boolean);
+/** Tracked and untracked, not ignored, files of a repo. */
+export const filesOf = (repo) => git(repo, 'ls-files', '--cached', '--others', '--exclude-standard').split('\n').filter(Boolean);
 
 const isFrontendPackage = async (repo, file) => {
   if (basename(file) !== 'package.json') return false;

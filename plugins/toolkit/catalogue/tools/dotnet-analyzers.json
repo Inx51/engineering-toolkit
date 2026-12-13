@@ -13,7 +13,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "dotnet build -warnaserror",
+  "ci": "dotnet build --no-restore -warnaserror",
   "config": [
     "toolkit-dotnet/skills/scaffold/templates/solution/.editorconfig",
     "toolkit-dotnet/skills/scaffold/templates/solution/Directory.Build.props",

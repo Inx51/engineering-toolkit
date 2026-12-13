@@ -352,6 +352,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
   5. Existing repo: run each chosen tool once, show violations per rule; zero → error directly; the rest asked one by one: enforce now (own commits) or defer (TLS-08). Report missing code baseline items; per item: scaffold now / defer / handle it myself.
   6. Commit. On an empty repo, offer the Advisor.
 - **Re-runs** show current answers, ask only what's new or missing, and never overwrite committed config without showing the diff and getting a yes.
+- **Built** (2026-12-13): `skills/init/init.mjs` (`questions`, `write`, `pipeline`, each write with `--dry-run`). Answers live in the Profile's `settings.json` `answers` (scripts read them; merged across Profiles, so a shared Profile's system answers count) and are mirrored as prose in `PROFILE.md` between `init:answers` markers (2.3). The pipeline is generated from the chosen tools' catalogue entries; steps share `BASE` and `IMAGE`.
 - **Evals**: + "/toolkit:init" in an empty .NET repo → one question list, no vendor defaults + in a repo with `main.bicep` and an Azure remote → Azure defaults shown + re-run after adding Go → asks only Go questions + existing repo with 40 CA1502 violations → asks enforce or defer − "initialize a git repo" → not triggered.
 
 ### 5.13 Stack knowledge skills

@@ -40,7 +40,8 @@
     "native"
   ],
   "hook": null,
-  "ci": "syft {image} -o spdx-json=sbom.spdx.json",
+  "ci": "syft \"$IMAGE\" -o spdx-json=sbom.spdx.json",
+  "ci_phase": "image-prepare",
   "config": [],
   "principles": [
     "DLV-12",

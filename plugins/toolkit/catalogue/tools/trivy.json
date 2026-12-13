@@ -36,7 +36,8 @@
     "native"
   ],
   "hook": null,
-  "ci": "trivy image --exit-code 1 --severity HIGH,CRITICAL {image}",
+  "ci": "trivy image --exit-code 1 --severity HIGH,CRITICAL \"$IMAGE\"",
+  "ci_phase": "image",
   "config": [],
   "principles": [
     "DLV-12"

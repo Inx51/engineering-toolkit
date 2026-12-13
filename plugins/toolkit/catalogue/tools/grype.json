@@ -37,6 +37,7 @@
   ],
   "hook": null,
   "ci": "grype sbom:sbom.spdx.json --fail-on high",
+  "ci_phase": "image",
   "config": [],
   "principles": [
     "DLV-12",

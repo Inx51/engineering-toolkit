@@ -40,7 +40,7 @@
     "native"
   ],
   "hook": null,
-  "ci": "gremlins unleash --diff {base} --fail-on timed-out,errored --threshold-efficacy 80",
+  "ci": "gremlins unleash --diff \"$BASE\" --fail-on timed-out,errored --threshold-efficacy 80",
   "config": [],
   "principles": [
     "TST-11",

@@ -1,5 +1,5 @@
 {
-  "$comment": "Runs as a scheduled pipeline, not per build; the image is for agents without Node.",
+  "$comment": "Runs as its own scheduled pipeline (`npx --yes renovate@45.32.2`), not in the build pipeline; the image is for agents without Node.",
   "id": "renovate",
   "name": "Renovate",
   "status": "default",
@@ -19,7 +19,7 @@
     "docker"
   ],
   "hook": null,
-  "ci": "npx --yes renovate@45.32.2",
+  "ci": null,
   "config": [],
   "principles": [
     "DLV-13"
