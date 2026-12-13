@@ -1,6 +1,7 @@
 # The plugin repo's own CI (SPEC 8, build step 11): every test with every tool installed, so nothing passes by
 # being skipped. The tests include README completeness, Check → enforcement-table coverage, an eval suite per skill
-# and `claude plugin validate` for the marketplace. The eval suites themselves run in evals.yml (paid, manual).
+# and `claude plugin validate` for the marketplace. The eval suites run locally (see BUILD.md): they use the
+# maintainer's Claude subscription, not an API key.
 # Actions are pinned by commit SHA; the tools come from the Tool Catalogue's pins, checksums checked.
 name: CI
 

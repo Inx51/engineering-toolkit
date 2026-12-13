@@ -494,7 +494,7 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | Plugin contents / catalogue review | plugin repo CI | — | TLS-01, TLS-02, TLS-03, TLS-07, NET-47 |
 | Committed config + project Profile | — | Profile overrides with config comments | TLS-04, TLS-05, TLS-08, NET-45 |
 
-The plugin repo's own CI checks that every README lists every component, every principle's Check names a row here or the Reviewer, and every eval suite passes (`claude plugin eval`). Built (2026-12-13) as `tests/plugin-repo.test.mjs` in `.github/workflows/ci.yml` (every tool installed from the catalogue, no test may skip); the eval suites run in `.github/workflows/evals.yml`, started by hand because each run is paid.
+The plugin repo's own CI checks that every README lists every component, every principle's Check names a row here or the Reviewer, and every eval suite passes (`claude plugin eval`). Built (2026-12-13) as `tests/plugin-repo.test.mjs` in `.github/workflows/ci.yml` (every tool installed from the catalogue, no test may skip); the eval suites run locally (`claude plugin eval`, `scripts/eval-stack.sh`, `--runs 1`), because they use the maintainer's Claude subscription rather than an API key.
 
 ---
 
