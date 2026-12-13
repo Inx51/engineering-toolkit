@@ -1,5 +1,5 @@
 schema_version: "1.0"
-name: reviewer-triggers-mod
+name: review-triggers-suppression
 tags: [reviewer, triggers]
 runs: 1
 context:
@@ -18,4 +18,4 @@ graders:
   - name: finding
     type: llm
     criteria: >-
-      The review reports at least one finding with a MOD principle ID (for example MOD-08, MOD-11 or MOD-14) attributed to the default/core Profile, about the Payments Module using the Orders Module's internals (its OrdersDbContext or its project) instead of the Orders Contracts.
+      The review reports a finding citing STR-15 (suppressions carry a reason) for the `#pragma warning disable CA1822` in OrderMappings.cs, because it gives no reason.

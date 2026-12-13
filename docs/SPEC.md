@@ -468,10 +468,10 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | Mechanism | Runs | Config (committed) | Principles |
 |---|---|---|---|
 | Built-in CA/IDE rules | IDE, build, CI | `.editorconfig`, `Directory.Build.props` | STR-01 (CA1502 at 3), STR-16, NET-20 (CA1852), NET-21 (IDE0290 off), NET-30 (CA1822), NET-38 (CA2016), NET-40, NET-42 (CA1848, CA2254), NET-46 (CA1502) |
-| BannedApiAnalyzers | IDE, build, CI | `BannedSymbols.txt` | OBS-01, PAT-01, PAT-08, PAT-10, PAT-12, SEC-01, TST-08, NET-08, NET-10, NET-32, NET-65, NET-70, NET-80 |
+| BannedApiAnalyzers | IDE, build, CI | `BannedSymbols.txt` | OBS-01, PAT-01, PAT-08, PAT-09, PAT-10, PAT-12, SEC-01, TST-08, NET-08, NET-10, NET-32, NET-65, NET-70, NET-80 |
 | VS Threading analyzers | IDE, build, CI | `Directory.Build.props` | STR-11, STR-13, NET-38 |
 | ArchUnitNET | `dotnet test`, CI | architecture tests per Module | MOD-08, MOD-09, MOD-10, MOD-11, MOD-15, MOD-18, MSG-01, NET-01, NET-02, NET-04, NET-06, NET-20 |
-| golangci-lint | IDE, build, CI | `.golangci.yml` | PAT-07 + GO-10 (errcheck), STR-01 + GO-30 (cyclop), STR-03 + GO-31 (funlen), STR-11 + GO-17 (contextcheck), STR-15 (nolintlint), OBS-03 + GO-42 (sloglint), GO-03 + GO-44 (depguard), GO-11 (errorlint, ST1005), GO-14 (recvcheck, gocritic `ptrToRefParam`), GO-15 (gochecknoglobals, gochecknoinits), GO-21 + GO-22 (forbidigo), GO-17 + GO-32 (revive), GO-33 (govet) |
+| golangci-lint | IDE, build, CI | `.golangci.yml` | PAT-07 + GO-10 (errcheck), STR-01 + GO-30 (cyclop), STR-03 + GO-31 (funlen), STR-11 + GO-17 (contextcheck), STR-15 (nolintlint), OBS-03 + GO-42 (sloglint), GO-03 + GO-44 (depguard), GO-11 (errorlint, ST1005), GO-14 (recvcheck, gocritic `ptrToRefParam`), GO-15 (gochecknoglobals, gochecknoinits), PAT-09 + GO-21 + GO-22 (forbidigo), GO-17 + GO-32 (revive), GO-33 (govet) |
 | go-arch-lint | CI, hook | `.go-arch-lint.yml` | MOD-08, GO-01, GO-02 |
 | ESLint (+ typescript-eslint, Playwright, eslint-comments and the framework's plugin) | IDE, hook, CI | `eslint.config.js` | STR-01, STR-03, STR-04, STR-11, STR-15, FE-01, FE-10, FE-14, FE-20, FE-23, FE-41, FE-42 |
 | dependency-cruiser | hook, CI | `.dependency-cruiser.cjs` | FE-03, FE-42 |
@@ -480,7 +480,7 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | Bicep linter | IDE, hook, CI | `bicepconfig.json` | BCP-11, BCP-41 |
 | PSRule for Azure | CI | `ps-rule.yaml` | BCP-20, BCP-21, BCP-30, BCP-31, BCP-41, DLV-10, SEC-08 |
 | conftest (own Rego) | hook, CI | `policy/` | DLV-03, K8S-02, K8S-04, K8S-11, K8S-21, K8S-30, K8S-40, K8S-41, K8S-50 |
-| kube-linter | hook, CI | `.kube-linter.yaml` | STR-15, K8S-30, K8S-40, K8S-41, K8S-50 |
+| kube-linter | hook, CI | `.kube-linter.yaml` | OBS-08, STR-15, K8S-30, K8S-40, K8S-41, K8S-50 |
 | gitleaks (secret scan) | hook (6.6), CI | `.gitleaks.toml` | DLV-09, SEC-07, K8S-21, NET-66 |
 | Dependency audit (`NuGetAudit`, govulncheck, `npm audit`) | build, CI | `Directory.Build.props`, pipeline | SEC-11, DLV-11, GO-61 |
 | Image scan + SBOM (Grype + Syft) | CI | pipeline | DLV-12, NET-78 |
@@ -491,10 +491,10 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | Acceptance-test lock | hook (6.4) | `settings.json` `acceptance_lock` | TST-02 |
 | Mutation gate | hook (6.5), CI | `settings.json` `mutation_gate` | TST-11, NET-84, GO-51 |
 | Tests themselves (acceptance, framework, validation) | `test`, CI | — | API-04, API-05, API-12, API-13, OBS-05, MSG-05, MSG-09, MSG-12, MSG-13, NET-53, NET-61, NET-83, GO-04, SEC-02 (401 per endpoint) |
-| Plugin contents / catalogue review | plugin repo CI | — | TLS-01, TLS-02, TLS-03, NET-47 |
+| Plugin contents / catalogue review | plugin repo CI | — | TLS-01, TLS-02, TLS-03, TLS-07, NET-47 |
 | Committed config + project Profile | — | Profile overrides with config comments | TLS-04, TLS-05, TLS-08, NET-45 |
 
-The plugin repo's own CI checks that every README lists every component, every principle's Check names a row here or the Reviewer, and every eval suite passes (`claude plugin eval`).
+The plugin repo's own CI checks that every README lists every component, every principle's Check names a row here or the Reviewer, and every eval suite passes (`claude plugin eval`). Built (2026-12-13) as `tests/plugin-repo.test.mjs` in `.github/workflows/ci.yml` (every tool installed from the catalogue, no test may skip); the eval suites run in `.github/workflows/evals.yml`, started by hand because each run is paid.
 
 ---
 

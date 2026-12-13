@@ -1,5 +1,5 @@
 schema_version: "1.0"
-name: learn-triggers-resume
+name: learn-from-diff-triggers-resume
 tags: [learn-from-diff, triggers]
 runs: 1
 context:

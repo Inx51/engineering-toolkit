@@ -121,6 +121,14 @@ const installStep = (catalogue, ids, addPath) => {
   return [{ name: 'Install the pinned tools', dir: '.', lines: [...lines, ...paths.map(addPath)] }];
 };
 
+/** The bash lines installing the given catalogue tools on GitHub Actions (the plugin repo's own CI uses them too). */
+export const githubInstallLines = (ids) => {
+  const catalogue = loadCatalogue();
+  const unknown = ids.filter((id) => !catalogue.tools.has(id));
+  if (unknown.length > 0) throw new Error(`not in the Tool Catalogue: ${unknown.join(', ')}`);
+  return runLines(installStep(catalogue, ids, github.addPath)[0]?.lines ?? []);
+};
+
 // ---- platforms
 
 const runLines = (lines) => ['set -euo pipefail', ...lines];

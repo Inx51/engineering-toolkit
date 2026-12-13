@@ -1,5 +1,5 @@
 schema_version: "1.0"
-name: reviewer-triggers-security
+name: review-triggers-security
 tags: [reviewer, triggers, security]
 runs: 1
 context:

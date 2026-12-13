@@ -239,7 +239,7 @@ Tier: Default
 `CGO_ENABLED=0`, a static binary on distroless nonroot; CGO only when forced.
 Implements DLV-06.
 Why: minimal images.
-Check: Dockerfile review.
+Check: Reviewer (the Dockerfile).
 Source: 32 (Q24)
 
 ### GO-61 Vulnerabilities and licences

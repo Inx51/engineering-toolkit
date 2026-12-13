@@ -1,0 +1,49 @@
+# The plugin repo's own CI (SPEC 8, build step 11): every test with every tool installed, so nothing passes by
+# being skipped. The tests include README completeness, Check → enforcement-table coverage, an eval suite per skill
+# and `claude plugin validate` for the marketplace. The eval suites themselves run in evals.yml (paid, manual).
+# Actions are pinned by commit SHA; the tools come from the Tool Catalogue's pins, checksums checked.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.115'
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+
+      - name: Install the pinned tools (Tool Catalogue)
+        run: |
+          set -euo pipefail
+          node scripts/ci-install-tools.mjs gitleaks opengrep golangci-lint go-arch-lint bicep psrule-azure kube-linter conftest kustomize > "$RUNNER_TEMP/install-tools.sh"
+          bash "$RUNNER_TEMP/install-tools.sh"
+
+      - name: Install Claude Code (plugin validate) and PyYAML (pipeline tests)
+        run: |
+          set -euo pipefail
+          npm install --global @anthropic-ai/claude-code@2.1.346
+          python3 -m pip install --user --break-system-packages pyyaml==6.0.3
+
+      - name: Test
+        run: |
+          set -euo pipefail
+          npm test | tee "$RUNNER_TEMP/test.log"
+          # A test that skips (a tool missing, nuget.org or npm unreachable) checked nothing: fail instead.
+          grep -q '^ℹ skipped 0$' "$RUNNER_TEMP/test.log" || { echo "::error::tests were skipped"; exit 1; }

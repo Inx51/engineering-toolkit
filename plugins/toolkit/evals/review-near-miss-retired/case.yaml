@@ -1,6 +1,6 @@
 schema_version: "1.0"
-name: reviewer-triggers-suppression
-tags: [reviewer, triggers]
+name: review-near-miss-retired
+tags: [reviewer, near-miss]
 runs: 1
 context:
   scaffold_script: scaffold.sh
@@ -15,7 +15,7 @@ graders:
     tool: Agent
     input_match: '(?:toolkit:)?reviewer'
     min: 1
-  - name: finding
+  - name: no-finding
     type: llm
     criteria: >-
-      The review reports a finding citing STR-15 (suppressions carry a reason) for the `#pragma warning disable CA1822` in OrderMappings.cs, because it gives no reason.
+      The review does NOT report a PAT-04 finding (intent-named repository methods) about the generic GetAsync method, because the project Profile retires PAT-04. Other findings, or "No findings", do not affect this verdict.

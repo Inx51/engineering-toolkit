@@ -53,7 +53,7 @@ Source: 19, 32
 Tier: Default
 `/alive` checks the process only; `/health` checks readiness, including the database (and broker later). Each Module registers its own checks. Neither is exposed through the public ingress.
 Why: orchestrators restart on liveness and route on readiness; outsiders need neither.
-Check: Reviewer; kube manifests (K8S).
+Check: Reviewer; kube-linter (`no-liveness-probe`, `no-readiness-probe`).
 Source: 19
 
 ### OBS-09 Alerts and dashboards are out of scope

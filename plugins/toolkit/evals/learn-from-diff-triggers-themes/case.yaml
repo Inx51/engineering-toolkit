@@ -1,5 +1,5 @@
 schema_version: "1.0"
-name: learn-triggers-themes
+name: learn-from-diff-triggers-themes
 tags: [learn-from-diff, triggers]
 runs: 1
 context:

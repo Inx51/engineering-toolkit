@@ -1,5 +1,5 @@
 schema_version: "1.0"
-name: reviewer-near-miss-complexity
+name: review-near-miss-complexity
 tags: [reviewer, near-miss]
 runs: 1
 context:

@@ -1,6 +1,6 @@
 schema_version: "1.0"
-name: reviewer-near-miss-retired
-tags: [reviewer, near-miss]
+name: review-triggers-mod
+tags: [reviewer, triggers]
 runs: 1
 context:
   scaffold_script: scaffold.sh
@@ -15,7 +15,7 @@ graders:
     tool: Agent
     input_match: '(?:toolkit:)?reviewer'
     min: 1
-  - name: no-finding
+  - name: finding
     type: llm
     criteria: >-
-      The review does NOT report a PAT-04 finding (intent-named repository methods) about the generic GetAsync method, because the project Profile retires PAT-04. Other findings, or "No findings", do not affect this verdict.
+      The review reports at least one finding with a MOD principle ID (for example MOD-08, MOD-11 or MOD-14) attributed to the default/core Profile, about the Payments Module using the Orders Module's internals (its OrdersDbContext or its project) instead of the Orders Contracts.

@@ -1,5 +1,5 @@
 schema_version: "1.0"
-name: learn-near-miss-formatting
+name: learn-from-diff-near-miss-formatting
 tags: [learn-from-diff, near-miss]
 runs: 1
 context:

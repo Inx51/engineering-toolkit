@@ -70,7 +70,7 @@ Source: 09, 18, 24
 Tier: Rule
 Configuration is bound to typed options, registered **inside the Module that uses it**, each with its section name, and validated at startup. No raw configuration lookups in feature code.
 Why: misconfiguration fails at startup, not on the first request that needs it.
-Check: Reviewer; stack rule (e.g. no `IConfiguration[...]`, no `os.Getenv` outside config).
+Check: Reviewer; BannedApiAnalyzers (`IConfiguration[...]`), forbidigo (`os.Getenv` outside config).
 Source: 09, 32
 
 ## Mapping and construction of messages

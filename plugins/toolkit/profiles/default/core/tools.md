@@ -48,7 +48,7 @@ Source: 25
 Tier: Default
 When a hook's tool is missing, the hook lets the action through and the agent tells the user once per session with the catalogue's install hint; CI is the backstop. A missing secret scanner blocks `git commit`/`git push` until it is installed or the user approves.
 Why: a missing linter is an inconvenience; a missed secret is an incident.
-Check: hooks.
+Check: hooks (their tests run in the plugin repo CI).
 Source: 25
 
 ### TLS-08 Existing repos: enforce or defer per rule
