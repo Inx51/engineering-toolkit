@@ -10,7 +10,7 @@ Committed config is the enforcement (TLS-05). The templates are in `${CLAUDE_SKI
 | `policy/workloads.rego` | conftest on each built overlay: images by digest (K8S-04), no Secret with values (K8S-21), seccomp, dropped capabilities, no token mount, a named ServiceAccount, a NetworkPolicy per workload (K8S-40), probe paths (K8S-30); loosening via `toolkit.k8s/loosen-<rule>: "<reason>"` (K8S-41) |
 | `policy/layout.rego` | conftest on the source YAML: the Host folder shape (K8S-02), namespaces only in overlays (K8S-11), images only in overlays, by digest (K8S-04) |
 
-The commands are in each file's first comment and in [host.md](host.md). Add `built/` (their scratch output) to `.gitignore`. K8S-50's kubeconform is not covered by these templates yet.
+The commands are in each file's first comment and in [host.md](host.md). Add `built/` (their scratch output) to `.gitignore`. K8S-50's kubeconform runs in the pipeline on the rendered overlays (`kubeconform -strict -summary rendered/`); every template overlay passes it.
 
 ## Bicep repo (`templates/bicep/`)
 

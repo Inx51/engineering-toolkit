@@ -111,6 +111,41 @@ test('Given_the_prod_overlay_with_both_components_When_built_and_checked_Then_it
   assert.match(readFileSync(join(root, built), 'utf8'), /kind: PodDisruptionBudget/);
 });
 
+// ---- kubeconform (K8S-50), with the Tool Catalogue's CI command. Needs kubeconform (user approved 2026-12-13) and
+// the Kubernetes JSON schemas it fetches from GitHub; skipped without kubeconform.
+
+const skipKubeconform = skip || (has('kubeconform', '-v') ? false : 'kubeconform is not installed');
+const catalogueTool = (id) =>
+  JSON.parse(readFileSync(fileURLToPath(new URL(`../plugins/toolkit/catalogue/tools/${id}.json`, import.meta.url)), 'utf8'));
+
+// Renders every overlay into rendered/ (where the pipeline's kustomize step puts them) and runs kubeconform's CI command.
+const kubeconform = (root) => {
+  for (const folder of ['orders-api', 'namespace']) for (const environment of environments) build(root, folder, environment);
+  cpSync(join(root, 'built'), join(root, 'rendered'), { recursive: true });
+  return run(root, 'bash', '-c', catalogueTool('kubeconform').ci);
+};
+
+test('Given_every_overlay_rendered_When_kubeconform_runs_Then_all_match_the_Kubernetes_schemas', { skip: skipKubeconform }, () => {
+  const root = repo({
+    'orders-api/overlays/prod/kustomization.yaml': (content) =>
+      content.replace('# components:\n#   - ../../components/hpa\n#   - ../../components/pdb', 'components:\n  - ../../components/hpa\n  - ../../components/pdb').replace('count: 1', 'count: 3'),
+  });
+
+  const result = kubeconform(root);
+
+  assert.equal(result.status, 0, output(result));
+  assert.match(result.stdout, /Invalid: 0, Errors: 0, Skipped: 0/);
+});
+
+test('Given_a_misspelt_field_in_the_Deployment_When_kubeconform_runs_Then_it_fails_on_it', { skip: skipKubeconform }, () => {
+  const root = repo({ 'orders-api/base/deployment.yaml': (content) => content.replace(/^spec:\n/m, 'spec:\n  replica: 2\n') });
+
+  const result = kubeconform(root);
+
+  assert.notEqual(result.status, 0);
+  assert.match(output(result), /replica/);
+});
+
 const deployment = 'orders-api/base/deployment.yaml';
 const prod = 'orders-api/overlays/prod/kustomization.yaml';
 

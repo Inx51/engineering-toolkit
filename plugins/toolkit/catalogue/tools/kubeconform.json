@@ -1,5 +1,5 @@
 {
-  "$comment": "Asset names carry no version; the tag does. Not yet run against the templates (BUILD.md, step 7).",
+  "$comment": "Asset names carry no version; the tag does. Its CI command passes on every rendered template overlay (tests/infra-kubernetes-templates.test.mjs, 2026-12-13); it fetches the Kubernetes JSON schemas from GitHub.",
   "id": "kubeconform",
   "name": "kubeconform",
   "status": "default",

@@ -33,7 +33,7 @@ jobs:
       - name: Install the pinned tools (Tool Catalogue)
         run: |
           set -euo pipefail
-          node scripts/ci-install-tools.mjs gitleaks opengrep golangci-lint go-arch-lint bicep psrule-azure kube-linter conftest kustomize > "$RUNNER_TEMP/install-tools.sh"
+          node scripts/ci-install-tools.mjs gitleaks opengrep golangci-lint go-arch-lint bicep psrule-azure kube-linter conftest kustomize kubeconform > "$RUNNER_TEMP/install-tools.sh"
           bash "$RUNNER_TEMP/install-tools.sh"
 
       - name: Install Claude Code (plugin validate) and PyYAML (pipeline tests)
