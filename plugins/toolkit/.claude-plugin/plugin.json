@@ -3,5 +3,13 @@
   "description": "Language-neutral core: Profiles and their loader, knowledge skills, advisor, reviewer, workflow commands and process hooks.",
   "author": {
     "name": "Mattias"
+  },
+  "userConfig": {
+    "default_profile_clone": {
+      "type": "directory",
+      "title": "Toolkit clone (for editing the Default Profiles)",
+      "description": "Path to your local clone of the toolkit repo. Only needed to edit the Default Profiles with /toolkit:learn-from-diff; leave empty otherwise.",
+      "required": false
+    }
   }
 }

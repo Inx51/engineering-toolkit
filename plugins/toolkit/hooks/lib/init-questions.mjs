@@ -154,3 +154,9 @@ export const questionsFor = (facts, answers) => {
     .flatMap(expand(facts, answers))
     .map(statusOf(facts, answers));
 };
+
+/** The system-wide questions for a shared Profile (SPEC 5.11): every one, whatever the repo's roles, scan values as defaults. */
+export const systemQuestions = (facts) =>
+  QUESTIONS.filter((q) => q.scope === 'system')
+    .flatMap(expand(facts, {}))
+    .map(statusOf(facts, {}));

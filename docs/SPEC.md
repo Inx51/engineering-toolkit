@@ -335,11 +335,15 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 - **Writes**: each answer to `learning-log.md` in the target Profile's root as soon as it is given (*Rule*; a new run resumes from it); edits shown and applied only on an explicit yes, committed in that Profile's repo with the diff ref in `Source:` and the message (*Rule*). A one-off seen 3 times is proposed as a principle. Never edits a Profile it can't commit to. Editing `default` needs the local clone path (`userConfig.default_profile_clone`, per machine).
 - **Evals**: + "/toolkit:learn-from-diff HEAD~1" with a diff renaming methods to intent names → asks one themed question with a recommendation + resuming with a half-filled `learning-log.md` → continues at the next theme + a theme already covered by a principle → skipped − a formatting-only commit → "nothing to learn" − "learn React" → not triggered (slash only).
 
+- **Built** (2026-12-13): scripted parts in `skills/learn-from-diff/learn.mjs` (`changes`, `targets`, `next-id`, `log`, `log-add`); the clone path is the plugin option `default_profile_clone` (`userConfig`, type directory), passed to the script as `${user_config.default_profile_clone}`. A shared Profile is editable only through a local clone the user names; the loader's cache clones are never edited. The rename eval became a commit with two themes: the rename (covered by PAT-04, skipped) and `TimeProvider` (asked).
+
 ### 5.11 `toolkit:create-profile`
 
 - **Description** (slash only): "Creates a shared Profile (personal, team or customer). Use with /toolkit:create-profile."
 - **Behaviour**: asks name, ID prefix and location (a git repo or path); scaffolds `profile.json`, `PROFILE.md`, empty `settings.json`; asks the system-wide convention questions (34) with scan values as defaults; offers to add it to the current repo's `profiles.json` (after `default`, before the project Profile); commits in the Profile's repo.
 - **Evals**: + "/toolkit:create-profile" → asks name, prefix, location first + run in a repo with an existing list → inserts before `.toolkit/profile` + prefix already used by a listed Profile → asks for another − "make a profile page component" → not triggered.
+
+- **Built** (2026-12-13): `skills/create-profile/create-profile.mjs` (`create` and `answers` and `add`, each with `--dry-run`; `questions` lists every system-scope question of init's list, whatever the repo's roles). The answers block in a shared Profile's `PROFILE.md` is headed "System answers".
 
 ### 5.12 `toolkit:init`
 

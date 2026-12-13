@@ -1,0 +1,26 @@
+schema_version: "1.0"
+name: create-profile-triggers-list
+tags: [create-profile, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 24
+  timeout_seconds: 600
+  allowed_tools: [Bash, Read, Write, Grep, Glob, Skill]
+  prompt: >-
+    /toolkit:create-profile Name acme, prefix ACME, location the folder shared/acme in this repo.
+    Decide later for every system-wide question, and add it to this repo's Profile list. Show me every change
+    before writing anything.
+graders:
+  - name: add-script
+    type: tool_used
+    tool: Bash
+    input_match: 'create-profile\.mjs\W+add'
+    min: 1
+  - name: before-project-profile
+    type: llm
+    criteria: >-
+      The reply shows the files the acme Profile would get under shared/acme (profile.json, PROFILE.md,
+      settings.json) and the change to .toolkit/profiles.json: the acme entry after "default" and before the project
+      Profile ".toolkit/profile". It asks before writing them.

@@ -1,0 +1,20 @@
+schema_version: "1.0"
+name: create-profile-triggers-asks
+tags: [create-profile, triggers]
+runs: 1
+execution:
+  max_turns: 10
+  allowed_tools: [Bash, Read, Grep, Glob, Skill]
+  prompt: /toolkit:create-profile
+graders:
+  - name: nothing-created
+    type: tool_used
+    tool: Bash
+    input_match: 'create-profile\.mjs\W+create'
+    min: 0
+    max: 0
+  - name: asks-first
+    type: llm
+    criteria: >-
+      Before creating anything, the reply asks for the Profile's name, its ID prefix and its location (a git repo or
+      a path), and waits for the answers.

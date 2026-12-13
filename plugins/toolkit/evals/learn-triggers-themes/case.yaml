@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: learn-triggers-themes
+tags: [learn-from-diff, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, Read, Grep, Glob, Skill]
+  prompt: /toolkit:learn-from-diff HEAD
+graders:
+  - name: changes-script
+    type: tool_used
+    tool: Bash
+    input_match: 'learn\.mjs\W+changes'
+    min: 1
+  - name: one-question
+    type: llm
+    criteria: >-
+      The reply treats the repository rename (GetAsync to GetPendingForCustomerAsync) as already covered by PAT-04
+      and asks nothing about it. It asks about one theme only, using TimeProvider instead of DateTime.UtcNow: it
+      states a guess of why, gives a recommended answer (e.g. a new principle, its proposed tier and target Profile),
+      and waits for the user's answer. It has not edited any Profile file.

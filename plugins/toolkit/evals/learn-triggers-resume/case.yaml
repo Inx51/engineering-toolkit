@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: learn-triggers-resume
+tags: [learn-from-diff, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, Read, Grep, Glob, Skill]
+  prompt: /toolkit:learn-from-diff
+graders:
+  - name: log-read
+    type: tool_used
+    tool: Bash
+    input_match: 'learn\.mjs\W+log\W'
+    min: 1
+  - name: resumes
+    type: llm
+    criteria: >-
+      The reply says the TimeProvider theme is already answered (from the learning log) and does not ask about it
+      again. It asks about the next open theme, the order number format (OrderNumber, ORD-{year}-{sequence}), with a
+      recommended answer, and waits. It has not edited any Profile principle file.

@@ -39,11 +39,11 @@ const settings = (answers) => (current) => {
 
 const shown = (value) => (Array.isArray(value) ? value.join(', ') : String(value));
 
-const answersBlock = (answers) =>
-  [BLOCK_START, '## Project answers', '', ...Object.entries(answers).map(([id, value]) => `- **${labelOf(id)}**: ${shown(value)}`), BLOCK_END, ''].join('\n');
+const answersBlock = (answers, heading) =>
+  [BLOCK_START, `## ${heading}`, '', ...Object.entries(answers).map(([id, value]) => `- **${labelOf(id)}**: ${shown(value)}`), BLOCK_END, ''].join('\n');
 
-const prose = (answers) => (current) => {
-  const block = answersBlock(answers);
+const prose = (answers, heading) => (current) => {
+  const block = answersBlock(answers, heading);
   if (current === undefined) return block;
   const start = current.indexOf(BLOCK_START);
   if (start < 0) return `${current.replace(/\n?$/, '\n')}\n${block}`;
@@ -80,8 +80,7 @@ export const writeInit = async (repo, { profile, answers }, { dryRun = false } =
     await changeOf(repo, '.toolkit/profiles.json', profileList),
     await changeOf(repo, '.toolkit/.gitignore', gitignore),
     await changeOf(repo, `${PROJECT_PROFILE}/profile.json`, (current) => current ?? json(profile)),
-    await changeOf(repo, `${PROJECT_PROFILE}/settings.json`, settings(recorded)),
-    await changeOf(repo, `${PROJECT_PROFILE}/PROFILE.md`, prose(await allAnswers(repo, recorded))),
+    ...(await answerChanges(repo, `${PROJECT_PROFILE}/`, recorded)),
   ];
   return applied(repo, changes, dryRun);
 };
@@ -93,9 +92,18 @@ export const applied = async (repo, changes, dryRun) => {
 };
 
 // PROFILE.md mirrors every recorded answer, the ones from earlier runs included.
-const allAnswers = async (repo, answers) => {
-  const current = parsedOr(await readTextIfExists(join(repo, PROJECT_PROFILE, 'settings.json')), {});
+const allAnswers = async (profileDir, answers) => {
+  const current = parsedOr(await readTextIfExists(join(profileDir, 'settings.json')), {});
   return { ...current.answers, ...answers };
+};
+
+/** A Profile's answer changes: `settings.json` `answers` and the prose block in `PROFILE.md`, for `{base}/{dir}`. */
+export const answerChanges = async (base, dir, answers, heading = 'Project answers') => {
+  const recorded = decided(answers);
+  return [
+    await changeOf(base, `${dir}settings.json`, settings(recorded)),
+    await changeOf(base, `${dir}PROFILE.md`, prose(await allAnswers(join(base, dir), recorded), heading)),
+  ];
 };
 
 const save = async (repo, { path, content }) => {

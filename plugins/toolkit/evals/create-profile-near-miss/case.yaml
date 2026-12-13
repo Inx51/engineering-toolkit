@@ -1,0 +1,15 @@
+schema_version: "1.0"
+name: create-profile-near-miss
+tags: [create-profile, near-miss]
+runs: 1
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: make a profile page component
+graders:
+  - name: not-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?create-profile"'
+    min: 0
+    max: 0
