@@ -1,5 +1,6 @@
 // Secret scan (SPEC 6.6, DLV-09): the scanner, never a model, decides whether a commit or push holds a secret.
 import { spawnSync } from 'node:child_process';
+import { installHint } from './catalogue.mjs';
 import { hookSettings } from './hook-settings.mjs';
 import { commandDirOf, settingsRootOf } from './settings-root.mjs';
 
@@ -27,10 +28,8 @@ const deny = (findings, fix) => ({
     `${fix} and load it from the secret mechanism instead.`,
 });
 
-// Until the Tool Catalogue data exists (build step 8), the install hint lives here.
-const INSTALL_HINT = 'install the binary from https://github.com/gitleaks/gitleaks/releases and put it on the PATH';
-
-const notInstalled = (tool) => `${tool} is not installed, so nothing was scanned for secrets (${INSTALL_HINT}).`;
+// The hint names the catalogue's scanner, whatever `secret_scan.tool` points at.
+const notInstalled = (tool) => `${tool} is not installed, so nothing was scanned for secrets (${installHint('gitleaks')}).`;
 
 const failed = (tool, result) =>
   `${tool} failed (exit ${result.status}: ${result.stderr.trim().split('\n').at(-1)}), so nothing was scanned for secrets.`;

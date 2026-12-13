@@ -1,0 +1,49 @@
+{
+  "id": "gremlins",
+  "name": "Gremlins",
+  "status": "default",
+  "licence": "Apache-2.0",
+  "why": "Mutation testing for Go; 0.x, so pinned exactly.",
+  "link": "https://github.com/go-gremlins/gremlins",
+  "version": "0.8.0",
+  "released": "2026-12-06",
+  "install": {
+    "kind": "release-binary",
+    "assets": {
+      "linux-x64": {
+        "url": "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_linux_amd64.tar.gz",
+        "sha256": "9308a3f2523a19ce6938ddd12912b61f8cc45c4ef39e9d9f7560032968518de0"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_linux_arm64.tar.gz",
+        "sha256": "d4c8b27519b68d32a2d21f439affe4950756b529c3a63b57a0e6d48312d7a5a4"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_darwin_amd64.tar.gz",
+        "sha256": "f6a915e48cc5674030db9976e1dcfc6833d5903b32b7653d7f6c16f47738c29c"
+      },
+      "darwin-arm64": {
+        "url": "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_darwin_arm64.tar.gz",
+        "sha256": "8fc25302da26b4845687b0a1db9416bc3dbafab3da86af8116f4a1a7a2337e75"
+      },
+      "windows-x64": {
+        "url": "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_windows_amd64.zip",
+        "sha256": "248803346c77ac031fc73c3b8a3830b4588de716668a14789f55b0fc2546f842"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_windows_arm64.zip",
+        "sha256": "e2808b5f90924890999b83471194a48a1099af5493b9ee4b7882e65b535d5ef3"
+      }
+    }
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "gremlins unleash --diff {base} --fail-on timed-out,errored --threshold-efficacy 80",
+  "config": [],
+  "principles": [
+    "TST-11",
+    "GO-51"
+  ]
+}

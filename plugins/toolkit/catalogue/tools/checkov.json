@@ -1,0 +1,24 @@
+{
+  "id": "checkov",
+  "name": "Checkov",
+  "status": "optional",
+  "licence": "Apache-2.0",
+  "why": "Optional extra IaC scanner; PSRule covers the Profile on its own.",
+  "link": "https://github.com/bridgecrewio/checkov",
+  "version": "3.4.15",
+  "released": "2026-12-12",
+  "install": {
+    "kind": "pypi",
+    "package": "checkov",
+    "sha256": "a317eefbf599a08d832dfce6bab33d38bcc229f1abdd3a818b6eccc3ffeb06f0"
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "checkov -d . --framework bicep",
+  "config": [],
+  "principles": [
+    "SEC-08"
+  ]
+}

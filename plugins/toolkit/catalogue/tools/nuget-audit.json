@@ -1,0 +1,24 @@
+{
+  "id": "nuget-audit",
+  "name": "NuGetAudit",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Restore fails on known-vulnerable packages (NU1903/NU1904 as errors), with no extra tool.",
+  "link": "https://learn.microsoft.com/nuget/concepts/auditing-packages",
+  "install": {
+    "kind": "bundled",
+    "with": "the .NET SDK"
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet restore",
+  "config": [
+    "toolkit-dotnet/skills/scaffold/templates/solution/Directory.Build.props"
+  ],
+  "principles": [
+    "SEC-11",
+    "DLV-11"
+  ]
+}

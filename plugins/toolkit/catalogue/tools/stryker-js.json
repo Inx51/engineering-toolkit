@@ -1,0 +1,26 @@
+{
+  "id": "stryker-js",
+  "name": "StrykerJS",
+  "status": "default",
+  "licence": "Apache-2.0",
+  "why": "Mutation testing for TypeScript with the Vitest runner, incremental.",
+  "link": "https://github.com/stryker-mutator/stryker-js",
+  "version": "10.1.1",
+  "released": "2026-10-23",
+  "install": {
+    "kind": "npm",
+    "package": "@stryker-mutator/core",
+    "integrity": "sha512-4xJAOCw9utJMLyrTk9gINi434tBxnyuwt8lU/InyoKagKd2/zh/2ui7ncWoD0qZeJrxClYzblg8iUh5ewBAB3Q=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "npm run mutation",
+  "config": [
+    "toolkit-frontend/skills/scaffold/templates/stryker.config.json"
+  ],
+  "principles": [
+    "TST-11"
+  ]
+}

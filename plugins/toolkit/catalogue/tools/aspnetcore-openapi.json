@@ -1,0 +1,26 @@
+{
+  "$comment": "Use the version matching the app's target framework major.",
+  "id": "aspnetcore-openapi",
+  "name": "Microsoft.AspNetCore.OpenApi",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Built-in OpenAPI generation; the document is committed and CI fails on drift.",
+  "link": "https://learn.microsoft.com/aspnet/core/fundamentals/openapi/overview",
+  "version": "11.0.1",
+  "released": "2026-12-08",
+  "install": {
+    "kind": "nuget",
+    "package": "Microsoft.AspNetCore.OpenApi",
+    "sha512": "uUNI+4BJUWpGXEcB5Mu9ZuMWrcl6vM9sSfUuzD7YW9NQe3bNxd/CQWS9aOT/th33MqcEodLrIpCAsp/kJZuzAQ=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet build && git diff --exit-code -- \"*.json\"",
+  "config": [],
+  "principles": [
+    "API-06",
+    "NET-60"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "typescript-eslint",
+  "name": "typescript-eslint",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Type-aware ESLint rules; supports TypeScript below 6.1, which is why TypeScript stays on 6.0.",
+  "link": "https://typescript-eslint.io",
+  "version": "8.75.0",
+  "released": "2026-12-07",
+  "install": {
+    "kind": "npm",
+    "package": "typescript-eslint",
+    "integrity": "sha512-78XFXqlBBqxVTIeaGGx4bRah1MR7c+QOofHwMYbb7stqu81k1ZN05e9/jF6LocJO79iYbh8omJieVyybXbYmzQ=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "npm run lint",
+  "config": [
+    "toolkit-frontend/skills/scaffold/templates/eslint.config.js"
+  ],
+  "principles": [
+    "FE-01",
+    "STR-11"
+  ]
+}

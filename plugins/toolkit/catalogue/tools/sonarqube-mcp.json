@@ -1,0 +1,25 @@
+{
+  "$comment": "The scanner stays whatever the project already runs in CI; feature-branch reads need a paid tier.",
+  "id": "sonarqube-mcp",
+  "name": "SonarQube MCP server",
+  "status": "opt-in",
+  "licence": "SONAR Source-Available License v1.0",
+  "why": "Only when the project already uses SonarQube: the Reviewer reads issues, quality gate and hotspots (read-only tools). Below the TLS-01 licence bar, hence opt-in only.",
+  "link": "https://github.com/SonarSource/sonarqube-mcp-server",
+  "version": "1.34.0.5518",
+  "released": "2026-12-03",
+  "install": {
+    "kind": "image"
+  },
+  "image": "sonarsource/sonarqube-mcp:1.34.0.5518@sha256:f966f2e344b8848690b8a43774856b22288af683235d88c8039e8c81d055877c",
+  "run_modes": [
+    "docker"
+  ],
+  "hook": null,
+  "ci": null,
+  "config": [],
+  "principles": [
+    "TLS-01",
+    "TLS-06"
+  ]
+}

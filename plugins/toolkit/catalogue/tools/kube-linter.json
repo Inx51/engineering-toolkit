@@ -1,0 +1,54 @@
+{
+  "id": "kube-linter",
+  "name": "kube-linter",
+  "status": "default",
+  "licence": "Apache-2.0",
+  "why": "Static checks on manifests (probes, resources, security context).",
+  "link": "https://github.com/stackrox/kube-linter",
+  "version": "0.8.3",
+  "released": "2026-03-10",
+  "install": {
+    "kind": "release-binary",
+    "assets": {
+      "linux-x64": {
+        "url": "https://github.com/stackrox/kube-linter/releases/download/v0.8.3/kube-linter-linux.tar.gz",
+        "sha256": "1a6d8419b11971372971fdbc22682b684ebfb7cf1c39591662d1b6ca736c41df"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/stackrox/kube-linter/releases/download/v0.8.3/kube-linter-linux_arm64.tar.gz",
+        "sha256": "802e1b09eabd08f6f0a060a6b8ab2bf7bc7e6bf4f673bb2692303704c84b3e22"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/stackrox/kube-linter/releases/download/v0.8.3/kube-linter-darwin.tar.gz",
+        "sha256": "c62e8af3c9df2557c7a3922119ea1b35597794737d1ccad493f63a0d66e7b8fc"
+      },
+      "darwin-arm64": {
+        "url": "https://github.com/stackrox/kube-linter/releases/download/v0.8.3/kube-linter-darwin_arm64.tar.gz",
+        "sha256": "6e3443a8ff8625a9fc31a38682c783988d7559018f7ff707a4f8c77c18c92f14"
+      },
+      "windows-x64": {
+        "url": "https://github.com/stackrox/kube-linter/releases/download/v0.8.3/kube-linter-windows.tar.gz",
+        "sha256": "27132f8505d156e3877c6235970f567f47bedf11102f79fd6780d4ab536f6525"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/stackrox/kube-linter/releases/download/v0.8.3/kube-linter-windows_arm64.tar.gz",
+        "sha256": "23e6bf5fe694219187c24a01692acdfcfb077aac821cb3d5bdf393f5a536f599"
+      }
+    }
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": "kube-linter lint {file}",
+  "ci": "kustomize build overlays/{env} | kube-linter lint -",
+  "config": [
+    "toolkit-infra/skills/scaffold/templates/kubernetes/.kube-linter.yaml"
+  ],
+  "principles": [
+    "STR-15",
+    "K8S-30",
+    "K8S-40",
+    "K8S-41",
+    "K8S-50"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "$comment": "Asset names carry no version; the tag does. Not yet run against the templates (BUILD.md, step 7).",
+  "id": "kubeconform",
+  "name": "kubeconform",
+  "status": "default",
+  "licence": "Apache-2.0",
+  "why": "Validates rendered manifests against the Kubernetes schemas, offline once the schemas are cached.",
+  "link": "https://github.com/yannh/kubeconform",
+  "version": "0.8.0",
+  "released": "2026-06-04",
+  "install": {
+    "kind": "release-binary",
+    "assets": {
+      "linux-x64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz",
+        "sha256": "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-arm64.tar.gz",
+        "sha256": "1f53fc8e81258197a35e8603054162a5af1de8c5af13746c71ab680d9534ed87"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-darwin-amd64.tar.gz",
+        "sha256": "71dbc87ac9f24099a62b93570e65aa06312ba6ac8aea63b7f86e9d999edf5a92"
+      },
+      "darwin-arm64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-darwin-arm64.tar.gz",
+        "sha256": "f84f4dfbebf4a6b0b230385fa065a39ea35e02608c2b50d025dcf64775a69d67"
+      },
+      "windows-x64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-windows-amd64.zip",
+        "sha256": "e3f56102bcf4f50b034a567e2482a1c5330799983ddd655952310211aef73d93"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-windows-arm64.zip",
+        "sha256": "4f3c9889f5f3a1e4aba84f9212f599ad3164d1fb32175fba3a53b505b0fffd0f"
+      }
+    }
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "kustomize build overlays/{env} | kubeconform -strict -summary -",
+  "config": [],
+  "principles": [
+    "K8S-50"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "go-arch-lint",
+  "name": "go-arch-lint",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Checks which Go packages may import which, on top of internal/.",
+  "link": "https://github.com/fe3dback/go-arch-lint",
+  "version": "1.19.3",
+  "released": "2026-11-28",
+  "install": {
+    "kind": "release-binary",
+    "assets": {
+      "linux-x64": {
+        "url": "https://github.com/fe3dback/go-arch-lint/releases/download/v1.19.3/go-arch-lint_1.19.3_linux_amd64.tar.gz",
+        "sha256": "fe51282173046a0f2d6f97a5d54505bef7e85fbb2090d411e74cbc8a31182db5"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/fe3dback/go-arch-lint/releases/download/v1.19.3/go-arch-lint_1.19.3_linux_arm64.tar.gz",
+        "sha256": "8addd2e70e254520e164ddf63cd690bdd40bb57f797199ceac684ffe1ca4e72a"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/fe3dback/go-arch-lint/releases/download/v1.19.3/go-arch-lint_1.19.3_darwin_amd64.tar.gz",
+        "sha256": "b30d8b1542016eba7b5c11f4499e7122a585c937f92df91320fb3c25288fb481"
+      },
+      "darwin-arm64": {
+        "url": "https://github.com/fe3dback/go-arch-lint/releases/download/v1.19.3/go-arch-lint_1.19.3_darwin_arm64.tar.gz",
+        "sha256": "0d70bf4b06b06ff73a9f54a528890b4f006dc1c79365e2511ed554ea3cbdbff8"
+      },
+      "windows-x64": {
+        "url": "https://github.com/fe3dback/go-arch-lint/releases/download/v1.19.3/go-arch-lint_1.19.3_windows_amd64.zip",
+        "sha256": "33d6fa6ff56d6fc20db373304cabae6bfc72620cde87dbff4ae28f77deee7931"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/fe3dback/go-arch-lint/releases/download/v1.19.3/go-arch-lint_1.19.3_windows_arm64.zip",
+        "sha256": "a086754071dec463d358587836c366360430737fe43c374e44107f803c017116"
+      }
+    }
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": "go-arch-lint check",
+  "ci": "go-arch-lint check",
+  "config": [
+    "toolkit-go/skills/scaffold/templates/.go-arch-lint.yml"
+  ],
+  "principles": [
+    "MOD-08",
+    "GO-01",
+    "GO-02"
+  ]
+}

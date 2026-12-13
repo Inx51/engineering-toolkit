@@ -1,0 +1,27 @@
+{
+  "$comment": "Runs as a scheduled pipeline, not per build; the image is for agents without Node.",
+  "id": "renovate",
+  "name": "Renovate",
+  "status": "default",
+  "licence": "AGPL-3.0 (run unmodified)",
+  "why": "Dependency and digest updates on Azure DevOps and GitHub alike, as reviewed pull requests.",
+  "link": "https://github.com/renovatebot/renovate",
+  "version": "45.32.2",
+  "released": "2026-12-13",
+  "install": {
+    "kind": "npm",
+    "package": "renovate",
+    "integrity": "sha512-qO8zpS3taPBGxuiZdAvPkxqEYd70rX+a/DQ3UDIaftxNrWcW4N9qRQilmAytyUkc1YxQilQ4HZ+L+ejZ96dvFQ=="
+  },
+  "image": "ghcr.io/renovatebot/renovate:45.32.2@sha256:4947fcc4524d19633a8ba8f83429e9afa174b15b572b316b819900b645e41e69",
+  "run_modes": [
+    "native",
+    "docker"
+  ],
+  "hook": null,
+  "ci": "npx --yes renovate@45.32.2",
+  "config": [],
+  "principles": [
+    "DLV-13"
+  ]
+}

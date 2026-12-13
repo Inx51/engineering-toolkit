@@ -1,0 +1,37 @@
+{
+  "id": "archunitnet",
+  "name": "ArchUnitNET (xUnit v3)",
+  "status": "default",
+  "licence": "Apache-2.0",
+  "why": "Architecture tests per Module: only Contracts cross boundaries, registration entry points, sealed internals.",
+  "link": "https://github.com/TNG/ArchUnitNET",
+  "version": "0.13.5",
+  "released": "2026-10-26",
+  "install": {
+    "kind": "nuget",
+    "package": "TngTech.ArchUnitNET.xUnitV3",
+    "sha512": "cr7JZQ6+t2qg4MMgpu+cybhHUwvIssfHzO/qeEcvHhOmxcJfbCjEGvJr3fQxTw4Sln/RtsV74xexneUBYnE+Jg=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet test",
+  "config": [
+    "toolkit-dotnet/skills/scaffold/templates/solution/Directory.Packages.props"
+  ],
+  "principles": [
+    "MOD-08",
+    "MOD-09",
+    "MOD-10",
+    "MOD-11",
+    "MOD-15",
+    "MOD-18",
+    "MSG-01",
+    "NET-01",
+    "NET-02",
+    "NET-04",
+    "NET-06",
+    "NET-20"
+  ]
+}

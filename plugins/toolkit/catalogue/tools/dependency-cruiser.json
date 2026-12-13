@@ -1,0 +1,27 @@
+{
+  "id": "dependency-cruiser",
+  "name": "dependency-cruiser",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Import boundaries between frontend features and layers.",
+  "link": "https://github.com/sverweij/dependency-cruiser",
+  "version": "18.9.1",
+  "released": "2026-12-08",
+  "install": {
+    "kind": "npm",
+    "package": "dependency-cruiser",
+    "integrity": "sha512-lZMYHa2KCOL5HH6meS+MDiyhfjQmx2eDh3zx//QEjkiAEwbmS4lu0gfklRuHy1vUXMR2/IqfaZ+6FFuGC5gU6Q=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": "npx depcruise {file}",
+  "ci": "npm run boundaries",
+  "config": [
+    "toolkit-frontend/skills/scaffold/templates/.dependency-cruiser.cjs"
+  ],
+  "principles": [
+    "FE-03",
+    "FE-42"
+  ]
+}

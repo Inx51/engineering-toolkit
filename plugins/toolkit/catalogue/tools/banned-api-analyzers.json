@@ -1,0 +1,41 @@
+{
+  "$comment": "The source moved from the archived dotnet/roslyn-analyzers repo into dotnet/roslyn; the NuGet package is the official channel.",
+  "id": "banned-api-analyzers",
+  "name": "Microsoft.CodeAnalysis.BannedApiAnalyzers",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Turns banned types and members (BannedSymbols.txt) into build errors.",
+  "link": "https://www.nuget.org/packages/Microsoft.CodeAnalysis.BannedApiAnalyzers/5.6.0",
+  "version": "5.6.0",
+  "released": "2026-07-02",
+  "install": {
+    "kind": "nuget",
+    "package": "Microsoft.CodeAnalysis.BannedApiAnalyzers",
+    "sha512": "FS7MvD3L9OuM0pEj6piv42doKXdJT+FSSGpgy3bgqIDHk8JSNLm14oXWur0fSOqog9ZyqzStJ+BjPz9fNEOG1Q=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet build -warnaserror",
+  "config": [
+    "toolkit-dotnet/skills/scaffold/templates/solution/BannedSymbols.txt",
+    "toolkit-dotnet/skills/scaffold/templates/solution/src/Modules/BannedSymbols.Modules.txt",
+    "toolkit-dotnet/skills/scaffold/templates/solution/Directory.Packages.props"
+  ],
+  "principles": [
+    "OBS-01",
+    "PAT-01",
+    "PAT-08",
+    "PAT-10",
+    "PAT-12",
+    "SEC-01",
+    "TST-08",
+    "NET-08",
+    "NET-10",
+    "NET-32",
+    "NET-65",
+    "NET-70",
+    "NET-80"
+  ]
+}

@@ -4,11 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
+import { installHint } from './catalogue.mjs';
 import { hookSettings } from './hook-settings.mjs';
 import { settingsRootOf } from './settings-root.mjs';
-
-// Until the Tool Catalogue data exists (build step 8), the install hint lives here.
-const INSTALL_HINT = 'install the binary from https://github.com/opengrep/opengrep/releases and put it on the PATH';
 
 /** The repo's committed rule folders from `opengrep.rules.{stack}`, those that exist. */
 const ruleFoldersOf = (repo, settings) =>
@@ -52,5 +50,5 @@ const warnOnce = async (repo, session) => {
   if (existsSync(marker)) return undefined;
   await mkdir(dirname(marker), { recursive: true });
   await writeFile(marker, '');
-  return { systemMessage: `Opengrep is not installed, so written files are not checked against the repo's rules (${INSTALL_HINT}).` };
+  return { systemMessage: `Opengrep is not installed, so written files are not checked against the repo's rules (${installHint('opengrep')}).` };
 };

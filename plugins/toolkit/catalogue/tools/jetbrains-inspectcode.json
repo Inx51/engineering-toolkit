@@ -1,0 +1,24 @@
+{
+  "id": "jetbrains-inspectcode",
+  "name": "JetBrains InspectCode",
+  "status": "optional",
+  "licence": "JetBrains CLT licence (free, no account)",
+  "why": "Only when the repo already has .DotSettings; runs ReSharper inspections in CI.",
+  "link": "https://www.jetbrains.com/help/resharper/InspectCode.html",
+  "version": "2026.3.1",
+  "released": "2026-12-07",
+  "install": {
+    "kind": "dotnet-tool",
+    "package": "JetBrains.ReSharper.GlobalTools",
+    "sha512": "o6FALr3NQGDFAsmdkv8MMcwFGg0r0TQgquKGlzQ8nupKgx8vXP2wDcWO1HLz5DxArfNWknS2Np3XD3/qDGVsdg=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet jb inspectcode {solution} --severity=WARNING",
+  "config": [],
+  "principles": [
+    "NET-47"
+  ]
+}

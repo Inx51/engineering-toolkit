@@ -1,0 +1,26 @@
+{
+  "id": "eslint-plugin-svelte",
+  "name": "eslint-plugin-svelte",
+  "status": "default",
+  "licence": "MIT",
+  "why": "ESLint rules for .svelte files; added only when the frontend framework is Svelte.",
+  "link": "https://github.com/sveltejs/eslint-plugin-svelte",
+  "version": "3.24.1",
+  "released": "2026-11-07",
+  "install": {
+    "kind": "npm",
+    "package": "eslint-plugin-svelte",
+    "integrity": "sha512-XYzp318u8UkDH4ZdRkdSomOYnwMTeJP2Zw9u6DuBj3mViFZD8zS+mhfTYq34plm3SH9eF7ZaiYJfQYq2xMhPHg=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "npm run lint",
+  "config": [
+    "toolkit-frontend/skills/scaffold/templates/eslint.config.js"
+  ],
+  "principles": [
+    "FE-01"
+  ]
+}

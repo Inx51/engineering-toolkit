@@ -1,0 +1,24 @@
+{
+  "id": "roslynator",
+  "name": "Roslynator.Analyzers",
+  "status": "optional",
+  "licence": "Apache-2.0",
+  "why": "Extra .NET rules a team may opt into (NET-47).",
+  "link": "https://github.com/dotnet/roslynator",
+  "version": "5.0.1",
+  "released": "2026-10-04",
+  "install": {
+    "kind": "nuget",
+    "package": "Roslynator.Analyzers",
+    "sha512": "0RHqc/HMgdQDpXJ7mxqJyUUiJvVk91kRJnfxgq998H7Pvw4FPEVMLomr5AE5k0Sm1TI5bB7YRJmjrkEj6NPSOg=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet build -warnaserror",
+  "config": [],
+  "principles": [
+    "NET-47"
+  ]
+}

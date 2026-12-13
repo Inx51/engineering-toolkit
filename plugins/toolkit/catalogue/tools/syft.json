@@ -1,0 +1,49 @@
+{
+  "id": "syft",
+  "name": "Syft",
+  "status": "default",
+  "licence": "Apache-2.0",
+  "why": "Builds the SBOM of each image, attached to the build and fed to Grype.",
+  "link": "https://github.com/anchore/syft",
+  "version": "1.57.2",
+  "released": "2026-11-16",
+  "install": {
+    "kind": "release-binary",
+    "assets": {
+      "linux-x64": {
+        "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_amd64.tar.gz",
+        "sha256": "ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_linux_arm64.tar.gz",
+        "sha256": "8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_darwin_amd64.tar.gz",
+        "sha256": "73c6100bc43fbcc1c99aed3428d859c6289c4076be7e296dde7e427324c15908"
+      },
+      "darwin-arm64": {
+        "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_darwin_arm64.tar.gz",
+        "sha256": "38afbcc03a9d9afac2d7572432fd2c435e051e03930582ea90f4710ffb515224"
+      },
+      "windows-x64": {
+        "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_windows_amd64.zip",
+        "sha256": "0a10e03ffd124c304fd7e7491262dba2e5f68eb12378b106d7525146675b2e3a"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/anchore/syft/releases/download/v1.57.2/syft_1.57.2_windows_arm64.zip",
+        "sha256": "7f3cace29c2a7d2478de834aaa42663b8dbf82c9e8abc6a0917b437584ea54e1"
+      }
+    }
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "syft {image} -o spdx-json=sbom.spdx.json",
+  "config": [],
+  "principles": [
+    "DLV-12",
+    "NET-78"
+  ]
+}

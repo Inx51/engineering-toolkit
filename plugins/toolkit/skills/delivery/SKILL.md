@@ -18,7 +18,7 @@ Each file holds every listed Profile's part, in reading order; on the same topic
 
 - **CI platform and environments** come from `project.md`; when they are not there, ask, and offer to record the answer in the project Profile.
 - **Promotion and rollback** are commits to the GitOps state, never a rebuild: name the commit that changes, show it, and wait for confirmation before anything leaves `dev` (DLV-01, DLV-08).
-- **Choosing a tool**: it must meet the TLS-01 bar; its configuration is committed; installing it is the user's step (TLS-02), so name it and its install command and wait.
+- **Choosing a tool**: pick from the Tool Catalogue in `${CLAUDE_SKILL_DIR}/../../catalogue/`. `cells.json` lists the options per `concern/stack` (e.g. `vulnerabilities/cross-stack`); the first option is the recommended one, each option a list of tools used together. `tools/{id}.json` holds a tool's licence, reason, official link, pinned version, checksums or image digest, CI command and config templates; `rejected.json` says why a tool is not offered. Its configuration is committed; installing it is the user's step (TLS-02), so name it with its reason, link and pinned version, and wait. A tool not in the catalogue must meet the TLS-01 bar: say what you checked.
 
 ## Explaining a choice
 

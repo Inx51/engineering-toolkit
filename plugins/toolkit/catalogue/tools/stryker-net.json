@@ -1,0 +1,26 @@
+{
+  "$comment": "Flags --since / --break-at still to be checked against 5.2.0 (SPEC 11).",
+  "id": "stryker-net",
+  "name": "Stryker.NET",
+  "status": "default",
+  "licence": "Apache-2.0",
+  "why": "Mutation testing for .NET, incremental on the changed code.",
+  "link": "https://github.com/stryker-mutator/stryker-net",
+  "version": "5.2.0",
+  "released": "2026-11-29",
+  "install": {
+    "kind": "dotnet-tool",
+    "package": "dotnet-stryker",
+    "sha512": "aL9m7S26BwxlK9Ky0M4XLVfndgWzBlkH3HqwZ1lF+inunURRAu1jTpgj4m6q1BF1KeA8dNlgEh2pYEzasOVUdw=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet stryker --since:{base} --break-at 80",
+  "config": [],
+  "principles": [
+    "TST-11",
+    "NET-84"
+  ]
+}

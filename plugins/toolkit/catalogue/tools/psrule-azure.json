@@ -1,0 +1,44 @@
+{
+  "$comment": "The PSRule engine's last stable release is 2.9.0 (2023-06); v3 is in preview (2026-04). PSRule.Rules.Azure, the part that changes, released 1.47.0 on 2026-01-08.",
+  "id": "psrule-azure",
+  "name": "PSRule for Azure",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Azure Well-Architected rules plus the toolkit's own (private by default, naming, tags) on Bicep.",
+  "link": "https://github.com/Azure/PSRule.Rules.Azure",
+  "version": "1.47.0",
+  "released": "2026-01-08",
+  "install": {
+    "kind": "psgallery",
+    "modules": [
+      {
+        "name": "PSRule",
+        "version": "2.9.0",
+        "sha512": "F7Pjubm+Muxmi1lA+2IIysnAMKa2I2QmgiD1BWHOQuDLxB7b4Ybb/IZ1SlqEHEwHE8F6ldJ+eTnwRgLVtDVsCw=="
+      },
+      {
+        "name": "PSRule.Rules.Azure",
+        "version": "1.47.0",
+        "sha512": "aW1NQ3wSRH6W3LgoggerVs7fMcRfLpzU+PiyXKPZQtIC2hgSF0Ap8I1lwj53mYLFh/AuA6wIIBe3wg6G0EP+Bw=="
+      }
+    ]
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "pwsh -c \"Assert-PSRule -Format File -InputPath . -Module PSRule.Rules.Azure -Outcome Fail,Error\"",
+  "config": [
+    "toolkit-infra/skills/scaffold/templates/bicep/ps-rule.yaml",
+    "toolkit-infra/skills/scaffold/templates/bicep/.ps-rule/private-by-default.Rule.yaml"
+  ],
+  "principles": [
+    "BCP-20",
+    "BCP-21",
+    "BCP-30",
+    "BCP-31",
+    "BCP-41",
+    "DLV-10",
+    "SEC-08"
+  ]
+}

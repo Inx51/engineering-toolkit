@@ -1,0 +1,28 @@
+{
+  "id": "vs-threading-analyzers",
+  "name": "Microsoft.VisualStudio.Threading.Analyzers",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Async rules the built-in analyzers lack (sync-over-async, missing Async suffix, unawaited tasks).",
+  "link": "https://github.com/microsoft/vs-threading",
+  "version": "18.13.4",
+  "released": "2026-12-09",
+  "install": {
+    "kind": "nuget",
+    "package": "Microsoft.VisualStudio.Threading.Analyzers",
+    "sha512": "0CoPmrO1fhHFtajqZQod10kOXGBLOhjQzpEV34yynQOj/t4nNoCfULtNWPhc/IF12jbkjOsRWag/s9wRUK/55g=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet build -warnaserror",
+  "config": [
+    "toolkit-dotnet/skills/scaffold/templates/solution/Directory.Packages.props"
+  ],
+  "principles": [
+    "STR-11",
+    "STR-13",
+    "NET-38"
+  ]
+}

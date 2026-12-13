@@ -1,0 +1,33 @@
+{
+  "id": "dotnet-analyzers",
+  "name": "Built-in .NET analyzers (CA/IDE)",
+  "status": "default",
+  "licence": "MIT",
+  "why": "Ship with the SDK; EnforceCodeStyleInBuild makes IDE rules fail the build, CA1502 counts complexity.",
+  "link": "https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview",
+  "install": {
+    "kind": "bundled",
+    "with": "the .NET SDK"
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet build -warnaserror",
+  "config": [
+    "toolkit-dotnet/skills/scaffold/templates/solution/.editorconfig",
+    "toolkit-dotnet/skills/scaffold/templates/solution/Directory.Build.props",
+    "toolkit-dotnet/skills/scaffold/templates/solution/CodeMetricsConfig.txt"
+  ],
+  "principles": [
+    "STR-01",
+    "STR-16",
+    "NET-20",
+    "NET-21",
+    "NET-30",
+    "NET-38",
+    "NET-40",
+    "NET-42",
+    "NET-46"
+  ]
+}

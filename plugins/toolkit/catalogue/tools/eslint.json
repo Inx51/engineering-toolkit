@@ -1,0 +1,37 @@
+{
+  "id": "eslint",
+  "name": "ESLint",
+  "status": "default",
+  "licence": "MIT",
+  "why": "The TypeScript/Svelte code rules (complexity, size, comments, Playwright), run in the hook and CI.",
+  "link": "https://eslint.org",
+  "version": "10.17.0",
+  "released": "2026-12-11",
+  "install": {
+    "kind": "npm",
+    "package": "eslint",
+    "integrity": "sha512-R1P81bAAOJ6qFbOHejCVcrTNSYJkXGLeCbl5Uv6nCUmJwZ5VhCMp/69aFerVxFLe2hfD14vudMFsI9JeLmoMgQ=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": "npx eslint {file}",
+  "ci": "npm run lint",
+  "config": [
+    "toolkit-frontend/skills/scaffold/templates/eslint.config.js"
+  ],
+  "principles": [
+    "STR-01",
+    "STR-03",
+    "STR-04",
+    "STR-11",
+    "STR-15",
+    "FE-01",
+    "FE-10",
+    "FE-14",
+    "FE-20",
+    "FE-23",
+    "FE-41",
+    "FE-42"
+  ]
+}

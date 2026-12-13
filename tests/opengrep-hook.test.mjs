@@ -103,6 +103,7 @@ test('Given_opengrep_not_installed_When_files_are_written_Then_it_warns_once_per
 
   assert.equal(first?.decision, undefined);
   assert.match(first?.systemMessage ?? '', /Opengrep is not installed/);
+  assert.match(first?.systemMessage ?? '', /Opengrep 2\.1\.0: download it from https:\/\/github\.com\/opengrep\/opengrep\/releases\/tag\/v2\.1\.0/);
   assert.equal(second, undefined);
 });
 

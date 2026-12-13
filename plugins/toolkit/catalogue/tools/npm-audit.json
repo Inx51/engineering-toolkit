@@ -1,0 +1,22 @@
+{
+  "id": "npm-audit",
+  "name": "npm audit",
+  "status": "default",
+  "licence": "Artistic-2.0",
+  "why": "Fails on high or critical advisories in the lockfile, with no extra tool.",
+  "link": "https://docs.npmjs.com/cli/commands/npm-audit",
+  "install": {
+    "kind": "bundled",
+    "with": "npm"
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "npm audit --audit-level=high",
+  "config": [],
+  "principles": [
+    "SEC-11",
+    "DLV-11"
+  ]
+}

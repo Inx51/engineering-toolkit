@@ -1,0 +1,49 @@
+{
+  "$comment": "SPEC 7: tools considered and rejected, with the reasons recorded in research 25, 26 and 31, so init and delivery can say why.",
+  "tools": [
+    {
+      "name": "SonarQube (as a default)",
+      "reason": "No custom C# rules beyond Roslyn analyzers, and needs a server or SaaS (26); opt-in only where a project already uses it (sonarqube-mcp)."
+    },
+    {
+      "name": "CodeQL",
+      "reason": "Free only for open source; private code needs a paid GitHub Advanced Security licence (26)."
+    },
+    {
+      "name": "NetArchTest",
+      "reason": "Unmaintained: last release 1.3.2 in 2021 (26); ArchUnitNET covers the same rules."
+    },
+    {
+      "name": "StyleCop (wholesale)",
+      "reason": "SA1201's fixed member order contradicts STR-12 (properties before constructors), and elementOrder can't change it (26)."
+    },
+    {
+      "name": "Semgrep registry rules",
+      "reason": "Their licence forbids redistributing them; only the toolkit's own rules ship, run on Opengrep (26)."
+    },
+    {
+      "name": "TruffleHog",
+      "reason": "AGPL, and verifying secrets makes live calls to providers (26)."
+    },
+    {
+      "name": "Dependabot",
+      "reason": "GitHub only; Renovate covers Azure DevOps and GitHub with one config (26)."
+    },
+    {
+      "name": "kube-score",
+      "reason": "Slower release cadence (none since April 2025) and overlaps kube-linter (26)."
+    },
+    {
+      "name": "zimmski/go-mutesting",
+      "reason": "No release since 2021 (31); Gremlins is the default, avito-tech/go-mutesting the optional fork."
+    },
+    {
+      "name": "SonarAnalyzer.CSharp",
+      "reason": "Its SSAL licence may forbid an AI agent reading its output; dropped by the user 2026-12-02 (25, 31)."
+    },
+    {
+      "name": "An own Roslyn analyzer package",
+      "reason": "The toolkit stays stack-agnostic: no tooling built per stack (user, 25 Q4; TLS-03); Opengrep rules and the Reviewer cover those rules."
+    }
+  ]
+}

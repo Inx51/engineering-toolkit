@@ -1,0 +1,25 @@
+{
+  "id": "govulncheck",
+  "name": "govulncheck",
+  "status": "default",
+  "licence": "BSD-3-Clause",
+  "why": "Reports only vulnerabilities in code the module actually calls; text mode exits non-zero as a gate.",
+  "link": "https://go.dev/doc/security/vuln/",
+  "version": "v1.11.0",
+  "released": "2026-12-10",
+  "install": {
+    "kind": "go-install",
+    "module": "golang.org/x/vuln",
+    "command": "golang.org/x/vuln/cmd/govulncheck"
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "govulncheck ./...",
+  "config": [],
+  "principles": [
+    "SEC-11",
+    "GO-61"
+  ]
+}

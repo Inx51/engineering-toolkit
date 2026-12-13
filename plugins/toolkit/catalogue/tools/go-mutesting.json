@@ -1,0 +1,24 @@
+{
+  "id": "go-mutesting",
+  "name": "go-mutesting (avito-tech)",
+  "status": "optional",
+  "licence": "MIT",
+  "why": "Optional second mutation tool for Go; untagged, so pinned by pseudo-version.",
+  "link": "https://github.com/avito-tech/go-mutesting",
+  "version": "v0.0.0-20261002081621-9ce5f731e321",
+  "released": "2026-10-02",
+  "install": {
+    "kind": "go-install",
+    "module": "github.com/avito-tech/go-mutesting",
+    "command": "github.com/avito-tech/go-mutesting/cmd/go-mutesting"
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "go-mutesting ./...",
+  "config": [],
+  "principles": [
+    "TST-11"
+  ]
+}

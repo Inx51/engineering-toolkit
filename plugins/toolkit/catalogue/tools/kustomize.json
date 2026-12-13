@@ -1,0 +1,49 @@
+{
+  "$comment": "Tags are prefixed (kustomize/v5.8.3), so the URLs carry kustomize%2Fv5.8.3.",
+  "id": "kustomize",
+  "name": "kustomize",
+  "status": "default",
+  "licence": "Apache-2.0",
+  "why": "Renders every overlay so the checks see what the cluster would get.",
+  "link": "https://github.com/kubernetes-sigs/kustomize",
+  "version": "5.8.3",
+  "released": "2026-10-08",
+  "install": {
+    "kind": "release-binary",
+    "assets": {
+      "linux-x64": {
+        "url": "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz",
+        "sha256": "cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_linux_arm64.tar.gz",
+        "sha256": "9867b76482cfc6d25b546abc1d2b5a32bd137505aba640649b4b378f64f6d68f"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_darwin_amd64.tar.gz",
+        "sha256": "d08fb85846c3d977f0e2a66e7ff45f1b5264c294685e5e726e1a8bdfe0da8dee"
+      },
+      "darwin-arm64": {
+        "url": "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_darwin_arm64.tar.gz",
+        "sha256": "4cbb08e209d8fff47cd60bfb6407daaf5ee699f9b9295849a1065024fac2d1ef"
+      },
+      "windows-x64": {
+        "url": "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_windows_amd64.zip",
+        "sha256": "763c4040ff01435bfce39661072452ebdf1cf2808bb91f5708ab4420834fbd42"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_windows_arm64.zip",
+        "sha256": "b86236917e649e2f9531899c519f333e554cd1fc0c87132b86b885bf315735dc"
+      }
+    }
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "kustomize build overlays/{env}",
+  "config": [],
+  "principles": [
+    "K8S-50"
+  ]
+}

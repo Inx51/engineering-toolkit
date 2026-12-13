@@ -1,0 +1,24 @@
+{
+  "id": "meziantou-analyzer",
+  "name": "Meziantou.Analyzer",
+  "status": "optional",
+  "licence": "MIT",
+  "why": "Extra .NET rules a team may opt into (NET-47).",
+  "link": "https://github.com/meziantou/Meziantou.Analyzer",
+  "version": "3.0.354",
+  "released": "2026-12-12",
+  "install": {
+    "kind": "nuget",
+    "package": "Meziantou.Analyzer",
+    "sha512": "Tix4kLhwjvtUZ15P9EtDZrofdTv4y5ST85BSV8L/lLtpMPmk5HdpTgqReogQT6RRBvkgBeO2c4dJKXo87G3T8w=="
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "dotnet build -warnaserror",
+  "config": [],
+  "principles": [
+    "NET-47"
+  ]
+}

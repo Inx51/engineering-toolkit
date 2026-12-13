@@ -1,0 +1,25 @@
+{
+  "id": "arch-go",
+  "name": "arch-go",
+  "status": "optional",
+  "licence": "MIT",
+  "why": "Optional Go architecture checks beyond go-arch-lint (dependency, content and function rules, e.g. public functions per file).",
+  "link": "https://github.com/arch-go/arch-go",
+  "version": "v2.1.2",
+  "released": "2026-02-03",
+  "install": {
+    "kind": "go-install",
+    "module": "github.com/arch-go/arch-go/v2",
+    "command": "github.com/arch-go/arch-go/v2"
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "arch-go",
+  "config": [],
+  "principles": [
+    "MOD-08",
+    "GO-01"
+  ]
+}

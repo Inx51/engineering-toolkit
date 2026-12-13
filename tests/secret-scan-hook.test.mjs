@@ -93,7 +93,7 @@ test('Given_a_missing_scanner_that_fails_closed_When_committing_Then_the_user_is
 
   assert.equal(output?.permissionDecision, 'ask');
   assert.match(output.permissionDecisionReason, /gitleaks-not-installed is not installed/);
-  assert.match(output.permissionDecisionReason, /github\.com\/gitleaks\/gitleaks/);
+  assert.match(output.permissionDecisionReason, /gitleaks 8\.30\.1: download it from https:\/\/github\.com\/gitleaks\/gitleaks\/releases\/tag\/v8\.30\.1/);
 });
 
 test('Given_a_missing_scanner_that_fails_open_When_committing_Then_the_commit_passes_with_a_warning', async () => {

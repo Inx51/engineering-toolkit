@@ -1,0 +1,158 @@
+{
+  "$comment": "SPEC 7: options per concern/stack, in order. Each option is a list of tools used together; the first option is the recommended one. validation/kubernetes comes from K8S-50.",
+  "code-rules/dotnet": [
+    [
+      "dotnet-analyzers",
+      "banned-api-analyzers",
+      "vs-threading-analyzers"
+    ],
+    [
+      "meziantou-analyzer"
+    ],
+    [
+      "roslynator"
+    ],
+    [
+      "jetbrains-inspectcode"
+    ]
+  ],
+  "code-rules/go": [
+    [
+      "golangci-lint"
+    ]
+  ],
+  "code-rules/typescript": [
+    [
+      "eslint",
+      "typescript-eslint",
+      "eslint-plugin-svelte",
+      "typescript"
+    ]
+  ],
+  "code-rules/bicep": [
+    [
+      "bicep"
+    ]
+  ],
+  "code-rules/kubernetes": [
+    [
+      "kube-linter"
+    ]
+  ],
+  "code-rules/cross-stack": [
+    [
+      "opengrep"
+    ]
+  ],
+  "architecture/dotnet": [
+    [
+      "archunitnet"
+    ]
+  ],
+  "architecture/go": [
+    [
+      "go-arch-lint"
+    ],
+    [
+      "arch-go"
+    ]
+  ],
+  "architecture/typescript": [
+    [
+      "dependency-cruiser"
+    ]
+  ],
+  "architecture/kubernetes": [
+    [
+      "conftest"
+    ]
+  ],
+  "secrets/cross-stack": [
+    [
+      "gitleaks"
+    ]
+  ],
+  "vulnerabilities/dotnet": [
+    [
+      "nuget-audit"
+    ]
+  ],
+  "vulnerabilities/go": [
+    [
+      "govulncheck"
+    ]
+  ],
+  "vulnerabilities/typescript": [
+    [
+      "npm-audit"
+    ]
+  ],
+  "vulnerabilities/cross-stack": [
+    [
+      "grype",
+      "syft"
+    ],
+    [
+      "trivy",
+      "syft"
+    ]
+  ],
+  "dependency-updates/cross-stack": [
+    [
+      "renovate"
+    ]
+  ],
+  "iac-policy/bicep": [
+    [
+      "psrule-azure"
+    ],
+    [
+      "checkov"
+    ]
+  ],
+  "iac-policy/kubernetes": [
+    [
+      "conftest"
+    ]
+  ],
+  "validation/kubernetes": [
+    [
+      "kustomize",
+      "kubeconform"
+    ]
+  ],
+  "mutation/dotnet": [
+    [
+      "stryker-net"
+    ]
+  ],
+  "mutation/go": [
+    [
+      "gremlins"
+    ],
+    [
+      "go-mutesting"
+    ]
+  ],
+  "mutation/typescript": [
+    [
+      "stryker-js"
+    ]
+  ],
+  "api-contract/dotnet": [
+    [
+      "aspnetcore-openapi",
+      "oasdiff"
+    ]
+  ],
+  "api-contract/go": [
+    [
+      "oasdiff"
+    ]
+  ],
+  "api-contract/cross-stack": [
+    [
+      "oasdiff"
+    ]
+  ]
+}

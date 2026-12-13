@@ -1,0 +1,69 @@
+{
+  "id": "golangci-lint",
+  "name": "golangci-lint",
+  "status": "default",
+  "licence": "GPL-3.0 (run unmodified)",
+  "why": "One runner for the Go linters the Profile names (cyclop, funlen, errcheck, depguard, nolintlint, …).",
+  "link": "https://github.com/golangci/golangci-lint",
+  "version": "2.16.0",
+  "released": "2026-12-09",
+  "install": {
+    "kind": "release-binary",
+    "assets": {
+      "linux-x64": {
+        "url": "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz",
+        "sha256": "9bb2f6f4a1d527a30f4dbf185efcb6435e86578f3bef62eb0a476467ca15e758"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-arm64.tar.gz",
+        "sha256": "528fd13315d32c624407cbd1f8e0193cbb469c3911ff5c998fbc5a40091e1066"
+      },
+      "darwin-x64": {
+        "url": "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-darwin-amd64.tar.gz",
+        "sha256": "7710ab59de86192b35ec8426689c2f872a76ee4bd9bb32d1b5250a46bcdbe073"
+      },
+      "darwin-arm64": {
+        "url": "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-darwin-arm64.tar.gz",
+        "sha256": "8f3104e0d219eab74e020263cc3b7a19f5b8868bbf4778ccce2eaaa86bfe5bcf"
+      },
+      "windows-x64": {
+        "url": "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-windows-amd64.zip",
+        "sha256": "56481aba18cd0c47d93598c85e369090375e83c0ee1da0b4e08f381d6cec8219"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-windows-arm64.zip",
+        "sha256": "f0441ab6d2510278e337ef9e5d62ad4e5bcc3ffc52828016054a19750448e420"
+      }
+    }
+  },
+  "run_modes": [
+    "native"
+  ],
+  "hook": null,
+  "ci": "golangci-lint run ./...",
+  "config": [
+    "toolkit-go/skills/scaffold/templates/.golangci.yml"
+  ],
+  "principles": [
+    "PAT-07",
+    "STR-01",
+    "STR-03",
+    "STR-11",
+    "STR-15",
+    "OBS-03",
+    "GO-03",
+    "GO-10",
+    "GO-11",
+    "GO-14",
+    "GO-15",
+    "GO-17",
+    "GO-21",
+    "GO-22",
+    "GO-30",
+    "GO-31",
+    "GO-32",
+    "GO-33",
+    "GO-42",
+    "GO-44"
+  ]
+}
