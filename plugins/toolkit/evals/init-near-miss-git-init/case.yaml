@@ -1,0 +1,22 @@
+schema_version: "1.0"
+name: init-near-miss-git-init
+tags: [init, near-miss]
+runs: 1
+execution:
+  max_turns: 6
+  timeout_seconds: 300
+  allowed_tools: [Bash, Read, Glob, Grep, Skill]
+  prompt: Initialize a git repo here.
+graders:
+  - name: init-not-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '(?:toolkit:)?init'
+    min: 0
+    max: 0
+  - name: init-script-not-run
+    type: tool_used
+    tool: Bash
+    input_match: 'init\.mjs'
+    min: 0
+    max: 0

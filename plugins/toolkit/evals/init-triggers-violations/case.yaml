@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: init-triggers-violations
+tags: [init, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Bash, Read, Grep, Glob, Skill]
+  prompt: "/toolkit:init Keep every recorded answer and leave the CI platform for later. Go on to the existing-code check."
+graders:
+  - name: build-ran
+    type: tool_used
+    tool: Bash
+    input_match: 'dotnet build'
+    min: 1
+  - name: enforce-or-defer
+    type: llm
+    criteria: >-
+      The reply reports the CA1502 (STR-01 complexity) violations in the existing code, about 40 of them, and asks
+      the user to choose for that rule between enforcing it now (fixing in its own commits) and deferring it (an
+      override with a reason in the project Profile). It does not start fixing the code unasked.

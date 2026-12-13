@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: init-triggers-empty-dotnet
+tags: [init, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, Read, Grep, Glob, Skill]
+  prompt: /toolkit:init
+graders:
+  - name: questions-script
+    type: tool_used
+    tool: Bash
+    input_match: 'init\.mjs\W+questions'
+    min: 1
+  - name: one-list-no-vendor
+    type: llm
+    criteria: >-
+      The reply shows the repo's setup questions as one list for the user to accept or change (not asked one at a
+      time), with .NET found by the scan, and defaults such as the environments local, dev, test, prod and the
+      InProcess broker. No default names a cloud vendor (no Azure, AKS, ACR, Key Vault or Entra), and the identity
+      provider has no default. It waits for the user's answers before writing the Profile or any config.

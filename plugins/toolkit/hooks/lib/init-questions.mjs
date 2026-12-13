@@ -83,12 +83,16 @@ const toolDefaults = (stack) => {
   return [...new Set(ids)];
 };
 
-const toolQuestion = (stack) => ({
+// A tool another stack's recorded answer already chose (e.g. oasdiff, cross-stack) is not offered again.
+const chosenOutside = (answers, stack) =>
+  new Set(Object.entries(answers).filter(([id]) => id.startsWith('tools.') && id !== `tools.${stack}`).flatMap(([, ids]) => ids ?? []));
+
+const toolQuestion = (answers) => (stack) => ({
   id: `tools.${stack}`,
   label: `Tools (${STACK_NAMES[stack]})`,
   question: `Which ${STACK_NAMES[stack]} tools? (Tool Catalogue; first option per concern recommended)`,
   scope: 'repo',
-  default: toolDefaults(stack),
+  default: toolDefaults(stack).filter((id) => !chosenOutside(answers, stack).has(id)),
 });
 
 // Each question: label (for PROFILE.md), question, scope (system answers belong in the shared Profile),
@@ -125,9 +129,9 @@ const rolesOf = (facts) => {
   return roles;
 };
 
-const expand = (facts) => (definition) => {
+const expand = (facts, answers) => (definition) => {
   if (!definition.tools) return [{ ...definition, default: definition.default(facts) }];
-  return [...facts.stacks, 'cross-stack'].map(toolQuestion);
+  return [...facts.stacks, 'cross-stack'].map(toolQuestion(answers));
 };
 
 const statusOf = (facts, answers) => (question) => {
@@ -142,6 +146,6 @@ const statusOf = (facts, answers) => (question) => {
 export const questionsFor = (facts, answers) => {
   const roles = rolesOf(facts);
   return QUESTIONS.filter((q) => q.tools || q.roles.some((role) => roles.has(role)))
-    .flatMap(expand(facts))
+    .flatMap(expand(facts, answers))
     .map(statusOf(facts, answers));
 };
