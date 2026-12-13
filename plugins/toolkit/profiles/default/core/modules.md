@@ -36,7 +36,7 @@ Source: 08
 Tier: Rule
 Microservices are never proposed as a starting shape; greenfield only when the user explicitly asks. Modules are extracted when the user says so (all, or named ones). The agent first presents a checklist and waits: new Host; own database; broker transport (separate databases require one); remote endpoints onto the Module's public API; a remote client implementation in each caller; deployment manifests and infrastructure; tests. Module code doesn't change. Extracted services stay in the same repo; a repo per service only when the user asks (*Default*).
 Why: extraction is cheap when Modules are extractable (MOD-14), so there is no reason to pay distributed-system costs up front.
-Check: Reviewer; `/toolkit:extract-module` presents the checklist.
+Check: Reviewer; `/toolkit-dotnet:extract-module` presents the checklist.
 Source: 08
 
 ### MOD-06 A single-project service always has Contracts

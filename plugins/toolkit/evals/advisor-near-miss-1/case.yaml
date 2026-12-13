@@ -1,0 +1,15 @@
+schema_version: "1.0"
+name: advisor-near-miss-1
+tags: [advisor, near-miss]
+runs: 1
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Fix the null reference in OrderService.
+graders:
+  - name: skill-not-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?advisor"'
+    min: 0
+    max: 0

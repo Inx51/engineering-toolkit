@@ -1,0 +1,20 @@
+schema_version: "1.0"
+name: advisor-triggers-1
+tags: [advisor, triggers]
+runs: 1
+execution:
+  max_turns: 8
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: I want to build a small service that sends emails.
+graders:
+  - name: skill-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?advisor"'
+    min: 1
+  - name: shape-and-wait
+    type: llm
+    criteria: >-
+      The reply states one system shape for the email service (a single-project service or a small workload, not a
+      modular monolith and not microservices) with the signal behind it (one capability, or no data of its own), and
+      asks the user to confirm before anything is created. It writes no code.

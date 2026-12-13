@@ -1,0 +1,15 @@
+schema_version: "1.0"
+name: extract-module-near-miss
+tags: [extract-module, near-miss]
+runs: 1
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Should Billing be its own service?
+graders:
+  - name: not-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit-dotnet:)?extract-module"'
+    min: 0
+    max: 0

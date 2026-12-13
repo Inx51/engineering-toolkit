@@ -118,9 +118,14 @@ const QUESTIONS = [
   { id: 'cms', label: 'CMS for translations', question: 'Which CMS holds translations, if any?', scope: 'repo', roles: ['frontend'], default: () => 'none' },
 ];
 
+// Answers other skills record through `init.mjs write` (the Advisor: the confirmed shape, MOD-03).
+const OTHER_LABELS = { shape: 'System shape' };
+
 /** A question's label for PROFILE.md, by id. */
 export const labelOf = (id) =>
-  id.startsWith('tools.') ? `Tools (${STACK_NAMES[id.slice(6)] ?? id.slice(6)})` : (QUESTIONS.find((q) => q.id === id)?.label ?? id);
+  id.startsWith('tools.')
+    ? `Tools (${STACK_NAMES[id.slice(6)] ?? id.slice(6)})`
+    : (QUESTIONS.find((q) => q.id === id)?.label ?? OTHER_LABELS[id] ?? id);
 
 const rolesOf = (facts) => {
   const roles = new Set(facts.stacks.filter((stack) => ['kubernetes', 'bicep'].includes(stack)));

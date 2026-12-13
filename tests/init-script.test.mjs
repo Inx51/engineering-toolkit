@@ -209,6 +209,15 @@ test('Given_a_project_Profile_with_its_own_prose_When_answers_are_written_Then_o
   assert.match(prose, /<!-- init:answers[^>]*-->\n## Project answers\n[\s\S]*<!-- \/init:answers -->\n$/);
 });
 
+test('Given_the_Advisor_records_the_confirmed_shape_When_writing_Then_the_project_Profile_names_it', async () => {
+  const repo = await repoWith(dotnetRepo);
+
+  run('write', repo, await answersFile({ shape: 'modular monolith (catalog, ordering, payment)' }));
+
+  const prose = await readFile(join(repo, '.toolkit/profile/PROFILE.md'), 'utf8');
+  assert.match(prose, /^- \*\*System shape\*\*: modular monolith \(catalog, ordering, payment\)$/m);
+});
+
 test('Given_oasdiff_already_chosen_When_a_new_stack_lists_its_tool_defaults_Then_oasdiff_is_not_offered_again', async () => {
   const repo = await repoWith(dotnetRepo);
   run('write', repo, await answersFile({ ...dotnetAnswers, 'tools.cross-stack': ['gitleaks', 'oasdiff'] }));

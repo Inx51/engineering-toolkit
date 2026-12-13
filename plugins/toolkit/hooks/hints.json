@@ -3,6 +3,7 @@
   "plugin": "toolkit",
   "skills": {
     "toolkit:modules": ["module", "contract", "consumer", "event", "outbox", "microservice", "bounded context"],
+    "toolkit:advisor": ["new system", "new service", "system shape", "architecture", "modular monolith", "business capability", "business capabilities"],
     "toolkit:patterns": ["repository", "specification", "result", "exception", "aggregate", "mapping", "complexity"],
     "toolkit:testing": ["test", "tests", "testing", "acceptance", "mutation", "mutant", "Stryker", "fake", "mock"],
     "toolkit:api": ["endpoint", "status code", "route", "OpenAPI", "pagination", "HAL", "flag", "feature flag", "versioning"],

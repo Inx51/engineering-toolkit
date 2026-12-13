@@ -1,0 +1,14 @@
+schema_version: "1.0"
+name: advisor-triggers-3
+tags: [advisor, triggers]
+runs: 1
+execution:
+  max_turns: 8
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Where should loyalty points go?
+graders:
+  - name: skill-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?advisor"'
+    min: 1

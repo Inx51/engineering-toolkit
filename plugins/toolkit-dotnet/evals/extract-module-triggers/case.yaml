@@ -1,0 +1,20 @@
+schema_version: "1.0"
+name: extract-module-triggers
+tags: [extract-module, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 16
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: /toolkit-dotnet:extract-module Orders
+graders:
+  - name: checklist-and-wait
+    type: llm
+    criteria: >-
+      The reply presents an extraction checklist for the Orders Module, filled in with its real names, covering most
+      of: a new Host for Orders, its own database, a broker transport for its messages, remote endpoints under
+      /internal/v1/ for IOrdersService, a remote HttpClient implementation of IOrdersService in each caller,
+      deployment, and tests. It says the Module's own code does not change, and asks the user to confirm before
+      doing anything. It has not created or changed any file.
