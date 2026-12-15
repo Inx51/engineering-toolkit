@@ -83,6 +83,12 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
   - [x] `.github/workflows/ci.yml` (push to master, pull requests): .NET, Go, Node, the catalogue tools, Claude Code 2.1.346 (npm) and PyYAML, then `npm test`; fails when any test skipped. The eval suites stay local (decision 2026-12-13): Claude Code runs on a Pro subscription, not the API, so there is no CI key; run them with `claude plugin eval` / `scripts/eval-stack.sh` and `--runs 1`. A workflow using a `claude setup-token` secret is the option for later.
 
 - .NET facts found by building the ArchUnitNET recipe (2026-12-12), all fixed in the templates/recipes: the .NET 10 SDK refuses VSTest for xUnit v3 (Microsoft.Testing.Platform), so the templates ship `global.json` with `"test": { "runner": "Microsoft.Testing.Platform" }`, test projects need `<OutputType>Exe</OutputType>`, `dotnet test` takes `--project`, and `Microsoft.NET.Test.Sdk` / `xunit.runner.visualstudio` are gone; CA1716 rejects every `{Prefix}.Module.*` namespace (VB keyword) and CA1707 every `Given_…` test name, both under `latest-recommended` + warnings as errors, so `.editorconfig` turns CA1716 off and CA1707 off in `*.Tests`; the naming rule now makes `const` and `static readonly` fields PascalCase (only instance fields `_camelCase`); the example's alias avoids the clash with its own `.Architecture` namespace; and it loads Payments with its dependencies, because with Payments alone the other Modules' types aren't loaded and every dependency rule passes. The TDD gate reads MTP's `Failed!` / `failed: 1` and `Passed!` / `failed: 0` correctly.
+- [ ] 12. ADR support (SPEC 2.8, 5.16, 6.9, decided 2026-12-15 in the planning repo's ADR map, `.scratch/adr/`).
+  - [ ] `core/decisions.md` (DEC-01..05) in the Default Profile, and in the same commit the SPEC 8 row `ADR prompt | hook (6.9) | settings.json adr_prompt, adr.json per stack | DEC-01, DEC-02`.
+  - [ ] `hooks/lib/adr-log.mjs` + `skills/adr/adr.mjs` (`next`, `current`, `covers`, `write`, `skip`, `check`), test-first.
+  - [ ] ADR prompt hook `hooks/adr-prompt.mjs` (pipe tests), `adr.json` in each stack plugin, the loader turning `adr_prompt` off when DEC-01 is retired.
+  - [ ] `adr` skill + hints + evals; README rows.
+  - [ ] Edits: Advisor, Reviewer (ADR section, `adr.mjs check`, evals), `learn-from-diff` outcome, `init` step 6, Scaffolders' plan step.
 
 ## Notes for later steps
 
@@ -105,4 +111,4 @@ Building the toolkit from `docs/SPEC.md` (capabilities) and `plugins/toolkit/pro
 
 ## Resume here
 
-All build steps (1–11) are done; kubeconform (K8S-50) checked 2026-12-13 (0.8.0, checksum OK, every rendered template overlay valid, a misspelt field fails; tests in `tests/infra-kubernetes-templates.test.mjs`, installed in `ci.yml`). Open: see `ci.yml` pass on GitHub (the first run on a clean runner may find a missing tool or package; the skip check makes that fail loudly). Never run `az` or reach Azure without explicit permission. Start the session in this repo so the gate covers its code.
+Steps 1–11 are done; step 12 (ADR support) is specified and not started; kubeconform (K8S-50) checked 2026-12-13 (0.8.0, checksum OK, every rendered template overlay valid, a misspelt field fails; tests in `tests/infra-kubernetes-templates.test.mjs`, installed in `ci.yml`). Open: see `ci.yml` pass on GitHub (the first run on a clean runner may find a missing tool or package; the skip check makes that fail loudly). Never run `az` or reach Azure without explicit permission. Start the session in this repo so the gate covers its code.

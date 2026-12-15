@@ -58,7 +58,7 @@ engineering-toolkit/
       profiles/default/        # the Default Profile group (toolkit only)
       evals/                   # claude plugin eval suites, one per skill/agent
     toolkit-dotnet/ toolkit-go/ toolkit-frontend/ toolkit-infra/
-      (same shape; each adds templates/ next to its scaffold skill)
+      (same shape; each adds templates/ next to its scaffold skill, and adr.json (6.9))
 ```
 
 **Packaging rules**
@@ -165,6 +165,49 @@ Hooks (build decision 2026-12-06): a file's repo is the nearest folder at or abo
 - `/toolkit:learn-from-diff` edits Profiles: it asks which Profile a change goes into (proposing the most specific one in the list unless the change generalises), commits there, and never edits a Profile it can't commit to.
 - Skills that hit a missing per-project answer ask that one question, record it in the project Profile (or the shared Profile when system-wide), and commit it with their work (34).
 
+### 2.8 ADRs
+
+Source: ADR map (planning repo `.scratch/adr/`, tickets 01–08, 2026-12-13..15).
+
+An **ADR** records one decision for one project: the context, what was chosen over which alternatives, and why. A principle holds across repos; an ADR binds only the repo it lives in. The toolkit ships the skill (5.16), the hook (6.9), the format and the `DEC` principles (`core/decisions.md`), never ADRs of its own.
+
+- **ADR-worthy**: hard to reverse, surprising without context, a real trade-off, and its reasons not already recorded. A new dependency is presumed ADR-worthy. *Already recorded* means only a principle in the Effective Profile naming it, a Tool Catalogue `default`, or an in-force ADR covering the package or its family.
+- **Prompts**: a new runtime, dev, test or build dependency; a new base image family; a new external service or SaaS API; an `alternative`, `optional` or `rejected` catalogue tool (a `rejected` one shows the catalogue's reason for the ADR to answer); an `Overrides` or `Retires`; new infrastructure (broker or transport, database, cache); a new architectural approach (event sourcing, sagas, a new system shape against the MOD-02 signal, an extraction under MOD-05); removing or replacing something an ADR covers.
+- **Never prompts**: version bumps of any size; transitive or lockfile-only changes; a package from a family already in use (`adr.json`, 6.9); IaC modules; pipeline actions and tasks; Scaffolder-added packages and catalogue `default`s; what a principle prescribes (a new Module, Feature Slice, endpoint, Consumer); a shape that follows the MOD-02 signal. Who chose the package (the user or Claude) makes no difference.
+- **ADR first**: before installing a dependency or introducing a pattern, Claude raises the ADR in chat, like test-first: the decision, two to four options each with pros and cons, a recommendation, then the choices *write*, *skip once*, *not ADR-worthy here* (reason required) or *turn ADRs off*. The hook (6.9) is the safety net for installs nothing covers yet. One ADR per decision; its `covers` lists all the decision's packages.
+- **Skips**: *skip once* lasts the session (`.toolkit/cache/adr/{session}.json`) and the Reviewer still flags it; *not ADR-worthy here* is an `adr_prompt.not_worthy` entry (`covers` + `reason`) in the project Profile's `settings.json`; *turn off* is `Retires DEC-01: <reason>` in the project Profile, which turns off both the hook (the loader sets `adr_prompt.enabled: false`) and the Reviewer's check.
+- **Principles and ADRs**: the `Overrides` or `Retires` line in the project Profile is what takes effect; the ADR records why and enforces nothing. The line cites its ADR for readers (`Overrides NET-62: … (ADR-0007)`) and is updated when a later ADR supersedes that one. When the same decision is in ADRs of three repos of the workspace, the ADR skill offers to propose it as a principle through `/toolkit:learn-from-diff`; never automatically.
+- **Headless** (`-p`, evals, CI): nobody can be asked, so Claude decides, writes the ADR itself with the agent (`claude` or the subagent's name) in `authors`, says so in the Context, and lists the ADRs it wrote in its final answer. Merging is the human review.
+
+**Home and naming**: `docs/adr/` by default, created with the first ADR; a project Profile can name another folder (`adr_prompt.folder`). One flat folder per repo. Files `NNNN-kebab-slug.md`, four digits, next = highest + 1; a number clash between branches renumbers the unmerged one. A decision spanning several repos of one system lives in the system's IaC or platform repo, else in the repo hosting the shared thing; the other repos count as covered through its `covers`. A decision meant to hold across systems becomes a Profile principle, not an ADR.
+
+**Format** (adapted from github/awesome-copilot's `create-architectural-decision-record`):
+
+```md
+---
+date: 2026-12-15
+authors: [<the people who decided, by name or role; the agent in a headless run>]
+tags: [<free-form kebab-case; reuse the repo's existing tags first>]
+supersedes: [ADR-0003]          # whole ADRs only; omitted when none
+covers: [nuget:Npgsql*]         # required for a dependency, image or service ADR; omitted for a pattern-only one
+---
+# ADR-0007: <title>
+
+## Context
+## Decision                      (the chosen option and why it beat the others)
+## Consequences
+### Positive
+### Negative
+## Alternatives Considered
+### <Alternative>                (at least one: pros, cons, why it was rejected)
+## Implementation Notes          (optional, left out when empty)
+## References                    (optional: related ADRs, links)
+```
+
+Plain bullets, no item codes. No `title`, `status` or `superseded_by`: the log is **append-only**. An ADR is never edited or deleted, not even its status; merging accepts it, and it stays in force until a later ADR lists it in `supersedes`. The superseded one stays as history. There's no hand-kept index: the skill and the Reviewer work out the current set by reading forward. `covers` entries are `<ecosystem>:<id>`, a trailing `*` for a family (`nuget:Npgsql*`, `npm:@tanstack/*`, `image:mcr.microsoft.com/dotnet/aspnet`, `service:<name>`).
+
+**`core/decisions.md`** (prefix `DEC`; wording written at build): DEC-01 ADR-worthy decisions get an ADR (*Default*); DEC-02 ADRs are append-only, superseded never edited (*Rule*); DEC-03 every ADR follows the format above (*Default*); DEC-04 an `Overrides` or `Retires` cites its ADR, and an ADR overriding a principle has its Profile line (*Default*); DEC-05 removing what an ADR covers supersedes it (*Default*).
+
 ---
 
 ## 3. Workspace memory and `.toolkit/`
@@ -222,6 +265,7 @@ The same table ships in the plugins' READMEs (13, *Rule*). "Auto" = model-invoke
 | `toolkit` | `learn-from-diff` | workflow skill | `/toolkit:learn-from-diff [ref\|range]` | Turns a diff into Profile changes, asking why per theme |
 | `toolkit` | `create-profile` | workflow skill | `/toolkit:create-profile` | Creates a shared Profile |
 | `toolkit` | `init` | workflow skill | `/toolkit:init` | Sets a repo up: project Profile, tools, config, build pipeline |
+| `toolkit` | `adr` | skill | auto or `/toolkit:adr` | Raises, writes and lists ADRs; records skips (2.8) |
 | `toolkit` | Tool Catalogue | reference data | read by `init`, `delivery`, Scaffolders | Vetted tools per concern x stack (section 7) |
 | `toolkit` | Profile loader + workspace | `SessionStart` hook | every session | Builds the cache, injects the Profile index + workspace index |
 | `toolkit` | Skill hints | `UserPromptSubmit` hook | every prompt | Names the matching skill on keywords (each plugin has its own) |
@@ -231,6 +275,7 @@ The same table ships in the plugins' READMEs (13, *Rule*). "Auto" = model-invoke
 | `toolkit` | Secret scan | `PreToolUse` hook | `git commit`, `git push` | gitleaks on staged changes / outgoing commits; fails closed |
 | `toolkit` | Opengrep | `PostToolUse` hook | writes | Own rules on the changed file |
 | `toolkit` | Push reminder | `PreToolUse` hook | `git push` | Opt-in, non-blocking "N commits not reviewed" |
+| `toolkit` | ADR prompt | `PreToolUse` hook | installs, manifest edits, ADR edits | Asks before an uncovered new dependency; keeps ADRs append-only |
 | `toolkit-dotnet` | `dotnet` | knowledge skill | auto, `paths` | .NET how (NET) |
 | `toolkit-dotnet` | `scaffold` | skill | auto | New system per shape, Module, slice, Consumer, tests, config |
 | `toolkit-dotnet` | `extract-module` | workflow skill | `/toolkit-dotnet:extract-module` | Extraction checklist, confirmed before acting |
@@ -306,7 +351,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 - **Trigger**: auto; offered by `init` at the end on an empty repo.
 - **Reads**: `core/modules.md`, `core/general.md`, `project.md`, the enabled stack's `general.md` for concrete names; workspace facts. With no stack plugin enabled it stays language-neutral and says so (13 Q17).
 - **Writes**: nothing itself; with a yes it records gap answers in the project Profile (one answer at a time) and hands over to the stack's `scaffold`.
-- **Behaviour**: states shape + the signal that chose it and waits (MOD-01); existing codebases keep their shape (one suggestion when a second capability grows).
+- **Behaviour**: states shape + the signal that chose it and waits (MOD-01); existing codebases keep their shape (one suggestion when a second capability grows). A shape the user picks against the MOD-02 signal, or an extraction (MOD-05), hands over to `adr` (an ADR plus `Overrides` for the former); a shape that follows the signal gets no ADR (2.8).
 - **Evals**: + "I want to build a small service that sends emails." + "Start a new webshop system with catalog, ordering and payment." + "Where should loyalty points go?" − "Fix the null reference in OrderService." − "/toolkit:review"
 
 ### 5.9 `toolkit:review` and the `reviewer` agent
@@ -319,19 +364,19 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 
 **`reviewer`** (agent)
 - **Description**: "Read-only reviewer that checks a diff against the repo's Profiles and reports findings by tier with principle ID, Profile and file:line. Use when a review of changes is requested."
-- **Tools**: read-only (Read, Grep, Glob, Bash limited to `git` read commands and the opted-in tools' read APIs). Local only: no PR comments, not in CI.
-- **Reads**: `index.md`, the cache files for the areas the diff touches (per file, its own repo's cache), workspace facts.
-- **Checks**: suppressions (a reason given), the judgment list (business-capability boundaries, clear intent over fewer lines, intent-named methods, error value vs exception, ignored results, member order, data-chain length, service locator use, the Advisor's shape) and the **security section** (per-resource authorisation 404/403, `AllowAnonymous` with a reason, no PII/secrets in logs and events, no tokens in the outbox, deny by default). Every principle whose Check names only the Reviewer (section 8). It skips what tools enforce (TLS-06), retired principles, and deferred rules (TLS-08); it never checks secrets (DLV-09).
+- **Tools**: read-only (Read, Grep, Glob, Bash limited to `git` read commands, `adr.mjs check` and the opted-in tools' read APIs). Local only: no PR comments, not in CI.
+- **Reads**: `index.md`, the cache files for the areas the diff touches (per file, its own repo's cache), workspace facts; the repo's ADR folder (`adr_prompt.folder`, default `docs/adr/`) and the system's IaC or platform repo's ADR folder (2.8).
+- **Checks**: suppressions (a reason given), the judgment list (business-capability boundaries, clear intent over fewer lines, intent-named methods, error value vs exception, ignored results, member order, data-chain length, service locator use, the Advisor's shape) and the **security section** (per-resource authorisation 404/403, `AllowAnonymous` with a reason, no PII/secrets in logs and events, no tokens in the outbox, deny by default). Every principle whose Check names only the Reviewer (section 8). The **ADR section** (DEC, 2.8; runs `adr.mjs check` for the format and append-only facts): an ADR-worthy change no in-force ADR, principle, catalogue `default` or `not_worthy` entry covers (a superseded ADR covers nothing; a pattern is covered when an in-force ADR's text decides it); an `Overrides`/`Retires` citing no ADR, or an ADR overriding a principle with no Profile line; a new ADR missing a required section, `covers` or an alternative's pros and cons; a removal of something an in-force ADR covers with no superseding ADR: all *Default*. Editing or deleting an existing ADR: *Rule*. It skips what tools enforce (TLS-06), retired principles, and deferred rules (TLS-08); it never checks secrets (DLV-09).
 - **Opted-in tools**: reads SonarQube (official MCP server, read-only tools) and the project's security tools where wired at init; tags their findings by tool and skips what they cover.
 - **Severity**: *Rule* → must fix; *Default* → fix or state the reason; *Preference* → nit, at most 5. Each finding: principle ID, Profile, `file:line`, one-line fix.
 - **Reads the cache, no skill preload** (build decision 2026-12-07): the agent reads `index.md` and the area files itself, per file from its own repo's cache, as the knowledge skills do; this works whether or not stack plugins are enabled, so SPEC 11's preload question is dropped. A principle whose `Check:` names only a tool is skipped even before init wires that tool.
-- **Evals**: + a diff with a cross-Module reference to another Module's internals → MOD finding citing `core` + a diff adding an endpoint without authorization → security finding + a diff whose `#pragma warning disable` has no reason → suppression finding − a diff that only fails CA1502 → no finding (tool-enforced) − a project Profile retiring NET-21 and a diff with a primary constructor → no finding. (Built 2026-12-07 with a core principle instead: a project Profile retiring PAT-04 and a generic repository method; the NET-21 case belongs to `toolkit-dotnet`'s evals, step 7.)
+- **Evals**: + a diff with a cross-Module reference to another Module's internals → MOD finding citing `core` + a diff adding an endpoint without authorization → security finding + a diff whose `#pragma warning disable` has no reason → suppression finding − a diff that only fails CA1502 → no finding (tool-enforced) − a project Profile retiring NET-21 and a diff with a primary constructor → no finding. (Built 2026-12-07 with a core principle instead: a project Profile retiring PAT-04 and a generic repository method; the NET-21 case belongs to `toolkit-dotnet`'s evals, step 7.) + a diff adding a package no ADR covers → DEC-01 finding + a diff editing a committed ADR → DEC-02 *Rule* finding.
 
 ### 5.10 `toolkit:learn-from-diff`
 
 - **Description** (slash only): "Learns principles from a commit: asks why per change theme and updates Profiles. Use with /toolkit:learn-from-diff [ref|range]."
 - **Input**: a ref or range; default the last commit.
-- **Behaviour**: skips formatting-only, generated and lock files and changes that already follow a principle; groups the rest into themes. Per theme: states its guess (citing a related ID) and asks with a recommended answer; never records an inferred principle without the answer (*Rule*). Outcomes: new principle / amend an ID (wording, tier, exception) / one-off / the toolkit broke a principle → fix the generating skill. Tier proposed ("always/never" → *Rule*, else *Default*). Asks which Profile (most specific in the list unless it generalises). Retires instead of deleting (`Retires {ID}: reason`).
+- **Behaviour**: skips formatting-only, generated and lock files and changes that already follow a principle; groups the rest into themes. Per theme: states its guess (citing a related ID) and asks with a recommended answer; never records an inferred principle without the answer (*Rule*). Outcomes: new principle / amend an ID (wording, tier, exception) / one-off / project decision → ADR (holds only for this project and is ADR-worthy; written through `adr`, not counted toward the one-off-seen-3-times rule) / the toolkit broke a principle → fix the generating skill. Tier proposed ("always/never" → *Rule*, else *Default*). Asks which Profile (most specific in the list unless it generalises). Retires instead of deleting (`Retires {ID}: reason`).
 - **Writes**: each answer to `learning-log.md` in the target Profile's root as soon as it is given (*Rule*; a new run resumes from it); edits shown and applied only on an explicit yes, committed in that Profile's repo with the diff ref in `Source:` and the message (*Rule*). A one-off seen 3 times is proposed as a principle. Never edits a Profile it can't commit to. Editing `default` needs the local clone path (`userConfig.default_profile_clone`, per machine).
 - **Evals**: + "/toolkit:learn-from-diff HEAD~1" with a diff renaming methods to intent names → asks one themed question with a recommendation + resuming with a half-filled `learning-log.md` → continues at the next theme + a theme already covered by a principle → skipped − a formatting-only commit → "nothing to learn" − "learn React" → not triggered (slash only).
 
@@ -354,7 +399,8 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
   3. Write `profiles.json`, the project Profile, `.toolkit/.gitignore`, config from the stack plugins' templates (via their Scaffolder), Opengrep rules into `.toolkit/opengrep/{stack}/`, `settings.json`, and the build pipeline (build, tests, secret scan, dependency audit, OpenAPI drift + breaking change, image build + scan). Never application code.
   4. Tools: per chosen tool, show reason, official link, pinned version; install nothing without consent (TLS-02). Wire opted-in third-party security tools to the agent (MCP entry, CLI or API) when possible.
   5. Existing repo: run each chosen tool once, show violations per rule; zero → error directly; the rest asked one by one: enforce now (own commits) or defer (TLS-08). Report missing code baseline items; per item: scaffold now / defer / handle it myself.
-  6. Commit. On an empty repo, offer the Advisor.
+  6. ADRs: list every non-default tool chosen (`alternative`, `optional`, `rejected`) and ask once: write all / pick / skip; each ADR lists the catalogue `default` among its alternatives, pre-filled from the catalogue (2.8). Enforce-or-defer choices get no ADR (the project Profile records them).
+  7. Commit. On an empty repo, offer the Advisor.
 - **Re-runs** show current answers, ask only what's new or missing, and never overwrite committed config without showing the diff and getting a yes.
 - **Built** (2026-12-13): `skills/init/init.mjs` (`questions`, `write`, `pipeline`, each write with `--dry-run`). Answers live in the Profile's `settings.json` `answers` (scripts read them; merged across Profiles, so a shared Profile's system answers count) and are mirrored as prose in `PROFILE.md` between `init:answers` markers (2.3). The pipeline is generated from the chosen tools' catalogue entries; steps share `BASE` and `IMAGE`.
 - **Evals**: + "/toolkit:init" in an empty .NET repo → one question list, no vendor defaults + in a repo with `main.bicep` and an Azure remote → Azure defaults shown + re-run after adding Go → asks only Go questions + existing repo with 40 CA1502 violations → asks enforce or defer − "initialize a git repo" → not triggered.
@@ -378,7 +424,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 - **Trigger**: auto (descriptions: "Creates {stack} building blocks: … Use when asked to create, add or set up a new {list}."), the Advisor's hand-over, and `init` (config only).
 - **Reads**: the stack's cache files + matching core areas; `project.md`; workspace facts.
 - **Writes**: code **test-first through the TDD gate** (acceptance test red first; TST-03), config from `templates/` (committed config is the enforcement, TLS-05), new lazy answers into the project Profile.
-- **Creates**: .NET: new system per shape, Module, Feature Slice, Consumer, Contracts, tests, architecture tests, `ServiceDefaults`, `Directory.Build.props`, `.editorconfig`, `BannedSymbols.txt`. Go: service, Module (`internal/{module}`, `module.go`), handler, tests, `.golangci.yml`, `.go-arch-lint.yml`. Frontend: Host (SPA + BFF or SSR as its own BFF), feature folder, generated API client, page object, `eslint.config.js`, `.dependency-cruiser.cjs`, `tsconfig.json`, `vitest.config.ts`, `stryker.config.json`. Infra: Kustomize Host folder (base/components/overlays), Bicep component, `bicepconfig.json`, PSRule options, conftest policies, kube-linter config. Each scaffolder shows the plan and waits for a yes.
+- **Creates**: .NET: new system per shape, Module, Feature Slice, Consumer, Contracts, tests, architecture tests, `ServiceDefaults`, `Directory.Build.props`, `.editorconfig`, `BannedSymbols.txt`. Go: service, Module (`internal/{module}`, `module.go`), handler, tests, `.golangci.yml`, `.go-arch-lint.yml`. Frontend: Host (SPA + BFF or SSR as its own BFF), feature folder, generated API client, page object, `eslint.config.js`, `.dependency-cruiser.cjs`, `tsconfig.json`, `vitest.config.ts`, `stryker.config.json`. Infra: Kustomize Host folder (base/components/overlays), Bicep component, `bicepconfig.json`, PSRule options, conftest policies, kube-linter config. Each scaffolder shows the plan and waits for a yes; a plan holding an ADR-worthy choice (2.8) hands that choice to `adr` first. Packages the Scaffolder itself adds never prompt.
 - **Evals** (each): + "Add a Payments module" + "Create a new Go service for notifications" + "Add an overlay for prod" − "Explain this Module" − "Refactor this method".
 
 ### 5.15 `toolkit-dotnet:extract-module`
@@ -386,6 +432,18 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 - **Description** (slash only): "Extracts a Module into its own deployable service. Use with /toolkit-dotnet:extract-module {Module}."
 - **Behaviour**: only on the user's instruction (MOD-05); presents the extraction checklist (own Host, `/internal/v{n}/` API, HttpClient implementation of `I{Module}Service`, transport switch, data, pipeline, manifests), confirms it, then executes test-first, same repo.
 - **Evals**: + "/toolkit-dotnet:extract-module Billing" → checklist first, waits − "should Billing be its own service?" → Advisor, not this.
+
+### 5.16 `toolkit:adr`
+
+Source: ADR map (planning repo `.scratch/adr/`, tickets 01–08, 2026-12-13..15).
+
+- **Description** (draft): "Architecture decision records: raises an ADR before an ADR-worthy decision, writes it, lists the ADRs in force and records skips. Use before adding a dependency or a base image, or introducing a broker or transport, database, cache, external service, event sourcing, sagas, a system shape change, or an Overrides or Retires of a principle; or with /toolkit:adr."
+- **Trigger**: auto and `/toolkit:adr`; handed over by the Advisor, the Scaffolders' plan step, `learn-from-diff`, `init` and the hook's `additionalContext` after an approved install.
+- **Reads**: `core/decisions.md`, the ADR folder (2.8), `settings.json` `adr_prompt`, the Tool Catalogue entry for a catalogue tool, workspace facts (other repos' ADR folders).
+- **Behaviour**: the chat prompt and the four choices of 2.8; on *write*, fills the format from the conversation and writes the file into the change (editable until merged); for a catalogue tool, the `default` is an alternative, pre-filled; for a `rejected` tool, the Decision answers the rejection reason. Lists the current set on request. After writing, checks the workspace's other repos: the same decision in ADRs of three repos → offers a principle through `learn-from-diff`. Headless: decides and writes without asking (2.8).
+- **Scripts**: `skills/adr/adr.mjs` over `hooks/lib/adr-log.mjs`: `next` (number), `current` (in force, read forward, the system's IaC repo included), `covers <ecosystem:id>`, `write` (JSON draft → markdown), `skip once|not-worthy`, `check [range]` (format gaps; edited or deleted ADRs). Test-first in `tests/adr-log.test.mjs`.
+- **Hints** (`hints.json`): adr, decision record, architectural decision, supersede, trade-off.
+- **Evals**: + "/toolkit:adr we chose Postgres over Cosmos" → writes an ADR with Cosmos as an alternative + "Add Polly for retries" → the ADR prompt before any install + "Use RabbitMQ for the order events" → the ADR prompt (pattern) + a project Profile with a `not_worthy` entry for the package → no prompt − "Bump EF Core to 10.0.2" − "Add Microsoft.EntityFrameworkCore.Design" beside EF Core (family) − "What is an ADR?" → answered, no ADR written.
 
 ---
 
@@ -401,7 +459,7 @@ All hooks ship in `toolkit/hooks/hooks.json` (hint hooks in each plugin), are st
 
 ### 6.2 Skill hints (`UserPromptSubmit`, in `toolkit`)
 
-- **Effect**: keyword match on the prompt; injects one line, e.g. "toolkit hint: this may need the `toolkit:api` skill". Keywords in the plugin (`hooks/hints.json`), e.g. `toolkit`: module, contract, consumer, event, outbox, repository, result, endpoint, status code, flag, auth, permission, secret, log, trace, pipeline, deploy, Dockerfile, test, mutation; `toolkit-dotnet`: .NET, C#, EF, Aspire, csproj; `toolkit-go`: golang, go.mod, Go-specific phrases ("in Go", "Go handler"; bare "Go" would match "go ahead"); `toolkit-frontend`: frontend, page, component, UI, CSS, Svelte, React, Vue, Angular, Blazor, Playwright, Vitest, ESLint, BFF; `toolkit-infra`: overlay, Kustomize, pod, namespace, ConfigMap, Helm (kubernetes); Bicep, resource group, Azure, Key Vault, private endpoint (bicep). "manifest" is left out: Bicep files are `manifest.bicep` too.
+- **Effect**: keyword match on the prompt; injects one line, e.g. "toolkit hint: this may need the `toolkit:api` skill". Keywords in the plugin (`hooks/hints.json`), e.g. `toolkit`: module, contract, consumer, event, outbox, repository, result, endpoint, status code, flag, auth, permission, secret, log, trace, pipeline, deploy, Dockerfile, test, mutation, adr, decision record; `toolkit-dotnet`: .NET, C#, EF, Aspire, csproj; `toolkit-go`: golang, go.mod, Go-specific phrases ("in Go", "Go handler"; bare "Go" would match "go ahead"); `toolkit-frontend`: frontend, page, component, UI, CSS, Svelte, React, Vue, Angular, Blazor, Playwright, Vitest, ESLint, BFF; `toolkit-infra`: overlay, Kustomize, pod, namespace, ConfigMap, Helm (kubernetes); Bicep, resource group, Azure, Key Vault, private endpoint (bicep). "manifest" is left out: Bicep files are `manifest.bicep` too.
 - **Settings**: none. One hook in `toolkit` holds every plugin's keywords (`hooks/hints.json`, keyed by skill); a stack plugin's skills are hinted only while that plugin is enabled (same check as the loader), so a disabled plugin gives no hints (decided 2026-12-11: no copy of the script per stack plugin).
 
 ### 6.3 TDD gate (`PostToolUse` Bash + `PreToolUse` Write|Edit|MultiEdit|NotebookEdit|Bash)
@@ -435,6 +493,16 @@ All hooks ship in `toolkit/hooks/hooks.json` (hint hooks in each plugin), are st
 
 - **Effect**: when `review.json` has the reminder on, reports "N commits not reviewed since {sha}" and lets the push through. Off by default; asked at the first `/toolkit:review` (22).
 - **Settings**: none (personal choice in `cache/review.json`).
+
+### 6.9 ADR prompt (`PreToolUse` Bash|PowerShell|Write|Edit|MultiEdit)
+
+Source: ADR map (planning repo `.scratch/adr/`, tickets 01–08, 2026-12-13..15).
+
+- **Detects**: a new dependency from an install command or a manifest edit (package references before vs after), using the enabled stack plugins' `adr.json`: `ecosystem` (`nuget`, `npm`, `go`, `image`), install command patterns (`dotnet add package`, `npm install`, `go get`, …), manifest globs (`*.csproj`, `Directory.Packages.props`, `package.json`, `go.mod`, `Dockerfile`) and the family rule. Family defaults: NuGet the first dotted segment, the first two for vendor prefixes (`Microsoft`, `System`, `Azure`, `AWSSDK`, `Google`); npm the scope, or `@types/x` beside `x`; Go the module root; images the repository without tag. Silent for a bump, a lockfile-only change, a family already in the manifest, a catalogue `default`, an in-force ADR's `covers` (the working tree included, so an ADR written first silences it), a `not_worthy` entry or a session skip.
+- **Effect**: one `ask` naming every uncovered package; reason: "New dependency npm:left-pad has no ADR (DEC-01). Yes: install, then Claude offers the ADR. No: stop; tell Claude to skip or why. If no one can answer (headless), Claude writes the ADR first and retries." Approve → the install runs and `additionalContext` tells Claude to offer the ADR prompt (5.16). Reject → nothing reaches Claude and the turn ends (verified live, 2026-12-15). There is no documented headless signal, so it always asks; in `-p` the `ask` becomes a denial whose reason Claude reads. Also **denies** editing or deleting a committed ADR: "ADRs are append-only: write a new one that supersedes it" (DEC-02).
+- **Facts** (live test 2026-12-15): `ask` prompts in every permission mode, `bypassPermissions` included; approve passes every hook's `additionalContext`; `systemMessage` never reaches Claude; with two `ask`s the dialog shows one reason, not reliably the same hook's.
+- **Enforcement**: DEC-01 (uncovered new dependencies) and DEC-02 (committed ADRs not edited); its section 8 row is added with `core/decisions.md` in build step 12 (the plugin-repo test requires every ID in that table to exist).
+- **Settings** (`adr_prompt`): `enabled` (the loader sets `false` when DEC-01 is retired), `folder` (default `docs/adr`), `not_worthy: [{ covers, reason }]`. State `.toolkit/cache/adr/{session}.json`. Pipe tests in `tests/adr-prompt-hook.test.mjs`.
 
 ---
 
@@ -525,6 +593,7 @@ Each step ends with its evals or tests green; everything test-first.
 9. **Advisor**, **`extract-module`**.
 10. **`learn-from-diff`**, **`create-profile`**.
 11. Plugin repo CI: README completeness, Check → section 8 coverage, evals.
+12. **ADR support** (2.8): `core/decisions.md`; `adr-log.mjs` + `adr.mjs` (test-first); the ADR prompt hook (6.9) and the stack plugins' `adr.json`; the `adr` skill (5.16) + hints; the edits to the Advisor, Reviewer, `learn-from-diff`, `init` and Scaffolders; evals.
 
 ---
 
@@ -540,3 +609,4 @@ Each step ends with its evals or tests green; everything test-first.
 - **Hook output formats**: `permissionDecision` "ask"/"deny" against the Claude Code version in use; hook timeout for mutation runs. `PostToolUse` `decision: "block"` + `reason` verified 2026-12-11 (Claude Code 2.1.346): the reason reaches Claude right after the write.
 - **Opengrep rule ids**: ids can't contain `/`; the rules use `{stack}.{name}` (e.g. `dotnet.no-try-out`) in `.toolkit/opengrep/{stack}/{name}.yaml`, so a Profile's `dotnet/no-try-out` names the file (2026-12-11).
 - **gitleaks → Betterleaks** switch once Betterleaks v2 is stable (26).
+- **ADR prompt** (6.9): the `PowerShell` tool's matcher name and input; that a manifest edit's before/after is readable in `PreToolUse` (`Edit` gives old/new strings, `Write` the whole file); that in `-p` Claude reads the `ask` reason and retries after writing the ADR (an eval).
