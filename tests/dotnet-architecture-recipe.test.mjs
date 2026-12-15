@@ -93,6 +93,10 @@ public static class ServiceCollectionExtensions
 const solution = (paymentsCode, paymentsReferences) => {
   const root = mkdtempSync(join(tmpdir(), 'toolkit-archunit-'));
   cpSync(join(scaffold, 'templates/solution'), root, { recursive: true });
+  // The templates target net10.0; pin the 10.0 SDK, since CI runners also carry SDK 11, whose static web assets
+  // step fails when one Web SDK project references another (seen on CI 2026-12-15, a follow-up in BUILD.md).
+  const globalJson = JSON.parse(readFileSync(join(root, 'global.json'), 'utf8'));
+  writeFileSync(join(root, 'global.json'), JSON.stringify({ ...globalJson, sdk: { version: '10.0.100', rollForward: 'latestFeature' } }));
   const orders = 'src/Modules/Orders';
   const payments = 'src/Modules/Payments';
   write(root, `${orders}/Acme.Module.Orders.Contracts/Acme.Module.Orders.Contracts.csproj`, csproj('Microsoft.NET.Sdk'));

@@ -1,8 +1,8 @@
 // The Bicep templates (`bicepconfig.json`, `ps-rule.yaml`, the subscription, resource-group and resource
 // manifests) checked with the real tools, OFFLINE ONLY: `bicep lint` / `bicep build` with the standalone Bicep
 // CLI and PSRule for Azure expanding the Bicep locally. Nothing here may reach Azure (user rule, 2026-12-12):
-// the tools run with a PATH that has no Windows folders, so the Windows `az` is out of reach, and PSRule is
-// told to use the standalone Bicep CLI. Needs bicep, pwsh, PSRule and PSRule.Rules.Azure; skipped without them.
+// the tools run with a PATH that has no Windows folders and a failing stub `az` first, so no real `az` is in
+// reach (CI runners ship one), and PSRule is told to use the standalone Bicep CLI. Needs bicep, pwsh, PSRule and PSRule.Rules.Azure; skipped without them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -13,15 +13,19 @@ import { fileURLToPath } from 'node:url';
 
 const templates = fileURLToPath(new URL('../plugins/toolkit-infra/skills/scaffold/templates/bicep/', import.meta.url));
 
+// A stub `az` first on PATH: the real one (Windows, or preinstalled on CI runners) can never run from here.
+const stubDir = mkdtempSync(join(tmpdir(), 'toolkit-no-az-'));
+writeFileSync(join(stubDir, 'az'), '#!/bin/sh\necho "az is blocked in these tests: they must stay offline" >&2\nexit 97\n', { mode: 0o755 });
+
 const env = {
   ...process.env,
-  PATH: process.env.PATH.split(':').filter((folder) => !folder.startsWith('/mnt/')).join(':'),
+  PATH: [stubDir, ...process.env.PATH.split(':').filter((folder) => !folder.startsWith('/mnt/'))].join(':'),
   // No telemetry from the Bicep CLI.
   BICEP_TRACING_ENABLED: 'false',
 };
 const run = (cwd, tool, ...args) => spawnSync(tool, args, { cwd, encoding: 'utf8', env, timeout: 300_000 });
 
-assert.equal(run(tmpdir(), 'bash', '-c', 'command -v az').status, 1, 'az must not be reachable from these tests');
+assert.equal(run(tmpdir(), 'bash', '-c', 'command -v az').stdout.trim(), join(stubDir, 'az'), 'only the stub az may be reachable from these tests');
 
 const has = (tool, ...args) => run(tmpdir(), tool, ...args).status === 0;
 const psRuleInstalled = () =>

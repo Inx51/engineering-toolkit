@@ -257,3 +257,13 @@ for (const [writer, command] of Object.entries(bashWrites)) {
     assert.match(output.permissionDecisionReason, /src\/Orders\/Order\.cs/);
   });
 }
+
+test('Given_a_red_run_with_coloured_output_When_production_code_is_written_Then_the_write_is_allowed', async () => {
+  const repo = await repoWith({ tdd_gate: { ...dotnetSettings.tdd_gate, test_commands: { frontend: ['npx vitest run'] }, production_globs: { frontend: ['src/**/*.ts'] } } });
+  // vitest as CI prints it (CI=true turns colours on): codes inside the summary line.
+  record(repo, 'npx vitest run', '\x1B[2m Test Files \x1B[22m \x1B[1m\x1B[31m1 failed\x1B[39m\x1B[22m\x1B[2m | \x1B[22m\x1B[1m\x1B[32m1 passed\x1B[39m\x1B[22m\x1B[90m (2)\x1B[39m');
+
+  const output = decisionOf(guard(repo, 'Write', { file_path: join(repo, 'src/orders/discount.ts') }));
+
+  assert.equal(output, undefined);
+});

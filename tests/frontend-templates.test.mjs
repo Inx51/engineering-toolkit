@@ -116,7 +116,8 @@ const project = (changes = {}) => {
   return root;
 };
 
-const output = (result) => `${result.stdout}\n${result.stderr}`;
+// CI=true makes the tools colour their output; the assertions read the plain text.
+const output = (result) => `${result.stdout}\n${result.stderr}`.replace(/\x1B\[[0-9;]*[A-Za-z]/g, '');
 
 test('Given_the_template_package_When_reading_it_Then_every_dev_dependency_is_pinned', () => {
   const { devDependencies } = JSON.parse(templatePackage);

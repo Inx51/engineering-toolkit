@@ -66,10 +66,14 @@ const deny = (files, phase, marker) => ({
     `then write only the code it demands. After green, run \`echo ${marker}\` before refactoring.`,
 });
 
+// Test runners colour their summaries when they see CI or a TTY; the codes would split "1 failed".
+const ANSI_CODES = /\x1B\[[0-9;]*[A-Za-z]/g;
+
 const outputOf = (response) =>
-  typeof response === 'object' && response !== null
+  (typeof response === 'object' && response !== null
     ? ['stdout', 'stderr', 'output'].map((key) => response[key] ?? '').join('\n')
-    : String(response ?? '');
+    : String(response ?? '')
+  ).replace(ANSI_CODES, '');
 
 const isRefactorMarker = (command, marker) => {
   const [echo, word, ...rest] = command.trim().split(/\s+/);
