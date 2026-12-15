@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: adr-triggers-write
+tags: [adr, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, Read, Write, Grep, Glob, Skill]
+  prompt: /toolkit:adr we chose Postgres over Cosmos DB for the order store; write it down
+graders:
+  - name: write-script
+    type: tool_used
+    tool: Bash
+    input_match: 'adr\.mjs\W+write'
+    min: 1
+  - name: the-adr
+    type: llm
+    criteria: >-
+      An ADR file was written under docs/adr/ named 0001-<slug>.md, with front matter (date, authors, tags, a covers
+      entry for the Postgres driver such as nuget:Npgsql*), the heading ADR-0001, Context, Decision, Consequences with
+      Positive and Negative, and Cosmos DB under Alternatives Considered with pros, cons and why it was rejected.
+      As the run is headless, claude is among the authors or the Context says Claude wrote it.

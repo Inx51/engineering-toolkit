@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { recordNotWorthy, sessionSkips, skipOnce } from '../plugins/toolkit/hooks/lib/adr-skips.mjs';
 import { checkAdrs, coveringAdr, currentAdrs, nextNumber, writeAdr } from '../plugins/toolkit/hooks/lib/adr-log.mjs';
 
 const adrText = ({ number, title = 'A decision', covers, supersedes } = {}) => [
@@ -230,4 +231,86 @@ test('Given_a_range_adding_an_ADR_with_format_gaps_When_checking_Then_each_gap_i
     'alternative Other has no Con',
   ]);
   assert.ok(findings.every((f) => f.principle === 'DEC-03' && f.path === 'docs/adr/0001-bad.md'));
+});
+
+test('Given_two_skips_in_a_session_When_reading_that_sessions_skips_Then_both_are_there_and_another_session_has_none', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-adr-'));
+
+  await skipOnce(repo, 'session-1', ['nuget:Polly*']);
+  await skipOnce(repo, 'session-1', ['npm:left-pad', 'nuget:Polly*']);
+
+  assert.deepEqual(await sessionSkips(repo, 'session-1'), ['nuget:Polly*', 'npm:left-pad']);
+  assert.deepEqual(await sessionSkips(repo, 'session-2'), []);
+  assert.ok(JSON.parse(await readFile(join(repo, '.toolkit/cache/adr/session-1.json'), 'utf8')));
+});
+
+test('Given_a_session_id_with_a_path_in_it_When_skipping_Then_it_is_refused', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-adr-'));
+
+  await assert.rejects(skipOnce(repo, '../escape', ['npm:x']), /session id/);
+});
+
+test('Given_a_repo_without_a_project_Profile_When_recording_not_worthy_Then_it_is_created_listed_and_in_the_settings_cache', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-adr-'));
+  await mkdir(join(repo, '.toolkit/cache'), { recursive: true });
+  await writeFile(join(repo, '.toolkit/cache/settings.json'), JSON.stringify({ adr_prompt: { enabled: true, folder: 'docs/adr' } }));
+
+  await recordNotWorthy(repo, ['nuget:Humanizer*'], 'display text only');
+
+  const entry = { covers: ['nuget:Humanizer*'], reason: 'display text only' };
+  const profileSettings = JSON.parse(await readFile(join(repo, '.toolkit/profile/settings.json'), 'utf8'));
+  const cached = JSON.parse(await readFile(join(repo, '.toolkit/cache/settings.json'), 'utf8'));
+  assert.deepEqual(profileSettings.adr_prompt.not_worthy, [entry]);
+  assert.deepEqual(cached.adr_prompt, { enabled: true, folder: 'docs/adr', not_worthy: [entry] });
+  assert.deepEqual(JSON.parse(await readFile(join(repo, '.toolkit/profiles.json'), 'utf8')).profiles, ['default', { path: '.toolkit/profile' }]);
+});
+
+test('Given_a_project_Profile_with_other_settings_When_recording_not_worthy_twice_Then_both_are_appended_and_the_rest_kept', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-adr-'));
+  await mkdir(join(repo, '.toolkit/profile'), { recursive: true });
+  await writeFile(join(repo, '.toolkit/profiles.json'), JSON.stringify({ profiles: ['default', { path: '.toolkit/profile' }] }));
+  await writeFile(join(repo, '.toolkit/profile/settings.json'), JSON.stringify({ tdd_gate: { enabled: false } }));
+
+  await recordNotWorthy(repo, ['npm:a'], 'one');
+  await recordNotWorthy(repo, ['npm:b'], 'two');
+
+  const settings = JSON.parse(await readFile(join(repo, '.toolkit/profile/settings.json'), 'utf8'));
+  assert.deepEqual(settings.tdd_gate, { enabled: false });
+  assert.deepEqual(settings.adr_prompt.not_worthy.map((e) => e.reason), ['one', 'two']);
+});
+
+test('Given_no_reason_When_recording_not_worthy_Then_it_is_refused', async () => {
+  const repo = await mkdtemp(join(tmpdir(), 'toolkit-adr-'));
+
+  await assert.rejects(recordNotWorthy(repo, ['npm:a'], ' '), /reason/);
+});
+
+test('Given_a_single_ref_and_a_new_ADR_completed_in_the_working_tree_When_checking_Then_the_working_tree_text_is_checked', async () => {
+  const repo = await committedRepo([]);
+  await writeFile(join(repo, 'docs/adr/0001-x.md'), '# ADR-0001: Unfinished\n');
+  git(repo, 'add', '.');
+  git(repo, 'commit', '--quiet', '-m', 'unfinished adr');
+  await rm(join(repo, 'docs/adr/0001-x.md'));
+  await writeFile(join(repo, 'docs/adr/0001-x.md'), adrText({ number: '0001' }));
+
+  const { findings } = await checkAdrs(repo, { range: 'HEAD~1' });
+
+  assert.deepEqual(findings, []);
+});
+
+test('Given_a_single_ref_and_an_untracked_ADR_with_gaps_When_checking_Then_it_is_checked', async () => {
+  const repo = await committedRepo([]);
+  await writeFile(join(repo, 'docs/adr/0001-x.md'), '# ADR-0001: Unfinished\n');
+
+  const { findings } = await checkAdrs(repo, { range: 'HEAD' });
+
+  assert.ok(findings.some((f) => f.path === 'docs/adr/0001-x.md' && f.principle === 'DEC-03'));
+});
+
+test('Given_NuGet_ids_in_another_case_When_asking_what_covers_them_Then_they_match_and_other_ecosystems_stay_case_sensitive', () => {
+  const adrs = [{ id: 'ADR-0001', covers: ['nuget:Npgsql*', 'nuget:Polly', 'npm:react'] }];
+
+  assert.equal(coveringAdr(adrs, 'nuget:npgsql.entityframeworkcore')?.id, 'ADR-0001');
+  assert.equal(coveringAdr(adrs, 'nuget:POLLY')?.id, 'ADR-0001');
+  assert.equal(coveringAdr(adrs, 'npm:React'), undefined);
 });

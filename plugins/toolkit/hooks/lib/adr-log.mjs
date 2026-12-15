@@ -74,7 +74,13 @@ export const currentAdrs = async (repo, { folder, also = [] } = {}) => {
   return perLog.flat();
 };
 
-const coverMatches = (cover, entry) => (cover.endsWith('*') ? entry.startsWith(cover.slice(0, -1)) : entry === cover);
+// NuGet package ids are case-insensitive; npm, Go modules and image names are not.
+const comparable = (entry) => (entry.startsWith('nuget:') ? entry.toLowerCase() : entry);
+
+const coverMatches = (cover, entry) => {
+  const [wanted, given] = [comparable(cover), comparable(entry)];
+  return wanted.endsWith('*') ? given.startsWith(wanted.slice(0, -1)) : given === wanted;
+};
 
 /** The first ADR whose `covers` names the entry (`<ecosystem>:<id>`), exactly or by a family's `*`. */
 export const coveringAdr = (adrs, entry) => adrs.find((adr) => adr.covers.some((cover) => coverMatches(cover, entry)));
@@ -138,11 +144,11 @@ const REQUIRED_FIELDS = ['date', 'authors', 'tags'];
 const LEFT_OUT_FIELDS = ['title', 'status', 'superseded_by'];
 const REQUIRED_SECTIONS = ['## Context', '## Decision', '## Consequences', '### Positive', '### Negative', '## Alternatives Considered'];
 
-/** The folder's changes in the range (default: the working tree against HEAD, untracked files included). */
+/** The folder's changes in the range; without a range, or with one ref, the working tree against it, untracked included. */
 const changesOf = (repo, folder, range) => {
   const tracked = git(repo, 'diff', '--no-renames', '--name-status', range ?? 'HEAD', '--', folder)
     .split('\n').filter(Boolean).map((line) => line.split('\t'));
-  const untracked = range ? [] : git(repo, 'ls-files', '--others', '--exclude-standard', '--', folder)
+  const untracked = range?.includes('..') ? [] : git(repo, 'ls-files', '--others', '--exclude-standard', '--', folder)
     .split('\n').filter(Boolean).map((path) => ['A', path]);
   return [...tracked, ...untracked].map(([status, path]) => ({ status: status[0], path }));
 };
@@ -188,14 +194,21 @@ export const formatGaps = (text, path) => [
   ...alternativeGaps(text),
 ];
 
-const findingsOf = async (repo, { status, path }) => {
+/** The file as the range leaves it: at the range's end commit, or in the working tree for no range or one ref. */
+const contentAt = (repo, range, path) => {
+  if (!range?.includes('..')) return readFile(join(repo, path), 'utf8');
+  const end = range.split(/\.{2,3}/)[1] || 'HEAD';
+  return git(repo, 'show', `${end}:${path}`);
+};
+
+const findingsOf = (repo, range) => async ({ status, path }) => {
   if (status === 'M') return [{ principle: 'DEC-02', path, problem: `edited: ${APPEND_ONLY}` }];
   if (status === 'D') return [{ principle: 'DEC-02', path, problem: `deleted: ${APPEND_ONLY}` }];
-  return formatGaps(await readFile(join(repo, path), 'utf8'), path).map((problem) => ({ principle: 'DEC-03', path, problem }));
+  return formatGaps(await contentAt(repo, range, path), path).map((problem) => ({ principle: 'DEC-03', path, problem }));
 };
 
 /** The range's ADR findings: committed ADRs edited or deleted (DEC-02) and new ones' format gaps (DEC-03). */
 export const checkAdrs = async (repo, { folder = DEFAULT_FOLDER, range } = {}) => {
   const changes = changesOf(repo, folder, range).filter((change) => ADR_FILE.test(change.path.split('/').at(-1)));
-  return { findings: (await Promise.all(changes.map((change) => findingsOf(repo, change)))).flat() };
+  return { findings: (await Promise.all(changes.map(findingsOf(repo, range)))).flat() };
 };
