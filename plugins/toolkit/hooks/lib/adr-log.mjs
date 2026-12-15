@@ -2,7 +2,7 @@
 // work out which ADRs are in force. Used by the `adr` skill's script, the ADR prompt hook and the Reviewer.
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 export const DEFAULT_FOLDER = 'docs/adr';
 
@@ -127,14 +127,19 @@ export const renderAdr = (id, draft) => [
   ...bodyOf(draft),
 ].join('\n');
 
+/** The draft as the next ADR: its id, path and markdown, nothing written. */
+export const planAdr = async (repo, draft, options) => {
+  const number = await nextNumber(repo, options);
+  const id = `ADR-${number}`;
+  return { id, path: join(folderOf(repo, options), `${number}-${slugOf(draft.title)}.md`), markdown: renderAdr(id, draft) };
+};
+
 /** Writes the draft as the next ADR in the folder (created with the first one); returns its id and path. */
 export const writeAdr = async (repo, draft, options) => {
-  const number = await nextNumber(repo, options);
-  const dir = folderOf(repo, options);
-  const path = join(dir, `${number}-${slugOf(draft.title)}.md`);
-  await mkdir(dir, { recursive: true });
-  await writeFile(path, renderAdr(`ADR-${number}`, draft), { flag: 'wx' });
-  return { id: `ADR-${number}`, path };
+  const { id, path, markdown } = await planAdr(repo, draft, options);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, markdown, { flag: 'wx' });
+  return { id, path };
 };
 
 const git = (repo, ...args) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: 'pipe' });

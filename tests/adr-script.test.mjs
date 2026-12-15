@@ -111,3 +111,25 @@ test('Given_an_unknown_command_When_running_the_script_Then_it_prints_the_usage_
   assert.equal(result.status, 2);
   assert.match(result.stderr, /usage: adr\.mjs/);
 });
+
+test('Given_a_draft_on_stdin_and_dry_run_When_running_write_Then_the_path_and_markdown_are_printed_and_nothing_is_written', async () => {
+  const repo = await repoWithSettings();
+
+  const result = spawnSync('node', [script, 'write', '--dry-run', '-'], { cwd: repo, encoding: 'utf8', input: JSON.stringify(draft) });
+
+  assert.equal(result.status, 0, result.stderr);
+  const printed = JSON.parse(result.stdout);
+  assert.equal(printed.id, 'ADR-0001');
+  assert.equal(printed.path, 'decisions/0001-use-polly-for-retries.md');
+  assert.match(printed.markdown, /^# ADR-0001: Use Polly for retries$/m);
+  assert.deepEqual(answer(repo, 'next'), { number: '0001' });
+});
+
+test('Given_a_draft_on_stdin_When_running_write_Then_it_is_written', async () => {
+  const repo = await repoWithSettings();
+
+  const result = spawnSync('node', [script, 'write', '-'], { cwd: repo, encoding: 'utf8', input: JSON.stringify(draft) });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await readFile(join(repo, 'decisions/0001-use-polly-for-retries.md'), 'utf8'), /^covers: \[nuget:Polly\*\]$/m);
+});

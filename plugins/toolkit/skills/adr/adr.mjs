@@ -4,13 +4,15 @@
 //   next                                     the next ADR number
 //   current [--also <repo>]...               the ADRs in force; --also adds another repo's (the system's IaC repo)
 //   covers <ecosystem:id>                    whether an in-force ADR covers it, and which
-//   write <draft.json>                       writes the draft as the next ADR (format: SPEC 2.8)
+//   write [--dry-run] <draft.json|->         writes the draft (a file, or - for stdin) as the next ADR (format:
+//                                            SPEC 2.8); --dry-run prints id, path and markdown, writing nothing
 //   skip once <session> <covers>...          no prompt for these for the rest of the session
 //   skip not-worthy <reason> <covers>...     a lasting "not ADR-worthy here" in the project Profile
 //   check [range]                            edited or deleted ADRs (DEC-02) and format gaps (DEC-03)
 import { readFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve } from 'node:path';
-import { checkAdrs, coveringAdr, currentAdrs, nextNumber, writeAdr } from '../../hooks/lib/adr-log.mjs';
+import { text } from 'node:stream/consumers';
+import { checkAdrs, coveringAdr, currentAdrs, nextNumber, planAdr, writeAdr } from '../../hooks/lib/adr-log.mjs';
 import { recordNotWorthy, skipOnce } from '../../hooks/lib/adr-skips.mjs';
 import { hookSettings } from '../../hooks/lib/hook-settings.mjs';
 import { repoRootOf } from '../../hooks/lib/review-state.mjs';
@@ -32,9 +34,13 @@ const covers = async (repo, options, [entry]) => {
   return adr ? { covered: true, by: adr.id } : { covered: false };
 };
 
-const write = async (repo, options, [draftPath]) => {
-  const { id, path } = await writeAdr(repo, JSON.parse(await readFile(resolve(draftPath), 'utf8')), options);
-  return { id, path: shownPath(repo, path) };
+const draftOf = async (source) => JSON.parse(source === '-' ? await text(process.stdin) : await readFile(resolve(source), 'utf8'));
+
+const write = async (repo, options, args) => {
+  const dryRun = args.includes('--dry-run');
+  const draft = await draftOf(args.find((arg) => arg !== '--dry-run'));
+  const written = await (dryRun ? planAdr : writeAdr)(repo, draft, options);
+  return { ...written, path: shownPath(repo, written.path) };
 };
 
 const SKIPS = {

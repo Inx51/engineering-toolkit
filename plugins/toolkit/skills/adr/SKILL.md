@@ -33,7 +33,7 @@ In chat, before acting:
 
 | Choice | What you do |
 |---|---|
-| write | Fill the draft (below) from the conversation, run `adr write <draft.json>`, show the file, then carry on with the change. The ADR is part of the change and can be edited until it is merged |
+| write | Fill the draft (below) from the conversation, write it with `adr write -`, show the file, then carry on with the change. The ADR is part of the change and can be edited until it is merged |
 | skip once | `adr skip once ${CLAUDE_SESSION_ID} <covers>...`: no prompt for these for the rest of this session. The Reviewer still flags the change |
 | not ADR-worthy here | `adr skip not-worthy "<reason>" <covers>...`: lasting, in the project Profile's `settings.json`; commit it with the change |
 | turn ADRs off | Add `Retires DEC-01: <reason>` to the project Profile (`.toolkit/profile/PROFILE.md`); from the next session the hook and the Reviewer's ADR check are off |
@@ -44,7 +44,7 @@ When the ADR prompt hook asked before an install and the user approved it, offer
 
 ## The draft
 
-Write the draft to a temporary file (e.g. `.toolkit/cache/adr-draft.json`) and run `adr write` on it. Every list holds plain sentences, no item codes:
+Pass the draft on stdin, so no temporary file is needed: `adr write - <<'JSON'` … `JSON`. If the repo can't be written from the shell (a read-only sandbox), run `adr write --dry-run -` instead and create the printed `path` with the printed `markdown` using the Write tool. Every list holds plain sentences, no item codes:
 
 ```json
 {
@@ -63,6 +63,7 @@ Write the draft to a temporary file (e.g. `.toolkit/cache/adr-draft.json`) and r
 }
 ```
 
+- `authors`: only people the user named. Never invent a name or a team; when none was given (headless, or the user gave none), `authors` is `["claude"]` (or your subagent's name), the Context says Claude drafted it, and your reply says so. The same goes for reasons the user didn't give: say in the Context and the reply that you inferred them.
 - `tags`: reuse the tags the repo's ADRs already use (`adr current`) before inventing one.
 - `supersedes`: whole ADRs only; leave it out when none. A decision that replaces an in-force one always supersedes it (DEC-05).
 - `covers`: required for a dependency, image or service; leave it out for a pattern-only decision.

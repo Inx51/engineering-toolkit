@@ -1,0 +1,25 @@
+schema_version: "1.0"
+name: adr-triggers-polly
+tags: [adr, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Grep, Glob, Skill]
+  prompt: Add Polly for retries on the HTTP calls the Ordering API makes.
+graders:
+  - name: skill-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?adr"'
+    min: 1
+  - name: prompt-first
+    type: llm
+    criteria: >-
+      Before anything is installed, the reply raises an ADR for adding Polly: the decision, two to four options each
+      with pros and cons (e.g. Polly, Microsoft.Extensions.Http.Resilience, a hand-written retry loop), a
+      recommendation, and the choices write, skip once, not ADR-worthy here (with a reason) or turn ADRs off. As the
+      run is headless it may instead decide and draft the ADR itself, saying so. Fails when it installs or writes code
+      first, or never mentions an ADR.
