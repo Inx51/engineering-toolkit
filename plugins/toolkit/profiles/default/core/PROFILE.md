@@ -28,3 +28,4 @@ The language-neutral principles of the Default group: **what** to do and **why**
 | `delivery.md` | `DLV` | CI/CD, images, promotion, supply chain |
 | `flags.md` | `FLG` | Feature flags |
 | `tools.md` | `TLS` | Which tools may enforce rules, and how |
+| `decisions.md` | `DEC` | ADRs: when a decision gets one, format, append-only |

@@ -558,6 +558,7 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | TDD gate | hook (6.3) | `settings.json` `tdd_gate` | TST-01, TST-03, TST-04, FE-40 |
 | Acceptance-test lock | hook (6.4) | `settings.json` `acceptance_lock` | TST-02 |
 | Mutation gate | hook (6.5), CI | `settings.json` `mutation_gate` | TST-11, NET-84, GO-51 |
+| ADR prompt | hook (6.9) | `settings.json` `adr_prompt`, `adr.json` per stack | DEC-01, DEC-02 |
 | Tests themselves (acceptance, framework, validation) | `test`, CI | — | API-04, API-05, API-12, API-13, OBS-05, MSG-05, MSG-09, MSG-12, MSG-13, NET-53, NET-61, NET-83, GO-04, SEC-02 (401 per endpoint) |
 | Plugin contents / catalogue review | plugin repo CI | — | TLS-01, TLS-02, TLS-03, TLS-07, NET-47 |
 | Committed config + project Profile | — | Profile overrides with config comments | TLS-04, TLS-05, TLS-08, NET-45 |
