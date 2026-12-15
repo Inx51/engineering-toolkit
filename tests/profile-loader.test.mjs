@@ -222,6 +222,20 @@ test('Given_settings_with_comments_When_loading_Then_no_comment_key_reaches_the_
   assert.equal(JSON.parse(settings).mutation_gate.threshold, 80);
 });
 
+test('Given_a_project_Profile_retiring_DEC_01_When_loading_Then_the_ADR_prompt_is_off_and_otherwise_on', async () => {
+  const retiring = await newRepo();
+  await writeProjectProfile(retiring, { 'PROFILE.md': '# Project\n\nRetires DEC-01: a spike repo, thrown away in May.\n' }, ['default/core']);
+  const keeping = await newRepo();
+
+  await loadProfiles({ cwd: retiring, pluginRoot, isPluginEnabled: allEnabled });
+  await loadProfiles({ cwd: keeping, pluginRoot, isPluginEnabled: allEnabled });
+
+  const settingsOf = async (repo) => JSON.parse(await readFile(join(repo, '.toolkit/cache/settings.json'), 'utf8'));
+  assert.equal((await settingsOf(retiring)).adr_prompt.enabled, false);
+  assert.equal((await settingsOf(keeping)).adr_prompt.enabled, true);
+  assert.equal((await settingsOf(keeping)).adr_prompt.folder, 'docs/adr');
+});
+
 const indexBlockOf = (index, file) => {
   const start = index.indexOf(`\n${file}\n`);
   if (start === -1) return [];

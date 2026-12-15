@@ -37,5 +37,14 @@
     "commands": {
       "frontend": "npx stryker run --incremental"
     }
+  },
+  "adr_prompt": {
+    "manifests": {
+      "frontend": {
+        "npm": [
+          "**/package.json"
+        ]
+      }
+    }
   }
 }

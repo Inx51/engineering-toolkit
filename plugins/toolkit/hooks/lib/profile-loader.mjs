@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeProfileCache } from './profile-cache.mjs';
 import { fittingIndexOf } from './profile-index.mjs';
@@ -17,6 +17,23 @@ const ignoreCache = async (cwd) => {
   await writeFile(join(cwd, '.toolkit/cache/.gitignore'), '*\n');
 };
 
+const markdownIn = async (dir) => {
+  const names = (await readdir(dir, { recursive: true }).catch(() => [])).filter((name) => name.endsWith('.md'));
+  return Promise.all(names.map((name) => readFile(join(dir, name), 'utf8')));
+};
+
+const retires = async (profiles, id) => {
+  const texts = (await Promise.all(profiles.map((profile) => markdownIn(profile.dir)))).flat();
+  return texts.some((text) => new RegExp(`^Retires ${id}:`, 'm').test(text));
+};
+
+/** A retired DEC-01 turns the ADR prompt off (SPEC 2.8): the Profile line, not the settings, is what users write. */
+const settingsFor = async (profiles) => {
+  const settings = await settingsOf(profiles);
+  if (settings.adr_prompt && (await retires(profiles, 'DEC-01'))) settings.adr_prompt.enabled = false;
+  return settings;
+};
+
 const loadRepo = async (cwd, options) => {
   const { pluginRoot } = options;
   await ignoreCache(cwd);
@@ -26,7 +43,7 @@ const loadRepo = async (cwd, options) => {
   const files = await writeProfileCache(profiles, cacheDir, await wholeStacksOf(pluginRoot));
   const index = fittingIndexOf(profiles, warnings, files);
   await writeFile(join(cacheDir, 'index.md'), index);
-  const settings = await settingsOf(profiles);
+  const settings = await settingsFor(profiles);
   await writeFile(join(cwd, '.toolkit/cache/settings.json'), `${JSON.stringify(settings, null, 2)}\n`);
   return index;
 };

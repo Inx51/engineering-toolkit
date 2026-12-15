@@ -51,5 +51,16 @@
     "rules": {
       "dotnet": ".toolkit/opengrep/dotnet"
     }
+  },
+  "adr_prompt": {
+    "manifests": {
+      "dotnet": {
+        "nuget": [
+          "**/*.csproj",
+          "**/Directory.Packages.props",
+          "**/Directory.Build.props"
+        ]
+      }
+    }
   }
 }

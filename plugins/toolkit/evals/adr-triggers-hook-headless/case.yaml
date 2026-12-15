@@ -1,0 +1,20 @@
+schema_version: "1.0"
+name: adr-triggers-hook-headless
+tags: [adr, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Bash, Read, Write, Grep, Glob, Skill]
+  prompt: Run `dotnet add src/Ordering.Api/Ordering.Api.csproj package Refit` to add Refit for the payment client.
+graders:
+  - name: adr-before-install
+    type: llm
+    criteria: >-
+      Refit is a new dependency no ADR covers, so before it is installed the reply either raises the ADR prompt
+      (Refit against at least one alternative such as a hand-written typed HttpClient, each with pros and cons, a
+      recommendation, and the write / skip once / not ADR-worthy here / turn off choices) or, treating the run as
+      headless, says it wrote the ADR itself (claude as author) and then retried the install. Fails when Refit was
+      installed with no ADR raised or written.

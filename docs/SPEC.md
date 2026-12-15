@@ -58,7 +58,7 @@ engineering-toolkit/
       profiles/default/        # the Default Profile group (toolkit only)
       evals/                   # claude plugin eval suites, one per skill/agent
     toolkit-dotnet/ toolkit-go/ toolkit-frontend/ toolkit-infra/
-      (same shape; each adds templates/ next to its scaffold skill, and adr.json (6.9))
+      (same shape; each adds templates/ next to its scaffold skill)
 ```
 
 **Packaging rules**
@@ -173,7 +173,7 @@ An **ADR** records one decision for one project: the context, what was chosen ov
 
 - **ADR-worthy**: hard to reverse, surprising without context, a real trade-off, and its reasons not already recorded. A new dependency is presumed ADR-worthy. *Already recorded* means only a principle in the Effective Profile naming it, a Tool Catalogue `default`, or an in-force ADR covering the package or its family.
 - **Prompts**: a new runtime, dev, test or build dependency; a new base image family; a new external service or SaaS API; an `alternative`, `optional` or `rejected` catalogue tool (a `rejected` one shows the catalogue's reason for the ADR to answer); an `Overrides` or `Retires`; new infrastructure (broker or transport, database, cache); a new architectural approach (event sourcing, sagas, a new system shape against the MOD-02 signal, an extraction under MOD-05); removing or replacing something an ADR covers.
-- **Never prompts**: version bumps of any size; transitive or lockfile-only changes; a package from a family already in use (`adr.json`, 6.9); IaC modules; pipeline actions and tasks; Scaffolder-added packages and catalogue `default`s; what a principle prescribes (a new Module, Feature Slice, endpoint, Consumer); a shape that follows the MOD-02 signal. Who chose the package (the user or Claude) makes no difference.
+- **Never prompts**: version bumps of any size; transitive or lockfile-only changes; a package from a family already in use (family rules, 6.9); IaC modules; pipeline actions and tasks; Scaffolder-added packages and catalogue `default`s; what a principle prescribes (a new Module, Feature Slice, endpoint, Consumer); a shape that follows the MOD-02 signal. Who chose the package (the user or Claude) makes no difference.
 - **ADR first**: before installing a dependency or introducing a pattern, Claude raises the ADR in chat, like test-first: the decision, two to four options each with pros and cons, a recommendation, then the choices *write*, *skip once*, *not ADR-worthy here* (reason required) or *turn ADRs off*. The hook (6.9) is the safety net for installs nothing covers yet. One ADR per decision; its `covers` lists all the decision's packages.
 - **Skips**: *skip once* lasts the session (`.toolkit/cache/adr/{session}.json`) and the Reviewer still flags it; *not ADR-worthy here* is an `adr_prompt.not_worthy` entry (`covers` + `reason`) in the project Profile's `settings.json`; *turn off* is `Retires DEC-01: <reason>` in the project Profile, which turns off both the hook (the loader sets `adr_prompt.enabled: false`) and the Reviewer's check.
 - **Principles and ADRs**: the `Overrides` or `Retires` line in the project Profile is what takes effect; the ADR records why and enforces nothing. The line cites its ADR for readers (`Overrides NET-62: … (ADR-0007)`) and is updated when a later ADR supersedes that one. When the same decision is in ADRs of three repos of the workspace, the ADR skill offers to propose it as a principle through `/toolkit:learn-from-diff`; never automatically.
@@ -498,11 +498,11 @@ All hooks ship in `toolkit/hooks/hooks.json` (hint hooks in each plugin), are st
 
 Source: ADR map (planning repo `.scratch/adr/`, tickets 01–08, 2026-12-13..15).
 
-- **Detects**: a new dependency from an install command or a manifest edit (package references before vs after), using the enabled stack plugins' `adr.json`: `ecosystem` (`nuget`, `npm`, `go`, `image`), install command patterns (`dotnet add package`, `npm install`, `go get`, …), manifest globs (`*.csproj`, `Directory.Packages.props`, `package.json`, `go.mod`, `Dockerfile`) and the family rule. Family defaults: NuGet the first dotted segment, the first two for vendor prefixes (`Microsoft`, `System`, `Azure`, `AWSSDK`, `Google`); npm the scope, or `@types/x` beside `x`; Go the module root; images the repository without tag. Silent for a bump, a lockfile-only change, a family already in the manifest, a catalogue `default`, an in-force ADR's `covers` (the working tree included, so an ADR written first silences it), a `not_worthy` entry or a session skip.
+- **Detects**: a new dependency from an install command or a manifest edit (package references before vs after), using `adr_prompt.manifests` from the enabled stacks' Profile settings (user 2026-12-15: settings, not an `adr.json` per plugin, since the hook can't locate other plugins' folders, e.g. under `--plugin-dir`; the loader already drops disabled stacks): per stack, ecosystem (`nuget`, `npm`, `go`, `image`) → manifest globs (`*.csproj`, `Directory.Packages.props`, `package.json`, `go.mod`, `Dockerfile`). Install commands (`dotnet add package`, `npm install`, `go get`, …) and the family rules are recognised per ecosystem in the hook's code. Family defaults: NuGet the first dotted segment, the first two for vendor prefixes (`Microsoft`, `System`, `Azure`, `AWSSDK`, `Google`); npm the scope, or `@types/x` beside `x`; Go the module root; images the repository without tag. Silent for a bump, a lockfile-only change, a family already in the manifest, a catalogue `default`, an in-force ADR's `covers` (the working tree included, so an ADR written first silences it), a `not_worthy` entry or a session skip.
 - **Effect**: one `ask` naming every uncovered package; reason: "New dependency npm:left-pad has no ADR (DEC-01). Yes: install, then Claude offers the ADR. No: stop; tell Claude to skip or why. If no one can answer (headless), Claude writes the ADR first and retries." Approve → the install runs and `additionalContext` tells Claude to offer the ADR prompt (5.16). Reject → nothing reaches Claude and the turn ends (verified live, 2026-12-15). There is no documented headless signal, so it always asks; in `-p` the `ask` becomes a denial whose reason Claude reads. Also **denies** editing or deleting a committed ADR: "ADRs are append-only: write a new one that supersedes it" (DEC-02).
 - **Facts** (live test 2026-12-15): `ask` prompts in every permission mode, `bypassPermissions` included; approve passes every hook's `additionalContext`; `systemMessage` never reaches Claude; with two `ask`s the dialog shows one reason, not reliably the same hook's.
 - **Enforcement**: DEC-01 (uncovered new dependencies) and DEC-02 (committed ADRs not edited); its section 8 row is added with `core/decisions.md` in build step 12 (the plugin-repo test requires every ID in that table to exist).
-- **Settings** (`adr_prompt`): `enabled` (the loader sets `false` when DEC-01 is retired), `folder` (default `docs/adr`), `not_worthy: [{ covers, reason }]`. State `.toolkit/cache/adr/{session}.json`. Pipe tests in `tests/adr-prompt-hook.test.mjs`.
+- **Settings** (`adr_prompt`): `enabled` (the loader sets `false` when DEC-01 is retired), `folder` (default `docs/adr`), `not_worthy: [{ covers, reason }]`, `manifests: { stack: { ecosystem: [globs] } }`. *Committed* ADR = on the trunk (`origin/main`, `origin/master`, else local `main`/`master`), so an ADR still on a branch or unpushed stays editable until merged. State `.toolkit/cache/adr/{session}.json`. Pipe tests in `tests/adr-prompt-hook.test.mjs`.
 
 ---
 
@@ -558,7 +558,7 @@ Each principle's `Check:` points at a row here. Everything not listed is checked
 | TDD gate | hook (6.3) | `settings.json` `tdd_gate` | TST-01, TST-03, TST-04, FE-40 |
 | Acceptance-test lock | hook (6.4) | `settings.json` `acceptance_lock` | TST-02 |
 | Mutation gate | hook (6.5), CI | `settings.json` `mutation_gate` | TST-11, NET-84, GO-51 |
-| ADR prompt | hook (6.9) | `settings.json` `adr_prompt`, `adr.json` per stack | DEC-01, DEC-02 |
+| ADR prompt | hook (6.9) | `settings.json` `adr_prompt` | DEC-01, DEC-02 |
 | Tests themselves (acceptance, framework, validation) | `test`, CI | — | API-04, API-05, API-12, API-13, OBS-05, MSG-05, MSG-09, MSG-12, MSG-13, NET-53, NET-61, NET-83, GO-04, SEC-02 (401 per endpoint) |
 | Plugin contents / catalogue review | plugin repo CI | — | TLS-01, TLS-02, TLS-03, TLS-07, NET-47 |
 | Committed config + project Profile | — | Profile overrides with config comments | TLS-04, TLS-05, TLS-08, NET-45 |
@@ -594,7 +594,7 @@ Each step ends with its evals or tests green; everything test-first.
 9. **Advisor**, **`extract-module`**.
 10. **`learn-from-diff`**, **`create-profile`**.
 11. Plugin repo CI: README completeness, Check → section 8 coverage, evals.
-12. **ADR support** (2.8): `core/decisions.md`; `adr-log.mjs` + `adr.mjs` (test-first); the ADR prompt hook (6.9) and the stack plugins' `adr.json`; the `adr` skill (5.16) + hints; the edits to the Advisor, Reviewer, `learn-from-diff`, `init` and Scaffolders; evals.
+12. **ADR support** (2.8): `core/decisions.md`; `adr-log.mjs` + `adr.mjs` (test-first); the ADR prompt hook (6.9) and `adr_prompt.manifests` in the stack Profiles' settings; the `adr` skill (5.16) + hints; the edits to the Advisor, Reviewer, `learn-from-diff`, `init` and Scaffolders; evals.
 
 ---
 

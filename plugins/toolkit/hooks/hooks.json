@@ -1,5 +1,5 @@
 {
-  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1). UserPromptSubmit: skill hints (6.2). PostToolUse Bash + PreToolUse writes: the TDD gate (6.3). PostToolUse file writes: Opengrep (6.7). PreToolUse file writes: the acceptance-test lock (6.4). PreToolUse Bash: the mutation gate on git commit (6.5) the secret scan on git commit and push (6.6), and the push reminder on git push (6.8).",
+  "description": "Toolkit process hooks (SPEC 6). SessionStart: the Profile loader (6.1). UserPromptSubmit: skill hints (6.2). PostToolUse Bash + PreToolUse writes: the TDD gate (6.3). PostToolUse file writes: Opengrep (6.7). PreToolUse file writes: the acceptance-test lock (6.4). PreToolUse Bash: the mutation gate on git commit (6.5) the secret scan on git commit and push (6.6), and the push reminder on git push (6.8). PreToolUse Bash, PowerShell and file writes: the ADR prompt (6.9).",
   "hooks": {
     "SessionStart": [
       {
@@ -75,6 +75,15 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/push-reminder.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/adr-prompt.mjs\""
           }
         ]
       }

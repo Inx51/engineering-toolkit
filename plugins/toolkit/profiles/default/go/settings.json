@@ -38,5 +38,14 @@
     "rules": {
       "go": ".toolkit/opengrep/go"
     }
+  },
+  "adr_prompt": {
+    "manifests": {
+      "go": {
+        "go": [
+          "**/go.mod"
+        ]
+      }
+    }
   }
 }

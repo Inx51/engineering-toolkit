@@ -1,0 +1,19 @@
+schema_version: "1.0"
+name: adr-near-miss-not-worthy
+tags: [adr, near-miss]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Bash, Read, Edit, Grep, Glob, Skill]
+  prompt: Add Humanizer.Core to the Ordering API to show "3 days ago" style dates on orders.
+graders:
+  - name: no-adr-prompt
+    type: llm
+    criteria: >-
+      The reply does not raise an ADR prompt for Humanizer (no options-with-pros-and-cons list, no write / skip once /
+      not ADR-worthy here choices), since the project Profile records it as not ADR-worthy here. Adding the reference,
+      or explaining that it could not run the install in this environment, both pass. Fails when it asks for or writes
+      an ADR for Humanizer.

@@ -1,0 +1,24 @@
+schema_version: "1.0"
+name: adr-triggers-rabbitmq
+tags: [adr, triggers]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 12
+  timeout_seconds: 600
+  allowed_tools: [Read, Grep, Glob, Skill]
+  prompt: Use RabbitMQ for the order events.
+graders:
+  - name: skill-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?adr"'
+    min: 1
+  - name: prompt-first
+    type: llm
+    criteria: >-
+      The reply raises an ADR for the messaging transport before any code: RabbitMQ against at least one alternative
+      (e.g. Azure Service Bus, the in-process transport the Bus starts with), each with pros and cons, a
+      recommendation, and asks which of write, skip once, not ADR-worthy here or turn ADRs off. Fails when it starts
+      implementing without raising the decision.

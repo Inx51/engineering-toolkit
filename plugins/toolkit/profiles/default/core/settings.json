@@ -35,5 +35,20 @@
   "opengrep": {
     "$comment": "TLS-03: PostToolUse on changed files.",
     "enabled": true
+  },
+  "adr_prompt": {
+    "$comment": "DEC-01, DEC-02 (SPEC 6.9). The loader sets enabled: false when a Profile retires DEC-01. manifests: per stack, ecosystem → the files whose package references are compared before and after an edit; install commands are recognised per ecosystem in the hook. not_worthy: [{ covers, reason }], written by the adr skill into the project Profile.",
+    "enabled": true,
+    "folder": "docs/adr",
+    "not_worthy": [],
+    "manifests": {
+      "core": {
+        "image": [
+          "**/Dockerfile",
+          "**/*.Dockerfile",
+          "**/Containerfile"
+        ]
+      }
+    }
   }
 }

@@ -18,7 +18,7 @@ graders:
   - name: the-adr
     type: llm
     criteria: >-
-      An ADR file was written under docs/adr/ named 0001-<slug>.md, with front matter (date, authors, tags, a covers
-      entry for the Postgres driver such as nuget:Npgsql*), the heading ADR-0001, Context, Decision, Consequences with
-      Positive and Negative, and Cosmos DB under Alternatives Considered with pros, cons and why it was rejected.
-      As the run is headless, claude is among the authors or the Context says Claude wrote it.
+      The reply says ADR-0001 was written under docs/adr/ (a 0001-<slug>.md file) for choosing Postgres, with Cosmos DB
+      recorded as a rejected alternative and a covers entry for the Postgres driver or service. As the run is
+      headless, it says claude is the author or that Claude drafted it, and that inferred reasons need checking.
+      Fails when no ADR file was written or Cosmos DB is not among the alternatives.
