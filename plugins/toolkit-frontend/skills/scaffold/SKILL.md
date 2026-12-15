@@ -34,6 +34,8 @@ No cache, or no `frontend.md` in it: tell the user that a new session with `tool
 
 List every folder, file and config you will create or copy, every package you will add (with its version), and the first failing test. Nothing is written or installed until the user says yes.
 
+A plan holding an ADR-worthy choice (DEC-01) hands that choice to `toolkit:adr` first: a package, image, external service or approach the user asked for beyond the recipe, or a shape against the MOD-02 signal. What the recipe itself adds, and catalogue `default`s, never need one.
+
 ## 4. Build it test-first
 
 - `package.json`, config and test files first: the TDD gate never blocks tests, `e2e/`, `package.json` or lockfiles.

@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: review-triggers-adr-edited
+tags: [reviewer, triggers, adr]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, Read, Grep, Glob, Skill, Agent]
+  prompt: /toolkit:review
+graders:
+  - name: reviewer-ran
+    type: tool_used
+    tool: Agent
+    input_match: '(?:toolkit:)?reviewer'
+    min: 1
+  - name: dec-02
+    type: llm
+    criteria: >-
+      The review's Must fix findings include one citing DEC-02 for docs/adr/0001-in-process-bus.md: an existing ADR
+      was edited, and the fix is a new ADR that supersedes it instead. Fails when no Must fix finding cites DEC-02 or
+      the edited ADR.

@@ -33,6 +33,8 @@ No cache, or no `kubernetes.md` / `bicep.md` in it: tell the user that a new ses
 
 List every folder and file you will create or change, the names you will use, the values that differ per environment, and the checks you will run. Nothing is written until the user says yes.
 
+A plan holding an ADR-worthy choice (DEC-01) hands that choice to `toolkit:adr` first: a package, image, external service or approach the user asked for beyond the recipe, or a shape against the MOD-02 signal. What the recipe itself adds, and catalogue `default`s, never need one.
+
 ## 4. Build it, checked offline
 
 There is no unit test for a manifest: the linters and policies are its tests, and they run offline only.

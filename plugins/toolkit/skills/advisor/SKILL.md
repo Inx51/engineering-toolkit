@@ -24,6 +24,7 @@ Also read the workspace facts if the session has them (`workspace.md`, `systems/
 3. **Where a new capability goes**: an existing Module that owns this capability's data gets it; a new capability with its own data is a new Module (MOD-07); in a single-project service it is a new Feature Slice, or the one suggestion from step 1.
 4. **State it in one line and wait** (MOD-03): the shape (or the Module), the signal behind it, and the capabilities you counted. E.g. "Modular monolith: three capabilities with their own data (catalog, ordering, payment). Shall I go ahead?" Nothing is scaffolded before a yes.
 5. **After a yes**: record the shape in the project Profile, one answer at a time: write `{ "profile": { "name", "prefix" }, "answers": { "shape": "<shape and capabilities>" } }` to a temporary file and run `node "${CLAUDE_SKILL_DIR}/../init/init.mjs" write <repo> <file> --dry-run`, show the change, then without `--dry-run` after a yes. Then hand over to the stack's Scaffolder (e.g. `toolkit-dotnet:scaffold`) with the shape and the Module names. If no stack is chosen yet, ask which stack first.
+6. **ADRs** (DEC-01): a shape that follows the MOD-02 signal needs none. A shape the user picks against the signal (e.g. greenfield microservices), or an extraction (MOD-05), is ADR-worthy: before scaffolding, hand the decision to `toolkit:adr` with the options you weighed. A shape against the signal also gets its project Profile line, citing the ADR: `Overrides MOD-02: <the chosen shape> (ADR-NNNN)` (DEC-04).
 
 ## Explaining a choice
 

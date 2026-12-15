@@ -34,6 +34,8 @@ No cache, or no `dotnet/` folder in it: tell the user that a new session with `t
 
 List every project, folder and file you will create, the config you will copy, and the first failing test. Nothing is written until the user says yes.
 
+A plan holding an ADR-worthy choice (DEC-01) hands that choice to `toolkit:adr` first: a package, image, external service or approach the user asked for beyond the recipe, or a shape against the MOD-02 signal. What the recipe itself adds, and catalogue `default`s, never need one.
+
 ## 4. Build it test-first
 
 - Project files, solution entries and config first: the TDD gate never blocks `*.csproj`, `*.props`, `*.sln*` and test projects.

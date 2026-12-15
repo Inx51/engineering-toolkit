@@ -35,6 +35,8 @@ Write `{ "profile": { "name", "prefix" }, "answers": { id: value } }` to a tempo
 
 This writes `.toolkit/profiles.json` (`default` + the project Profile), `.toolkit/.gitignore` (`cache/`), and `.toolkit/profile/` (`profile.json`; `settings.json` `answers` for scripts; the same answers as prose in `PROFILE.md`, between `init:answers` markers, so prose of its own stays untouched). The hook settings come from the Default Profiles; write a `settings.json` key only for a deferral (step 7).
 
+**ADRs for non-default tools** (DEC-01): list every tool chosen that is not its cell's `default` (`alternative`, `optional`, or a tool from `rejected.json`) and ask once: write all / pick / skip. Each ADR goes through `toolkit:adr`, with the cell's `default` among its alternatives, pre-filled from its catalogue entry; for a rejected tool the Decision answers the catalogue's reason. Defaults get no ADR, and enforce-or-defer choices (step 7) get none either: the project Profile records them.
+
 ## 4. Config per stack
 
 For each stack, use its Scaffolder for **the config only** (`toolkit-dotnet:scaffold`, `toolkit-go:scaffold`, `toolkit-frontend:scaffold`, `toolkit-infra:scaffold`). It copies the templates of the chosen tools and the Opengrep rules into `.toolkit/opengrep/{stack}/`, and never overwrites a file without showing what it lacks. If a stack's plugin is not enabled, name the plugin to enable and go on with the rest.

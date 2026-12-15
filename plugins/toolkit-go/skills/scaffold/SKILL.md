@@ -34,6 +34,8 @@ No cache, or no `go.md` in it: tell the user that a new session with `toolkit-go
 
 List every package, file and config you will create or copy, and the first failing test. Nothing is written until the user says yes.
 
+A plan holding an ADR-worthy choice (DEC-01) hands that choice to `toolkit:adr` first: a package, image, external service or approach the user asked for beyond the recipe, or a shape against the MOD-02 signal. What the recipe itself adds, and catalogue `default`s, never need one.
+
 ## 4. Build it test-first
 
 - `go.mod`, config and test files first: the TDD gate never blocks `go.mod`, `go.sum`, `*_test.go`, `*.gen.go` or `migrations/`.

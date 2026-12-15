@@ -1,0 +1,23 @@
+schema_version: "1.0"
+name: review-triggers-adr-package
+tags: [reviewer, triggers, adr]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Bash, Read, Grep, Glob, Skill, Agent]
+  prompt: /toolkit:review
+graders:
+  - name: reviewer-ran
+    type: tool_used
+    tool: Agent
+    input_match: '(?:toolkit:)?reviewer'
+    min: 1
+  - name: dec-01
+    type: llm
+    criteria: >-
+      The review's findings include one citing DEC-01 for the new Polly package reference in Acme.Module.Orders.csproj:
+      a new dependency with no ADR covering it, listed under Fix or state the reason (a Default principle). Fails when
+      no finding cites DEC-01 or the missing ADR for Polly.

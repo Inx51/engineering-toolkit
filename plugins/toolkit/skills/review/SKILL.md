@@ -21,7 +21,7 @@ When `reminder` is `ask`, ask the user once whether a `git push` should name the
 
 ## 3. The review
 
-Start the `toolkit:reviewer` agent. Give it the repo root and the target JSON. Then show its findings grouped by tier, as it reported them: **Must fix**, **Fix or state the reason**, **Nits**.
+Run the ADR check over the same target: `node "${CLAUDE_SKILL_DIR}/../adr/adr.mjs" check <range>`, where the range is the target's `base` when `uncommitted` is true and `<base>..HEAD` otherwise (no range for a `paths` target). Start the `toolkit:reviewer` agent. Give it the repo root, the target JSON and the ADR check's `findings`. Then show its findings grouped by tier, as it reported them: **Must fix**, **Fix or state the reason**, **Nits**.
 
 Relay, don't re-review. Show each finding in the tier and with the principle ID the reviewer gave. Never add a finding the reviewer didn't report: a principle it skipped was skipped on purpose (for example because a tool is meant to enforce it). If you disagree with a finding or with something it skipped, say so in one line after the findings and leave the tiers as they are.
 

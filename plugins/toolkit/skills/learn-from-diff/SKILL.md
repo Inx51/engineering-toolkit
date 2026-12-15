@@ -30,6 +30,7 @@ Per theme, state your guess in one line, citing the closest principle ID, and as
 - **New principle**: proposed tier *Rule* when the answer says always/never, else *Default*; ID from `learn next-id <dir> <PREFIX>`.
 - **Amend an ID**: wording, tier, or an exception. A principle from another Profile is amended with `Overrides {ID}: …` in the target Profile, never in its owner's file (unless the target *is* the owner).
 - **Retire an ID**: `Retires {ID}: reason` in the target Profile, never a deletion.
+- **Project decision → ADR**: it holds only for this project and is ADR-worthy (DEC-01): hand it to `toolkit:adr`, which writes the ADR into this repo; nothing goes into a Profile. It doesn't count toward the one-off rule below.
 - **One-off**: nothing changes. If the log already holds two one-offs on the same theme, this is the third: propose a principle.
 - **The toolkit broke a principle**: the generated code was wrong; name the skill or template that produced it and fix that, not the Profile.
 
