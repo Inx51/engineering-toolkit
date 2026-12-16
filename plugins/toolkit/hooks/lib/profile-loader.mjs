@@ -18,7 +18,7 @@ const ignoreCache = async (cwd) => {
 };
 
 const markdownIn = async (dir) => {
-  const names = (await readdir(dir, { recursive: true }).catch(() => [])).filter((name) => name.endsWith('.md'));
+  const names = (await readdir(dir, { recursive: true }).catch(() => [])).filter((name) => name.endsWith('.md') && !name.endsWith('README.md'));
   return Promise.all(names.map((name) => readFile(join(dir, name), 'utf8')));
 };
 

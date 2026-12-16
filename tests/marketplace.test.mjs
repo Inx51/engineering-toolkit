@@ -63,3 +63,17 @@ for (const name of plugins) {
     assert.match(readme, /^\| Component \| Kind \| Starts \| Inputs \| Writes \| Example \|$/m);
   });
 }
+
+// Claude Code loads every .md in a plugin's agents/ folder as an agent, so docs about agents live elsewhere.
+test('Given_the_plugins_When_listing_their_agents_folders_Then_every_markdown_file_is_an_agent_definition', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const notAgents = [];
+  for (const plugin of plugins) {
+    const names = await readdir(new URL(`plugins/${plugin}/agents/`, root)).catch(() => []);
+    for (const name of names.filter((file) => file.endsWith('.md'))) {
+      const text = await readFile(new URL(`plugins/${plugin}/agents/${name}`, root), 'utf8');
+      if (!/^---\n[\s\S]*?^name:\s*\S/m.test(text)) notAgents.push(`${plugin}/agents/${name}`);
+    }
+  }
+  assert.deepEqual(notAgents, []);
+});

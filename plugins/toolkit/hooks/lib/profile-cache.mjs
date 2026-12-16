@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { readTextIfExists } from './files.mjs';
 
 const notStackFiles = new Set(['learning-log.md']);
+// PROFILE.md is read on its own; a README describes the Profile for people and holds no principles.
+const NOT_AREA_FILES = new Set(['PROFILE.md', 'README.md']);
 
 const partOf = (profile, target, content) => ({
   target,
@@ -12,7 +14,7 @@ const partOf = (profile, target, content) => ({
 const markdownIn = async (dir) => {
   const entries = await readdir(dir, { withFileTypes: true });
   return entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'PROFILE.md')
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !NOT_AREA_FILES.has(entry.name))
     .map((entry) => entry.name);
 };
 

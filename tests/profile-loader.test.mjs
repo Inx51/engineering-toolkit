@@ -186,6 +186,22 @@ test('Given_a_project_Profile_with_a_learning_log_When_loading_Then_the_log_is_n
   await assert.rejects(stat(join(repo, '.toolkit/cache/profile/learning-log')), { code: 'ENOENT' });
 });
 
+test('Given_READMEs_in_a_Profile_and_its_stack_folder_When_loading_Then_they_are_not_cached_or_indexed', async () => {
+  const repo = await newRepo();
+  await writeProjectProfile(repo, {
+    'README.md': '# The mailer Profile\n\nWhat this Profile is for.\n',
+    'dotnet/README.md': '# The mailer .NET part\n',
+    'dotnet/web.md': '### MLR-01 Mail endpoints are internal\nTier: Rule\n',
+  }, ['default/core', 'default/dotnet']);
+
+  await loadProfiles({ cwd: repo, pluginRoot, isPluginEnabled: allEnabled });
+
+  const index = await readFile(join(repo, '.toolkit/cache/profile/index.md'), 'utf8');
+  await assert.rejects(stat(join(repo, '.toolkit/cache/profile/README')), { code: 'ENOENT' });
+  await assert.rejects(stat(join(repo, '.toolkit/cache/profile/dotnet/README.md')), { code: 'ENOENT' });
+  assert.ok(!index.includes('README'));
+});
+
 test('Given_a_cache_from_an_earlier_run_When_loading_Then_files_no_Profile_produces_are_gone', async () => {
   const repo = await newRepo();
   await mkdir(join(repo, '.toolkit/cache/profile/removed'), { recursive: true });
