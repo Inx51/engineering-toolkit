@@ -4,7 +4,7 @@
 
 ### GO-01 Layout
 Tier: Rule
-Hosts in `cmd/{host}`; each Module one package `internal/{module}/`, with nested `internal/{module}/internal/{slice}/` only once it grows sub-packages (the compiler then enforces MOD-08); contracts in `internal/{module}/contracts`; Framework Libraries in `internal/platform/{name}`. Pattern names are file names (`repository.go`, `mapping.go`, `consumer.go`). Lowercase singular package names; no `common` or `util` packages.
+Hosts in `cmd/{host}`; each Module one package `internal/{module}/`, with every Feature Slice its own package `internal/{module}/features/{slice}/` (always wrapped in `features/`, also in a single service; package name = the slice, lowercase); contracts in `internal/{module}/contracts`; Framework Libraries in `internal/platform/{name}`. Pattern names are file names (`repository.go`, `mapping.go`, `consumer.go`). Lowercase singular package names; no `common` or `util` packages.
 Overrides MOD-12 (folders → files and packages).
 Why: the common Go layout, with the compiler guarding `internal/`.
 Check: go-arch-lint (= architecture tests); Reviewer.

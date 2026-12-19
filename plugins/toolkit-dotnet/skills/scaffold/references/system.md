@@ -10,12 +10,12 @@ The shape is settled before anything is created (MOD-02, MOD-03). Names below us
 
 ## Small workload (function, worker, CLI)
 
-One project, `src/{Prefix}.{Name}/`, plus its `.Tests`. No Contracts, Modules or Aspire unless the user asks. Feature folders only when there is more than one feature.
+One project, `src/{Prefix}.{Name}/`, plus its `.Tests`. No Contracts, Modules or Aspire unless the user asks. Features, when there is more than one, go under `Features/`.
 
 ## Single-project service (MOD-06)
 
 ```
-src/{Prefix}.{Service}/                 # the Host: Program.cs, Feature Slices, Common/
+src/{Prefix}.{Service}/                 # the Host: Program.cs, Features/{Slice}/, Common/
 src/{Prefix}.{Service}.Contracts/       # request/response models, published events
 src/{Prefix}.{Service}.Tests/           # Acceptance/, Unit/, Architecture/
 src/{Prefix}.{Service}.TestSupport/     # WebApplicationFactory fixture, Testcontainers, Respawn
@@ -23,7 +23,7 @@ src/{Prefix}.ServiceDefaults/           # telemetry, health, resilience, auth wi
 src/{Prefix}.AppHost/                   # Aspire (NET-11)
 ```
 
-Slices use the same layout as a Module ([slice.md](slice.md)), so the service can become a Module later. The MessageBus only when it exchanges messages with other systems.
+Slices use the same layout as a Module ([slice.md](slice.md)): always `Features/{Slice}/`, never at the project root, so the service can become a Module later. The MessageBus only when it exchanges messages with other systems.
 
 ## Modular monolith
 

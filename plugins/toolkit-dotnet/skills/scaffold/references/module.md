@@ -23,7 +23,7 @@ Common/Database/Entities/
 Common/Database/EntityTypeConfigurations/
 Common/Database/Migrations/
 Services/{Module}Service.cs                    # implements I{Module}Service when other Modules read from it (NET-07)
-{Slice}/…                                      # one folder per Feature Slice (slice.md)
+Features/{Slice}/…                             # one folder per Feature Slice, always under Features/ (slice.md)
 ```
 
 - `Add{Module}` registers the DbContext, the Options (NET-10), `AddModuleBus<{Module}DbContext>("{module}")` when the Module publishes or consumes (NET-50), the public API, and calls each slice's `Add{Slice}`. `Use{Module}` calls each slice's `Use{Slice}`.

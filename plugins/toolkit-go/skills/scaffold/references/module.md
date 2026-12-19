@@ -10,14 +10,12 @@ internal/{module}/
   config.go              # Config struct with Validate(), parsed with caarlos0/env (GO-21)
   repository.go          # intent-named methods, plain SQL or sqlc (PAT-04, GO-20)
   mapping.go             # hand-written mapping functions (PAT-10)
-  handler.go             # when it serves HTTP (handler.md)
-  consumer.go            # when it consumes messages (consumer.md)
   migrations/            # embedded SQL, own schema (GO-23, MOD-11)
   contracts/contracts.go # what other Modules may use
-  internal/{slice}/      # only once the Module grows sub-packages
+  features/{slice}/      # one package per Feature Slice: handler.go, consumer.go, mapping.go (handler.md, consumer.md)
 ```
 
-Pattern names are file names. Another Module is reached through its `contracts` package only (MOD-08); go-arch-lint enforces it once the Module's entries are added ([config.md](config.md)).
+Pattern names are file names. Slices are always packages under `features/`, never files at the Module root. Another Module is reached through its `contracts` package only (MOD-08); go-arch-lint enforces it once the Module's entries are added ([config.md](config.md)).
 
 ## module.go (GO-03)
 

@@ -5,10 +5,10 @@ A slice in the receiving Module reacts to another Module's event (or receives a 
 ## Files (NET-52)
 
 ```
-{Slice}/Consumers/{Contract}Consumer.cs   # e.g. OrderPlacedV1Consumer : IConsumer<IOrderPlacedV1>
-{Slice}/Events/{Contract}.cs              # the receiver's own internal sealed record OrderPlacedV1 : IOrderPlacedV1,
+Features/{Slice}/Consumers/{Contract}Consumer.cs   # e.g. OrderPlacedV1Consumer : IConsumer<IOrderPlacedV1>
+Features/{Slice}/Events/{Contract}.cs              # the receiver's own internal sealed record OrderPlacedV1 : IOrderPlacedV1,
                                           # a classic constructor with a parameter per property (NET-06, NET-21)
-{Slice}/Extensions/ModuleBusBuilderExtensions.cs   # registers the consumer on the Module's bus builder
+Features/{Slice}/Extensions/ModuleBusBuilderExtensions.cs   # registers the consumer on the Module's bus builder
 ```
 
 - `ConsumeAsync(message, context, ct)` returns `Task<Result>`: a failed `Result` dead-letters at once, an exception retries (MSG-13). Duplicates are handled by the framework's inbox (MSG-12); the consumer still must not depend on order unless ordering was opted into (MSG-14).

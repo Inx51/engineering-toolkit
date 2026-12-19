@@ -6,8 +6,8 @@ HTTP is spec-first in Go (GO-40): `openapi.yaml` is changed first, then the serv
 
 1. Add the operation to `openapi.yaml`: path under its version (API-02), request and response schemas with `additionalProperties: false` (API-04), ProblemDetails responses for 400/401/403/404 (API-05), and pagination for a list (API-07). Run the API skill's checks for naming and status codes.
 2. Regenerate with oapi-codegen (strict server) into `*.gen.go`; never edit generated files. A drift check in CI regenerates and diffs; oasdiff reports breaking changes.
-3. The acceptance test `internal/{module}/acceptance_{feature}_test.go` (`//go:build acceptance`): Given/When/Then through `httptest` against the real router, auth middleware and a Testcontainers database (TST-07). Cases: the success path, 401 without a token, 403 without the permission (SEC-12), and the expected failures as ProblemDetails.
-4. Red, then `handler.go`: a type implementing the generated strict-server interface method.
+3. The acceptance test `internal/{module}/features/{slice}/acceptance_test.go` (`//go:build acceptance`): Given/When/Then through `httptest` against the real router, auth middleware and a Testcontainers database (TST-07). Cases: the success path, 401 without a token, 403 without the permission (SEC-12), and the expected failures as ProblemDetails.
+4. Red, then `internal/{module}/features/{slice}/handler.go`: a type implementing the generated strict-server interface method.
 
 ## In the handler
 

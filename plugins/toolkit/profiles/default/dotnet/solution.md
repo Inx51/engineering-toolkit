@@ -16,14 +16,14 @@ Source: 04, 05, 11
 
 ### NET-03 Folders inside a Module
 Tier: Default
-`{Slice}/` folders per Feature Slice, `Common/` for code shared by two or more slices, and inside them PascalCase plural pattern folders: `Endpoints/`, `Repositories/`, `Specifications/`, `Consumers/`, `Events/`, `Commands/`, `Mappings/`, `Extensions/`, `Models/Requests/`, `Models/Responses/`, `Services/`, `Builders/`, `Enums/`, `Constants/`, … EF Core in `Common/Database/`: the `DbContext`, `Entities/`, `Migrations/`, `EntityTypeConfigurations/`.
+Every Feature Slice is a `Features/{Slice}/` folder, always wrapped in `Features/` (a single-project service too, never at the project root), with the namespace following the folders (`{Project}.Features.{Slice}.Endpoints`). `Common/` holds code shared by two or more slices. Inside slices and `Common/`, PascalCase plural pattern folders: `Endpoints/`, `Repositories/`, `Specifications/`, `Consumers/`, `Events/`, `Commands/`, `Mappings/`, `Extensions/`, `Models/Requests/`, `Models/Responses/`, `Services/`, `Builders/`, `Enums/`, `Constants/`, … EF Core in `Common/Database/`: the `DbContext`, `Entities/`, `Migrations/`, `EntityTypeConfigurations/`.
 Why: implements MOD-12.
 Check: Reviewer.
 Source: 04, 14
 
 ### NET-04 Registration extension methods
 Tier: Rule
-A Module exposes `public static IServiceCollection Add{Module}(this IServiceCollection services, IConfiguration configuration)` in `Extensions/ServiceCollectionExtensions.cs` and `public static IEndpointRouteBuilder Use{Module}(this IEndpointRouteBuilder endpoints)` in `Extensions/EndpointRouteBuilderExtensions.cs`. Each slice has `internal` `Add{Slice}`/`Use{Slice}` in its own `Extensions/` folder (+ `ModuleBusBuilderExtensions` for consumers), called by the Module's pair. Registration never extends the host builder, except builder-level setup such as `ServiceDefaults`.
+A Module exposes `public static IServiceCollection Add{Module}(this IServiceCollection services, IConfiguration configuration)` in `Extensions/ServiceCollectionExtensions.cs` and `public static IEndpointRouteBuilder Use{Module}(this IEndpointRouteBuilder endpoints)` in `Extensions/EndpointRouteBuilderExtensions.cs`. Each slice has `internal` `Add{Slice}`/`Use{Slice}` in its own `Features/{Slice}/Extensions/` folder (+ `ModuleBusBuilderExtensions` for consumers), called by the Module's pair. Registration never extends the host builder, except builder-level setup such as `ServiceDefaults`.
 Why: implements MOD-15.
 Check: Reviewer; ArchUnitNET (public surface).
 Source: 04 (amended by 11), 14
@@ -51,7 +51,7 @@ Source: 10
 
 ### NET-08 Endpoints are classes with HandleAsync
 Tier: Rule
-Minimal API. An endpoint is `{Slice}/Endpoints/{Slice}Endpoint.cs`: an `internal sealed` class with injected services and `HandleAsync(...)` returning `IResult` via `TypedResults` (with `.Produces<T>()`), registered scoped and mapped in `Use{Slice}()` with `[FromServices]`. `HttpContext` is bound as a parameter, never via `IHttpContextAccessor`.
+Minimal API. An endpoint is `Features/{Slice}/Endpoints/{Slice}Endpoint.cs`: an `internal sealed` class with injected services and `HandleAsync(...)` returning `IResult` via `TypedResults` (with `.Produces<T>()`), registered scoped and mapped in `Use{Slice}()` with `[FromServices]`. `HttpContext` is bound as a parameter, never via `IHttpContextAccessor`.
 Why: implements PAT-01 and SEC-06.
 Check: Reviewer; BannedApiAnalyzers (`IHttpContextAccessor` in Modules).
 Source: 09, 18, 20

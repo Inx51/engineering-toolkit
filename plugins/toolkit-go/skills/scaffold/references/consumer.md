@@ -4,7 +4,7 @@ A consumer handles an event another Module or system published (MSG-11), or a co
 
 ## Where
 
-- `internal/{module}/consumer.go`, registered in `module.go` with the MessageBus from `internal/platform/messagebus`.
+- `internal/{module}/features/{slice}/consumer.go` (a slice package, never the Module root), registered in `module.go` with the MessageBus from `internal/platform/messagebus`.
 - The message's wire name comes from the producer's `contracts` (events) or this Module's own `contracts` (commands) (MSG-09); the struct it decodes into is declared here, in this Module (MOD-10).
 - One consumer per message type, named after the intent (`OrderPlacedConsumer`, PAT-11).
 
