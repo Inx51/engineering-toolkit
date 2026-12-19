@@ -35,7 +35,7 @@ Most hooks read their settings from **`.toolkit/cache/settings.json`**, which th
 
 ## TDD gate
 
-`tdd-gate.mjs record` (`PostToolUse` Bash) and `tdd-gate.mjs guard` (`PreToolUse` Write, Edit, MultiEdit, NotebookEdit, Bash), over `lib/tdd-gate.mjs`.
+`tdd-gate.mjs record` (`PostToolUse` Bash) and `tdd-gate.mjs guard` (`PreToolUse` Write, Edit, MultiEdit, NotebookEdit), over `lib/tdd-gate.mjs`.
 
 - **Reads** `tdd_gate` in the settings cache: `test_commands`, `production_globs`, `never_blocked_globs` per stack, `refactor_marker`. Test output: the one-line summaries of `dotnet test`, vitest, Playwright, `go test` and `node --test` (colour codes stripped).
 - **Writes** the phase (red, green, refactor) to `.toolkit/cache/tdd/{session}.json`.
