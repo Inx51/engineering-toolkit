@@ -223,6 +223,19 @@ test('Given_a_broken_settings_cache_When_the_guard_runs_Then_the_call_passes_wit
   assert.match(JSON.parse(result.stdout).systemMessage, /^TDD gate could not run: /);
 });
 
+const mentionedOnly = {
+  heredoc_body: "cat <<'EOF' > /tmp/try.sh\ncp foo.cs \"$DEST\"\necho x > \"$OUT\"\nEOF",
+  quoted_argument: 'echo "result > $OUT" | wc -c',
+  inline_script: "node -e 'const f = (a) => a > $LIMIT'",
+};
+
+for (const [shape, command] of Object.entries(mentionedOnly)) {
+  test(`Given_no_test_run_When_a_bash_${shape}_only_mentions_a_write_Then_the_command_is_allowed`, async () => {
+    const repo = await repoWith();
+    assert.equal(decisionOf(guard(repo, 'Bash', { command })), undefined);
+  });
+}
+
 test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_gate_records_bash_runs_and_guards_writes', async () => {
   const hooksFile = fileURLToPath(new URL('../plugins/toolkit/hooks/hooks.json', import.meta.url));
   const { hooks } = JSON.parse(await readFile(hooksFile, 'utf8'));

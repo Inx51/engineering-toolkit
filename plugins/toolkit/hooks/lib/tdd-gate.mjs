@@ -122,11 +122,26 @@ const TARGETS = [
   /\b(?:cp|mv|install)\s+(?:-\S+\s+)*\S+\s+([^\s;|&]+)/g,
 ];
 
+// Heredoc bodies and quoted text are data, not shell syntax: `echo "a > $b"` writes nothing. Masking keeps every
+// index aligned with the command, so a quoted target (`> "$OUT"`) is still read from the original text.
+const HEREDOC = /(<<-?\s*(['"]?)(\w+)\2[^\n]*\n)([\s\S]*?)(\n\s*\3(?=\n|$))/g;
+const QUOTED = /'[^']*'|"(?:\\.|[^"\\])*"/g;
+const mask = (text) => text.replace(/[^\n]/g, '_');
+
+const shellSyntaxOf = (command) =>
+  command
+    .replace(HEREDOC, (_, open, _quote, _tag, body, close) => open + mask(body) + close)
+    .replace(QUOTED, (quoted) => quoted[0] + mask(quoted.slice(1, -1)) + quoted.at(-1));
+
+const targetsOf = (command, pattern) =>
+  [...shellSyntaxOf(command).matchAll(pattern)].map((match) => {
+    const start = match.index + match[0].length - match[1].length;
+    return command.slice(start, start + match[1].length).replace(/^['"]|['"]$/g, '');
+  });
+
 // git commands only write through git itself; their messages may mention anything.
 const bashTargets = (command) =>
-  /^\s*git\b/.test(command)
-    ? []
-    : TARGETS.flatMap((pattern) => [...command.matchAll(pattern)].map((match) => match[1].replace(/^['"]|['"]$/g, '')));
+  /^\s*git\b/.test(command) ? [] : TARGETS.flatMap((pattern) => targetsOf(command, pattern));
 
 const writtenPaths = (tool_name, tool_input) =>
   tool_name === 'Bash'
