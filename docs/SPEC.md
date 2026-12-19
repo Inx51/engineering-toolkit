@@ -465,7 +465,7 @@ All hooks ship in `toolkit/hooks/hooks.json` (hint hooks in each plugin), are st
 ### 6.3 TDD gate (`PostToolUse` Bash + `PreToolUse` Write|Edit|MultiEdit|NotebookEdit|Bash)
 
 - **Records** (`PostToolUse` Bash): a command matching `tdd_gate.test_commands.*` → red or green from its output (one-line patterns per runner) into `.toolkit/cache/tdd/{session}.json`. The exact command `echo <refactor_marker>` on its own opens a refactor after green.
-- **Blocks** (`PreToolUse`): a write to a file matching `tdd_gate.production_globs.*` and not `never_blocked_globs.*` is denied unless the last run was red, or a refactor is open after green; a refactor must end in a green run. For Bash only real write targets count (`>`, `>>`, `tee`, `sed -i`, `cp`/`mv` destinations); paths in shell variables are treated as production code.
+- **Blocks** (`PreToolUse`): a write to a file matching `tdd_gate.production_globs.*` and not `never_blocked_globs.*` is denied unless the last run was red, or a refactor is open after green; a refactor must end in a green run. Shell commands are never gated: what an agent reads or writes through Bash is ad-hoc work. A script that ships (a hook, tooling) is written with Write or Edit, so it is gated when it matches `production_globs`.
 - **Settings** (`tdd_gate`): `enabled`, `refactor_marker`, `test_commands.{stack}`, `production_globs.{stack}`, `never_blocked_globs.{stack}`.
 - Source: 05 (amended by 24), TST-03; the user-level `~/.claude/hooks/tdd_gate.py` and its pipe tests are the starting point.
 
