@@ -114,39 +114,22 @@ const RECORDED = {
 
 const note = (additionalContext) => ({ hookEventName: 'PostToolUse', additionalContext });
 
-// Bash: only real write targets count, not paths merely mentioned in text.
-const TARGETS = [
-  />>?\s*([^\s;|&<>]+)/g,
-  /\btee\s+(?:-a\s+)?([^\s;|&]+)/g,
-  /\bsed\s+-i\S*\s+(?:'[^']*'|"[^"]*"|\S+)\s+([^\s;|&]+)/g,
-  /\b(?:cp|mv|install)\s+(?:-\S+\s+)*\S+\s+([^\s;|&]+)/g,
-];
-
-// git commands only write through git itself; their messages may mention anything.
-const bashTargets = (command) =>
-  /^\s*git\b/.test(command)
-    ? []
-    : TARGETS.flatMap((pattern) => [...command.matchAll(pattern)].map((match) => match[1].replace(/^['"]|['"]$/g, '')));
-
-const writtenPaths = (tool_name, tool_input) =>
-  tool_name === 'Bash'
-    ? bashTargets(tool_input.command)
-    : [tool_input.file_path ?? tool_input.notebook_path].filter(Boolean);
-
-// A path hidden in a shell variable can't be checked: it counts as production code of the cwd's repo.
-const repoOfWrite = (path, cwd) => settingsRootOf(path.includes('$') ? cwd : path);
+// Shell commands are never gated: what an agent reads or writes through Bash is ad-hoc work, not code we ship.
+// Scripts that ship (hooks, tooling) are written with Write or Edit and match production_globs like any other code.
+const writtenPaths = ({ tool_name, tool_input }) =>
+  tool_name === 'Bash' ? [] : [tool_input.file_path ?? tool_input.notebook_path].filter(Boolean);
 
 const blockedWrite = async (path, cwd, session) => {
-  const repo = repoOfWrite(path, cwd);
+  const repo = settingsRootOf(path);
   const settings = repo === undefined ? { enabled: false } : await settingsOf(repo);
-  if (settings.enabled === false || !(path.includes('$') || isProduction(settings, repo, path))) return undefined;
+  if (settings.enabled === false || !isProduction(settings, repo, path)) return undefined;
   const phase = await phaseOf(repo, session);
   return phase === 'red' || phase === 'refactor' ? undefined : { file: relative(cwd, path), phase, settings };
 };
 
 export const guard = async ({ cwd, session_id, tool_name, tool_input }) => {
   const blocked = [];
-  for (const path of writtenPaths(tool_name, tool_input)) blocked.push(await blockedWrite(resolve(cwd, path), cwd, session_id));
+  for (const path of writtenPaths({ tool_name, tool_input })) blocked.push(await blockedWrite(resolve(cwd, path), cwd, session_id));
   const denied = blocked.filter(Boolean);
   if (denied.length === 0) return;
   return deny(denied.map((write) => write.file), denied[0].phase, denied[0].settings.refactor_marker);

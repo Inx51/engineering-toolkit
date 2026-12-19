@@ -89,36 +89,31 @@ test('Given_green_When_the_refactor_marker_is_echoed_Then_production_writes_are_
   assert.equal(output, undefined);
 });
 
-test('Given_no_test_run_When_bash_redirects_into_production_code_Then_the_command_is_denied', async () => {
-  const repo = await repoWith();
-
-  const output = decisionOf(guard(repo, 'Bash', { command: "cat > src/Orders/Order.cs <<'CS'\nclass Order {}\nCS" }));
-
-  assert.equal(output.permissionDecision, 'deny');
-  assert.match(output.permissionDecisionReason, /src\/Orders\/Order\.cs/);
-});
-
-const bashWrites = {
+const shellCommands = {
+  redirect: "cat > src/Orders/Order.cs <<'CS'\nclass Order {}\nCS",
   tee: 'echo "class Order {}" | tee -a src/Orders/Order.cs',
   sed: "sed -i 's/Old/New/' src/Orders/Order.cs",
   cp: 'cp -f /tmp/draft.cs src/Orders/Order.cs',
+  shell_variable: 'cp /tmp/draft "$TARGET"',
+  heredoc_script: "cat <<'EOF' > /tmp/try.sh\necho x > \"$OUT\"\nEOF",
 };
 
-test('Given_no_test_run_When_bash_writes_to_a_path_in_a_shell_variable_Then_the_command_is_denied', async () => {
-  const repo = await repoWith();
+for (const [shape, command] of Object.entries(shellCommands)) {
+  test(`Given_no_test_run_When_an_agent_runs_a_shell_${shape}_Then_the_command_is_not_gated`, async () => {
+    const repo = await repoWith();
 
-  const output = decisionOf(guard(repo, 'Bash', { command: 'cp /tmp/draft "$TARGET"' }));
+    assert.equal(decisionOf(guard(repo, 'Bash', { command })), undefined);
+  });
+}
+
+test('Given_no_test_run_When_a_hook_script_is_written_Then_the_write_is_still_denied', async () => {
+  const repo = await repoWith({
+    tdd_gate: { ...dotnetSettings.tdd_gate, production_globs: { shell: ['hooks/**/*.sh'] } },
+  });
+
+  const output = decisionOf(guard(repo, 'Write', { file_path: join(repo, 'hooks/pre-commit.sh') }));
 
   assert.equal(output?.permissionDecision, 'deny');
-  assert.match(output.permissionDecisionReason, /\$TARGET/);
-});
-
-test('Given_no_test_run_When_a_git_command_mentions_a_redirect_Then_it_is_allowed', async () => {
-  const repo = await repoWith();
-
-  const output = decisionOf(guard(repo, 'Bash', { command: 'git commit -m "Rename: Old > src/Orders/Order.cs"' }));
-
-  assert.equal(output, undefined);
 });
 
 test('Given_no_test_run_When_a_production_notebook_is_edited_Then_the_edit_is_denied', async () => {
@@ -232,7 +227,7 @@ test('Given_the_toolkit_plugin_When_reading_its_hooks_Then_the_gate_records_bash
     matcher: 'Bash',
     hooks: [command('record')],
   });
-  const matcher = 'Write|Edit|MultiEdit|NotebookEdit|Bash';
+  const matcher = 'Write|Edit|MultiEdit|NotebookEdit';
   assert.deepEqual(hooks.PreToolUse.find((registration) => registration.matcher === matcher), {
     matcher,
     hooks: [command('guard')],
@@ -246,17 +241,6 @@ test('Given_a_custom_refactor_marker_When_a_write_is_denied_Then_the_reason_name
 
   assert.match(output.permissionDecisionReason, /`echo refactor-now`/);
 });
-
-for (const [writer, command] of Object.entries(bashWrites)) {
-  test(`Given_no_test_run_When_bash_writes_production_code_with_${writer}_Then_the_command_is_denied`, async () => {
-    const repo = await repoWith();
-
-    const output = decisionOf(guard(repo, 'Bash', { command }));
-
-    assert.equal(output?.permissionDecision, 'deny');
-    assert.match(output.permissionDecisionReason, /src\/Orders\/Order\.cs/);
-  });
-}
 
 test('Given_a_red_run_with_coloured_output_When_production_code_is_written_Then_the_write_is_allowed', async () => {
   const repo = await repoWith({ tdd_gate: { ...dotnetSettings.tdd_gate, test_commands: { frontend: ['npx vitest run'] }, production_globs: { frontend: ['src/**/*.ts'] } } });

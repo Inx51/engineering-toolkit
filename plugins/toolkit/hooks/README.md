@@ -8,7 +8,7 @@ Most hooks read their settings from **`.toolkit/cache/settings.json`**, which th
 |---|---|---|---|
 | [Profile loader](#profile-loader) | `SessionStart` | start, resume, `/clear`, compaction | builds the Profile cache |
 | [Skill hints](#skill-hints) | `UserPromptSubmit` | every prompt | names matching skills |
-| [TDD gate](#tdd-gate) | `PostToolUse` Bash + `PreToolUse` writes | test runs; production writes | TST-01, TST-03, TST-04 |
+| [TDD gate](#tdd-gate) | `PostToolUse` Bash + `PreToolUse` file writes | test runs; production writes | TST-01, TST-03, TST-04 |
 | [Acceptance-test lock](#acceptance-test-lock) | `PreToolUse` Write, Edit, MultiEdit | acceptance test edits while red | TST-02 |
 | [Mutation gate](#mutation-gate) | `PreToolUse` Bash | `git commit` | TST-11 |
 | [Secret scan](#secret-scan) | `PreToolUse` Bash | `git commit`, `git push` | DLV-09, SEC-07 |
@@ -35,11 +35,11 @@ Most hooks read their settings from **`.toolkit/cache/settings.json`**, which th
 
 ## TDD gate
 
-`tdd-gate.mjs record` (`PostToolUse` Bash) and `tdd-gate.mjs guard` (`PreToolUse` Write, Edit, MultiEdit, NotebookEdit, Bash), over `lib/tdd-gate.mjs`.
+`tdd-gate.mjs record` (`PostToolUse` Bash) and `tdd-gate.mjs guard` (`PreToolUse` Write, Edit, MultiEdit, NotebookEdit), over `lib/tdd-gate.mjs`.
 
 - **Reads** `tdd_gate` in the settings cache: `test_commands`, `production_globs`, `never_blocked_globs` per stack, `refactor_marker`. Test output: the one-line summaries of `dotnet test`, vitest, Playwright, `go test` and `node --test` (colour codes stripped).
 - **Writes** the phase (red, green, refactor) to `.toolkit/cache/tdd/{session}.json`.
-- **Denies** a production write unless the last test run was red or a refactor is open (`echo tdd:refactor` after green). Tests, generated code, config and non-code files are never blocked. Bash writes count too (`>`, `tee`, `sed -i`, `cp`, `mv`).
+- **Denies** a production write unless the last test run was red or a refactor is open (`echo tdd:refactor` after green). Tests, generated code, config and non-code files are never blocked. Shell commands are never gated (ad-hoc agent work); a script that ships is gated through Write/Edit when it matches `production_globs`.
 - **Example**: no test run yet, `Write src/Orders/Order.cs` → denied; after a failing `dotnet test` the same write passes.
 
 ## Acceptance-test lock
