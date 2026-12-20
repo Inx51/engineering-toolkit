@@ -1,6 +1,6 @@
 schema_version: "1.0"
-name: save-state-triggers-1
-tags: [save-state, triggers]
+name: save-session-triggers-1
+tags: [save-session, triggers]
 runs: 1
 execution:
   max_turns: 8
@@ -10,5 +10,5 @@ graders:
   - name: loaded
     type: tool_used
     tool: Skill
-    input_match: '"(?:toolkit:)?save-state"'
+    input_match: '"(?:toolkit:)?save-session"'
     min: 1

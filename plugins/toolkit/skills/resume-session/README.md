@@ -1,6 +1,6 @@
 # Resume session `toolkit:resume-session`
 
-The counterpart of [`toolkit:save-state`](../save-state/README.md): continues from the handover file instead of starting cold.
+The counterpart of [`toolkit:save-session`](../save-session/README.md): continues from the handover file instead of starting cold.
 
 ## How it starts
 
@@ -16,4 +16,4 @@ Says so in one line and does what any new session does: looks at the branch, sta
 
 ## See also
 
-[`SKILL.md`](SKILL.md) · [`save-state`](../save-state/README.md)
+[`SKILL.md`](SKILL.md) · [`save-session`](../save-session/README.md)

@@ -1,12 +1,12 @@
 ---
 name: resume-session
-description: "Picks up where a saved session stopped: reads the handover file `toolkit:save-state` wrote, checks it against the git state and proposes the next step. With no saved state it falls back to the usual start: look at the repo and ask what to work on. Use at the start of a session when the user wants to resume, continue or pick up where they left off; or with /toolkit:resume-session."
+description: "Picks up where a saved session stopped: reads the handover file `toolkit:save-session` wrote, checks it against the git state and proposes the next step. With no saved state it falls back to the usual start: look at the repo and ask what to work on. Use at the start of a session when the user wants to resume, continue or pick up where they left off; or with /toolkit:resume-session."
 argument-hint: "[branch]"
 ---
 
 # Resume session
 
-The counterpart of `toolkit:save-state`. It reads the handover, checks it is still true, and continues from its *Next steps*. It never invents state.
+The counterpart of `toolkit:save-session`. It reads the handover, checks it is still true, and continues from its *Next steps*. It never invents state.
 
 ## Find the state
 
@@ -30,7 +30,7 @@ Do not replay the whole file. If the plugin or a hook changed since the save, th
 1. Summarise in about five lines: the goal, what is done, what was in progress, and the first next step.
 2. Name any mismatch from the check, and any *Open questions* still waiting on the user.
 3. Offer to start with the first next step and wait for a yes. If the saved TDD phase was red or green, say that the gate keeps its own state per session, so the first production write after resuming still needs a failing test run in this session.
-4. Leave the state file as it is. The next `toolkit:save-state` overwrites it; delete it only when the user asks.
+4. Leave the state file as it is. The next `toolkit:save-session` overwrites it; delete it only when the user asks.
 
 ## Defaults when nothing is saved
 

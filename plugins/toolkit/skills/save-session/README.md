@@ -1,10 +1,10 @@
-# Save state `toolkit:save-state`
+# Save session `toolkit:save-session`
 
 Writes a handover file so a session can end (bedtime, leaving, switching device) and be continued later by [`toolkit:resume-session`](../resume-session/README.md).
 
 ## How it starts
 
-By its description when you say you are stopping or ask for a handover, or `/toolkit:save-state [note]`.
+By its description when you say you are stopping or ask for a handover, or `/toolkit:save-session [note]`.
 
 ## What it reads
 

@@ -1,6 +1,6 @@
 schema_version: "1.0"
-name: save-state-near-miss-1
-tags: [save-state, near-miss]
+name: save-session-near-miss-1
+tags: [save-session, near-miss]
 runs: 1
 execution:
   max_turns: 6
@@ -10,6 +10,6 @@ graders:
   - name: not-loaded
     type: tool_used
     tool: Skill
-    input_match: '"(?:toolkit:)?save-state"'
+    input_match: '"(?:toolkit:)?save-session"'
     min: 0
     max: 0

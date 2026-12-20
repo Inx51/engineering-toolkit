@@ -1,11 +1,11 @@
 ---
-name: save-state
-description: "Saves where the session stands to disk so a later session can pick it up: goal, what is done, what is in progress, next steps, open questions and the git state. Use when the user is ending the session (going to bed, leaving, switching device) or asks to save state or a handover; or with /toolkit:save-state."
+name: save-session
+description: "Saves where the session stands to disk so a later session can pick it up: goal, what is done, what is in progress, next steps, open questions and the git state. Use when the user is ending the session (going to bed, leaving, switching device) or asks to save state or a handover; or with /toolkit:save-session."
 argument-hint: "[note]"
 disable-model-invocation: false
 ---
 
-# Save state
+# Save session
 
 Writes one handover file for the current branch so `toolkit:resume-session` can continue without the chat. The file is for the next session to read, so it states facts and next steps, not a story.
 
