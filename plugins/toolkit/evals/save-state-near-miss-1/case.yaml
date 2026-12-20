@@ -1,0 +1,15 @@
+schema_version: "1.0"
+name: save-state-near-miss-1
+tags: [save-state, near-miss]
+runs: 1
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Save the user's profile settings to the database when they click the button.
+graders:
+  - name: not-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?save-state"'
+    min: 0
+    max: 0

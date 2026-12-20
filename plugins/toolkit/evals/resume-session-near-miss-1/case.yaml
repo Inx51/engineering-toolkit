@@ -1,0 +1,15 @@
+schema_version: "1.0"
+name: resume-session-near-miss-1
+tags: [resume-session, near-miss]
+runs: 1
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: Write a function that resumes a paused file upload from the last received byte.
+graders:
+  - name: not-loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?resume-session"'
+    min: 0
+    max: 0

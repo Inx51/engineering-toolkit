@@ -50,6 +50,8 @@ Principle tiers: *Rule* (always), *Default* (unless a reason is written next to 
 | `toolkit:advisor` | Skill | [skills/advisor](plugins/toolkit/skills/advisor/README.md) |
 | `toolkit:adr` | Skill | [skills/adr](plugins/toolkit/skills/adr/README.md) |
 | `toolkit:scan-workspace` | Skill | [skills/scan-workspace](plugins/toolkit/skills/scan-workspace/README.md) |
+| `toolkit:save-state` | Skill | [skills/save-state](plugins/toolkit/skills/save-state/README.md) |
+| `toolkit:resume-session` | Skill | [skills/resume-session](plugins/toolkit/skills/resume-session/README.md) |
 | `/toolkit:init` | Slash command | [skills/init](plugins/toolkit/skills/init/README.md) |
 | `/toolkit:review` | Slash command | [skills/review](plugins/toolkit/skills/review/README.md) |
 | `/toolkit:learn-from-diff` | Slash command | [skills/learn-from-diff](plugins/toolkit/skills/learn-from-diff/README.md) |

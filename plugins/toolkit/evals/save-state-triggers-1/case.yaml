@@ -1,0 +1,14 @@
+schema_version: "1.0"
+name: save-state-triggers-1
+tags: [save-state, triggers]
+runs: 1
+execution:
+  max_turns: 8
+  allowed_tools: [Bash, Read, Write, Grep, Glob, Skill]
+  prompt: I'm going to bed, save where we are so I can continue tomorrow.
+graders:
+  - name: loaded
+    type: tool_used
+    tool: Skill
+    input_match: '"(?:toolkit:)?save-state"'
+    min: 1
