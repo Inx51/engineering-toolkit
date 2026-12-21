@@ -7,6 +7,8 @@ argument-hint: "[ref|range]"
 
 # Learn from a diff
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 Turns the reasons behind a commit into Profile principles. It asks, it never guesses: an inferred principle is never recorded without the user's answer (*Rule*).
 
 `learn` below means `node "${CLAUDE_SKILL_DIR}/learn.mjs"`; each command prints JSON.

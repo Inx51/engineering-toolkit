@@ -5,6 +5,8 @@ description: Scans the repos in this workspace and records systems, repo roles, 
 
 # Scan workspace
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 Workspace memory lives in `{root}/.toolkit/cache/`: `workspace.md`, `systems/{system}.md`, `conventions/{repo}.md` and `scan.json`. It is a gitignored cache of **scan facts only**; per-project answers belong in Profiles.
 
 ## Find the root

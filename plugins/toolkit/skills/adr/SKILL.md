@@ -6,6 +6,8 @@ argument-hint: "[decision | list]"
 
 # ADRs
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 An ADR records one decision for this repo: the context, what was chosen over which alternatives, and why. Raise it **before** the install or the first line of the new pattern, the way the acceptance test comes before the code.
 
 `adr` below means `node "${CLAUDE_SKILL_DIR}/adr.mjs"`, run in the repo the decision belongs to; each command prints JSON.

@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/load-profiles.mjs\"",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "type": "command",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/skill-hints.mjs\"",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "command",
+        "matcher": "Bash",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/tdd-gate.mjs\" record",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Write|Edit|MultiEdit",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/opengrep.mjs\"",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      }
+    ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/tdd-gate.mjs\" guard",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Write|Edit|MultiEdit",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/acceptance-lock.mjs\"",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Bash",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/mutation-gate.mjs\"",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Bash",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/secret-scan.mjs\"",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Bash",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/push-reminder.mjs\"",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      },
+      {
+        "type": "command",
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/adr-prompt.mjs\"",
+        "env": {
+          "TOOLKIT_HOST": "copilot"
+        },
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

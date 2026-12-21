@@ -5,6 +5,8 @@ description: Delivery and tooling: CI/CD pipelines, container images, promotion 
 
 # Delivery
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 ## Before acting
 
 Read these files from the Profile cache of the repo holding the files you work on, `.toolkit/cache/profile/` at that repo's root (at a workspace root each repo has its own cache; a change spanning repos is judged per file, under each file's repo):

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Init
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 Sets one repo up: the Profile list, the project Profile with this repo's answers, each stack's config, the build pipeline and the tools. It writes config and settings only, never application code. It can be run again: recorded answers are shown, not asked again, and committed files only change after the user has seen the diff and said yes.
 
 The script is `node "${CLAUDE_SKILL_DIR}/init.mjs"`; it prints JSON. The Tool Catalogue is in `${CLAUDE_SKILL_DIR}/../../catalogue/`: `tools/{id}.json`, `cells.json` (options per `concern/stack`, the first recommended), `rejected.json`.

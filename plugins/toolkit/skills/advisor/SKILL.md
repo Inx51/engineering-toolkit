@@ -5,6 +5,8 @@ description: "Architecture advisor: picks the system shape (small workload, sing
 
 # Advisor
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 States the shape of a system, or where a new capability goes, with the signal that decided it, and waits. It writes no code; after a yes it hands over to the stack's Scaffolder.
 
 ## Before acting

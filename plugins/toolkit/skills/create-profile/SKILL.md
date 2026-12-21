@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Create a shared Profile
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 A shared Profile holds principles and answers for more than one repo: a person's, a team's or a customer's. It sits between `default` and each repo's project Profile.
 
 `cp` below means `node "${CLAUDE_SKILL_DIR}/create-profile.mjs"`; each command prints JSON.

@@ -1,0 +1,8 @@
+{
+  "name": "toolkit",
+  "description": "Language-neutral core: Profiles and their loader, knowledge skills, advisor, reviewer, workflow commands and process hooks.",
+  "author": {
+    "name": "Mattias"
+  },
+  "hooks": "copilot/hooks.json"
+}

@@ -7,6 +7,8 @@ argument-hint: "[path|ref]"
 
 # Review
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 ## 1. The target
 
 Work in the repo under review: the repo holding the cwd, or at a workspace root the repo holding the given path (ask which repo when that is unclear). From that repo's root run:

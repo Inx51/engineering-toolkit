@@ -15,7 +15,7 @@ A Claude Code plugin marketplace that makes Claude work by a set of engineering 
 ## Install
 
 1. Add the marketplace and enable `toolkit` plus the stack plugins you want: `claude plugin marketplace add <this repo's git URL>`, then `claude plugin install toolkit@engineering-toolkit` (and e.g. `toolkit-dotnet@engineering-toolkit`). Node.js must be on the PATH (the hooks are Node scripts with no dependencies).
-2. In each repo: `/toolkit:init`. In a folder holding several repos: `/toolkit:scan-workspace` once.
+2. In each repo: `/toolkit:init`. Using GitHub Copilot instead or as well: [docs/COPILOT.md](docs/COPILOT.md). In a folder holding several repos: `/toolkit:scan-workspace` once.
 3. Install the tools `init` names (it never installs anything itself), from each tool's pinned install hint.
 4. To edit the Default Profiles: clone this repo and set the `toolkit` option `default_profile_clone` to the clone's path.
 

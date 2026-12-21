@@ -5,6 +5,8 @@ description: "Creates infrastructure building blocks: a Kubernetes Host folder (
 
 # Infra Scaffolder
 
+`${CLAUDE_SKILL_DIR}` is this skill's own folder (the one holding this SKILL.md); where a host leaves it unreplaced, use that folder's path.
+
 ## 1. Read first
 
 From the Profile cache of the repo you scaffold in (`.toolkit/cache/profile/` at its root):
