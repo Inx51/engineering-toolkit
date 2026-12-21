@@ -1,6 +1,6 @@
 # engineering-toolkit
 
-A Claude Code plugin marketplace that makes Claude work by a set of engineering principles: test-first, clear Module boundaries, secure and observable APIs, reproducible delivery, and decisions recorded as ADRs. The principles live in **Profiles**; **skills** tell Claude which ones to read and how to apply them; **hooks** enforce the process (no production code without a red test, no commit without mutation testing, no secrets, no undecided dependencies); a read-only **Reviewer** checks changes.
+A plugin marketplace for **Claude Code** and **GitHub Copilot** that makes the agent work by a set of engineering principles: test-first, clear Module boundaries, secure and observable APIs, reproducible delivery, and decisions recorded as ADRs. The principles live in **Profiles**; **skills** tell Claude which ones to read and how to apply them; **hooks** enforce the process (no production code without a red test, no commit without mutation testing, no secrets, no undecided dependencies); a read-only **Reviewer** checks changes.
 
 ## The plugins
 
@@ -14,8 +14,15 @@ A Claude Code plugin marketplace that makes Claude work by a set of engineering 
 
 ## Install
 
+**Claude Code**
+
 1. Add the marketplace and enable `toolkit` plus the stack plugins you want: `claude plugin marketplace add <this repo's git URL>`, then `claude plugin install toolkit@engineering-toolkit` (and e.g. `toolkit-dotnet@engineering-toolkit`). Node.js must be on the PATH (the hooks are Node scripts with no dependencies).
-2. In each repo: `/toolkit:init`. Using GitHub Copilot instead or as well: [docs/COPILOT.md](docs/COPILOT.md). In a folder holding several repos: `/toolkit:scan-workspace` once.
+
+**GitHub Copilot CLI** (one source, both hosts; details, limits and what to verify in [docs/COPILOT.md](docs/COPILOT.md)): `copilot plugin marketplace add Inx51/engineering-toolkit`, then `copilot plugin install toolkit@engineering-toolkit` (and the stack plugins). Copilot reads the same marketplace and skills; a small host adapter lets the hooks speak Copilot's format. The Copilot cloud agent does not load plugins.
+
+**Then, on either host**
+
+2. In each repo: `/toolkit:init`. In a folder holding several repos: `/toolkit:scan-workspace` once.
 3. Install the tools `init` names (it never installs anything itself), from each tool's pinned install hint.
 4. To edit the Default Profiles: clone this repo and set the `toolkit` option `default_profile_clone` to the clone's path.
 
@@ -77,9 +84,11 @@ Principle tiers: *Rule* (always), *Default* (unless a reason is written next to 
 | `toolkit-infra:kubernetes` | Knowledge skill | [skills/kubernetes](plugins/toolkit-infra/skills/kubernetes/README.md) |
 | `toolkit-infra:bicep` | Knowledge skill | [skills/bicep](plugins/toolkit-infra/skills/bicep/README.md) |
 | `toolkit-infra:scaffold` | Skill | [skills/scaffold](plugins/toolkit-infra/skills/scaffold/README.md) |
+| GitHub Copilot support | Guide | [docs/COPILOT.md](docs/COPILOT.md) |
 
 ## Developing this repo
 
 - `npm test` runs every test (`node --test`); hooks are tested by piping real events into the scripts. CI (`.github/workflows/ci.yml`) installs every catalogued tool and fails when a test skips.
 - Evals run locally only: `claude plugin eval plugins/toolkit --ablation none --runs 1` (stack plugins via `scripts/eval-stack.sh`).
+- After editing `plugins/toolkit/hooks/hooks.json`, run `node scripts/build-copilot.mjs` and commit `plugins/toolkit/copilot/hooks.json`; a test fails when it is stale.
 - [`docs/SPEC.md`](docs/SPEC.md) is the full specification; [`BUILD.md`](BUILD.md) tracks the build and its decisions.
