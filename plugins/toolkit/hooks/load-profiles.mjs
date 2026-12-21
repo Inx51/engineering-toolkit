@@ -3,13 +3,16 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { text } from 'node:stream/consumers';
+import { fileURLToPath } from 'node:url';
+import { formatOutput, hostOf } from './lib/host.mjs';
 import { pluginEnabledCheck, settingsPathsFor, toolkitVersionOf } from './lib/plugin-state.mjs';
 import { loadProfiles } from './lib/profile-loader.mjs';
 
 const load = async (cwd) => {
   const isPluginEnabled = await pluginEnabledCheck(settingsPathsFor(cwd));
   const toolkitVersion = await toolkitVersionOf(join(homedir(), '.claude/plugins/installed_plugins.json'));
-  const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT;
+  // The hooks folder sits in the plugin root, so the root is known on any host without a host variable.
+  const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT ?? fileURLToPath(new URL('..', import.meta.url));
   return loadProfiles({ cwd, pluginRoot, isPluginEnabled, toolkitVersion });
 };
 
@@ -23,4 +26,5 @@ const contextFor = async () => {
 };
 
 const additionalContext = await contextFor();
-process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext } }));
+const output = { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext } };
+process.stdout.write(JSON.stringify(formatOutput(output, hostOf(process.env))));
