@@ -11,7 +11,9 @@ const MATCHER_FREE = new Set(['SessionStart']);
 const entryOf = (event, matcher, hook) => ({
   type: 'command',
   ...(matcher && !MATCHER_FREE.has(event) ? { matcher } : {}),
-  bash: hook.command.replaceAll('${CLAUDE_PLUGIN_ROOT}', '${PLUGIN_ROOT}'),
+  // `|| true`: Copilot denies a tool call when a preToolUse hook exits non-zero, so a hook that cannot start (the plugin
+  // root unresolved, Node missing) must let the call through, as the toolkit does for any hook that cannot run.
+  bash: `${hook.command.replaceAll('${CLAUDE_PLUGIN_ROOT}', '${PLUGIN_ROOT}')} || true`,
   env: { TOOLKIT_HOST: 'copilot' },
   timeoutSec: 30,
 });

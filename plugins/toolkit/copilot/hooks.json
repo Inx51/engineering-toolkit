@@ -4,7 +4,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/load-profiles.mjs\"",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/load-profiles.mjs\" || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -14,7 +14,7 @@
     "UserPromptSubmit": [
       {
         "type": "command",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/skill-hints.mjs\"",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/skill-hints.mjs\" || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -25,7 +25,7 @@
       {
         "type": "command",
         "matcher": "Bash",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/tdd-gate.mjs\" record",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/tdd-gate.mjs\" record || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -34,7 +34,7 @@
       {
         "type": "command",
         "matcher": "Write|Edit|MultiEdit",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/opengrep.mjs\"",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/opengrep.mjs\" || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -45,7 +45,7 @@
       {
         "type": "command",
         "matcher": "Write|Edit|MultiEdit|NotebookEdit",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/tdd-gate.mjs\" guard",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/tdd-gate.mjs\" guard || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -54,7 +54,7 @@
       {
         "type": "command",
         "matcher": "Write|Edit|MultiEdit",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/acceptance-lock.mjs\"",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/acceptance-lock.mjs\" || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -63,7 +63,7 @@
       {
         "type": "command",
         "matcher": "Bash",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/mutation-gate.mjs\"",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/mutation-gate.mjs\" || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -72,7 +72,7 @@
       {
         "type": "command",
         "matcher": "Bash",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/secret-scan.mjs\"",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/secret-scan.mjs\" || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -81,7 +81,7 @@
       {
         "type": "command",
         "matcher": "Bash",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/push-reminder.mjs\"",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/push-reminder.mjs\" || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },
@@ -90,7 +90,7 @@
       {
         "type": "command",
         "matcher": "Bash|PowerShell|Write|Edit|MultiEdit",
-        "bash": "node \"${PLUGIN_ROOT}/hooks/adr-prompt.mjs\"",
+        "bash": "node \"${PLUGIN_ROOT}/hooks/adr-prompt.mjs\" || true",
         "env": {
           "TOOLKIT_HOST": "copilot"
         },

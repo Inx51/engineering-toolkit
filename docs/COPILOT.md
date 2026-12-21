@@ -33,7 +33,7 @@ Copilot CLI reads this repo's `.claude-plugin/marketplace.json`, and each plugin
 
 ## Verify on your machine (not confirmed from the docs alone)
 
-1. `${PLUGIN_ROOT}` expands inside a hook `bash` command. If not, the hooks fail closed on `preToolUse`: change the one constant in `scripts/build-copilot.mjs`.
+1. `${PLUGIN_ROOT}` expands inside a hook `bash` command. Every generated command ends in `|| true`, so if it does not (or Node is missing) the hooks do nothing instead of Copilot denying every tool call; the gates are then silently off. Check by denying a write (item 2). If they are off, the one constant to change is in `scripts/build-copilot.mjs`.
 2. A denied write (`Write` to a production file with no test run) is blocked and shows the TDD gate's reason.
 3. `SessionStart` injects the Profile index (`additionalContext`), and `.toolkit/cache/` appears in the repo.
 4. A skill that runs a script (`/adr list`, `review`) finds it: the model resolves the skill folder from the note.

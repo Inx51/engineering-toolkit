@@ -27,8 +27,8 @@ test('Given_claude_hooks_When_copilot_hooks_are_built_Then_the_file_is_version_1
 
   assert.equal(built.version, 1);
   assert.deepEqual(built.hooks.PreToolUse, [
-    { type: 'command', matcher: 'Bash', bash: 'node "${PLUGIN_ROOT}/hooks/a.mjs"', env: { TOOLKIT_HOST: 'copilot' }, timeoutSec: 30 },
-    { type: 'command', matcher: 'Bash', bash: 'node "${PLUGIN_ROOT}/hooks/b.mjs" guard', env: { TOOLKIT_HOST: 'copilot' }, timeoutSec: 30 },
+    { type: 'command', matcher: 'Bash', bash: 'node "${PLUGIN_ROOT}/hooks/a.mjs" || true', env: { TOOLKIT_HOST: 'copilot' }, timeoutSec: 30 },
+    { type: 'command', matcher: 'Bash', bash: 'node "${PLUGIN_ROOT}/hooks/b.mjs" guard || true', env: { TOOLKIT_HOST: 'copilot' }, timeoutSec: 30 },
   ]);
 });
 
@@ -36,7 +36,7 @@ test('Given_a_session_start_matcher_When_copilot_hooks_are_built_Then_the_matche
   const [entry] = buildCopilotHooks(claudeHooks).hooks.SessionStart;
 
   assert.equal(entry.matcher, undefined);
-  assert.equal(entry.bash, 'node "${PLUGIN_ROOT}/hooks/load-profiles.mjs"');
+  assert.equal(entry.bash, 'node "${PLUGIN_ROOT}/hooks/load-profiles.mjs" || true');
 });
 
 test('Given_the_committed_files_When_compared_with_a_fresh_build_Then_copilot_hooks_are_up_to_date', async () => {
@@ -67,4 +67,14 @@ test('Given_a_skill_using_CLAUDE_SKILL_DIR_When_read_on_another_host_Then_it_say
   }
 
   assert.deepEqual(missing, []);
+});
+
+test('Given_a_hook_script_that_cannot_start_When_the_copilot_command_runs_Then_it_exits_0_so_the_tool_call_is_not_denied', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const [entry] = buildCopilotHooks(claudeHooks).hooks.SessionStart;
+  const command = entry.bash.replace('${PLUGIN_ROOT}', '/nonexistent/plugin/root');
+
+  const result = spawnSync('bash', ['-c', command], { encoding: 'utf8' });
+
+  assert.equal(result.status, 0);
 });
