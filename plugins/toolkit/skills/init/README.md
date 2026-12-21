@@ -8,6 +8,7 @@ Slash only: `/toolkit:init` in the repo.
 
 ## What it reads
 
+- on an existing project, the result of `toolkit:scan-workspace`, which init calls first (shape, Hosts, Modules, conventions)
 - the repo's files (stacks, frontend framework, CI platform from the remote or pipeline files, whether Azure is in use)
 - answers already recorded (the settings cache, then `.toolkit/profile/settings.json`)
 - the Tool Catalogue (`catalogue/`)

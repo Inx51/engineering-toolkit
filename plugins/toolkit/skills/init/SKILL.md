@@ -14,6 +14,10 @@ The script is `node "${CLAUDE_SKILL_DIR}/init.mjs"`; it prints JSON. The Tool Ca
 
 The repo is the git root holding the cwd. At a workspace root holding several repos, ask which repo; init sets up one repo per run.
 
+## 1b. Existing project: scan it first
+
+When the repo already has application code (a solution or project file, `go.mod`, a frontend `package.json`, manifests, source folders), run `toolkit:scan-workspace` for it before asking anything, even when a scan exists but this repo's HEAD moved since. Do not offer it; call it. It records the repo's shape, Hosts, Modules and conventions under `.toolkit/cache/` (never committed) and may ask where the workspace root is. Use what it found: the shape and stacks feed the list in step 2, and the conventions' *Differs from the Profile* section feeds step 7. A new repo with no code is not scanned; step 8 offers the Advisor instead.
+
 ## 2. Ask everything in one list
 
 Run `init.mjs questions <repo>`. It returns the scan `facts` and every question for the repo's roles, each with `status`:
@@ -56,7 +60,7 @@ When the repo already has code, run each chosen tool that is installed once (its
 - Zero violations: the rule stays an error.
 - Otherwise ask per rule: **enforce now** (fixed test-first in their own commits) or **defer** (an override with the reason in the project Profile, e.g. `Overrides STR-01: deferred, 40 CA1502 violations in Billing (init 2026-12-13)`; the tool config lowered or excluded with a comment naming the principle ID).
 
-Then report what the stack's code baseline lacks (for .NET: `ServiceDefaults`, the fallback authorization policy, HSTS, rate limiting, architecture tests; the stack skill lists its own). Per item the user picks **scaffold now** (the Scaffolder, test-first), **defer** (recorded with a reason in the project Profile; the Reviewer stays silent) or **handle it myself** (noted; the Reviewer keeps flagging it until it is there).
+Start from the repo's `conventions/{repo}.md` *Differs from the Profile* section: each departure is a candidate to enforce or defer, with its principle ID. Then report what the stack's code baseline lacks (for .NET: `ServiceDefaults`, the fallback authorization policy, HSTS, rate limiting, architecture tests; the stack skill lists its own). Per item the user picks **scaffold now** (the Scaffolder, test-first), **defer** (recorded with a reason in the project Profile; the Reviewer stays silent) or **handle it myself** (noted; the Reviewer keeps flagging it until it is there).
 
 ## 8. Commit and hand over
 

@@ -1,6 +1,6 @@
 # Workspace scan `toolkit:scan-workspace`
 
-Records facts about a folder holding several repos: which systems there are, each repo's role (app, frontend, Kubernetes, Bicep, CI), shapes, Hosts and Modules. Other skills read these facts instead of exploring every repo each time.
+Records facts about a folder holding several repos: which systems there are, each repo's role (app, frontend, Kubernetes, Bicep, CI), shapes, Hosts, Modules and the conventions each repo's code shows (layout, how endpoints, errors, data access and tests are done). Other skills read these facts instead of exploring every repo each time.
 
 ## How it starts
 
@@ -13,9 +13,9 @@ Automatically, by its description, when a question needs workspace facts or they
 
 ## What it does and writes
 
-- `{root}/.toolkit/cache/scan.json` (roles, HEAD and date per repo, by the script), `workspace.md` (`## Systems`, `## Repos`) and `systems/{system}.md` (shape, Hosts, Modules, environments).
+- `{root}/.toolkit/cache/scan.json` (roles, HEAD and date per repo, by the script), `workspace.md` (`## Systems`, `## Repos`) and `systems/{system}.md` (shape, Hosts, Modules, environments) and `conventions/{repo}.md` per app or frontend repo (layout, how things are done, where the code differs from the Profile, with file paths as evidence; about 80 lines). A rescan rewrites a repo's conventions only when its HEAD moved.
 - Scan facts only, never secrets; never a committed file, `CLAUDE.md` or auto memory.
-- The Profile loader then injects the workspace part at each session start and names repos changed since the scan.
+- The Profile loader then injects the workspace part at each session start and names repos changed since the scan. Conventions are not injected: a skill about to write code in a repo reads its `conventions/{repo}.md` on demand. Departures from the Profile are reported, never fixed by the scan; for new code the Profile and ADRs win.
 
 ## Example
 

@@ -230,6 +230,7 @@ Source: 15, 22, 29, 30 Q2, Q3.
 {workspace root}/.toolkit/cache/
   workspace.md            # index: systems; repos → system + roles; last scan
   systems/{system}.md     # one system: shape, Hosts, Modules, scan facts
+  conventions/{repo}.md   # one app or frontend repo: observed layout and patterns, departures from the Profile
   scan.json               # per repo: roles, HEAD, scan date (the scan script; read by SessionStart)
 ```
 
@@ -341,7 +342,7 @@ Knowledge skills share one body shape: (1) "Before acting, read {files}"; (2) ho
 
 - **Description**: "Scans the repos in this workspace and records systems, repo roles, shapes, Hosts and Modules. Use when a question needs workspace facts (which repos, systems, Hosts or Modules exist, what a repo is, which repo builds or deploys what; load it before exploring the code), those facts are missing or stale, the user asks to scan or rescan, or a new repo was cloned."
 - **Trigger**: auto (another skill offers it when no workspace cache exists, 15 Q13) or `/toolkit:scan-workspace` (full rescan).
-- **Reads**: repo files, repo `CLAUDE.md`. **Writes**: `{root}/.toolkit/cache/workspace.md`, `systems/{system}.md`, `scan.json` (section 3). Never anything committed.
+- **Reads**: repo files, repo `CLAUDE.md`. **Writes**: `{root}/.toolkit/cache/workspace.md`, `systems/{system}.md`, `conventions/{repo}.md`, `scan.json` (section 3). Never anything committed.
 - **Split** (build decision 2026-12-06): a script (`scan.mjs`) finds the root and writes `scan.json` (roles from marker files, HEAD, date), the facts a script finds for certain; the skill reads the repos for systems, shape, Hosts and Modules and writes the markdown. `workspace.md` keeps a `## Systems` heading, which `SessionStart` injects alone when the file is over its limit.
 - **Evals**: + "/toolkit:scan-workspace" + "I just cloned the billing repo, what is it?" + (no workspace cache) "Which repos deploy the Ordering API?" → offers the scan − "Search the code for OrderPlaced." − "Scan this image for vulnerabilities."
 
