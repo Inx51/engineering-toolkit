@@ -1,6 +1,6 @@
 ---
 name: api
-description: HTTP API design: endpoints, routes, status codes and problem details, versioning, OpenAPI, HAL links, pagination; feature flags. Use when adding or changing an endpoint or request/response model, returning an error from an API, or putting a change behind a flag.
+description: "HTTP API design: endpoints, routes, status codes and problem details, versioning, OpenAPI, HAL links, pagination; feature flags. Use when adding or changing an endpoint or request/response model, returning an error from an API, or putting a change behind a flag."
 ---
 
 # API

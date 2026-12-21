@@ -1,6 +1,6 @@
 ---
 name: delivery
-description: Delivery and tooling: CI/CD pipelines, container images, promotion between environments, dependency and supply-chain checks, which lint/scan tools to use and how they are configured. Use when writing or changing a pipeline, Dockerfile, release or rollback, or choosing or configuring a tool.
+description: "Delivery and tooling: CI/CD pipelines, container images, promotion between environments, dependency and supply-chain checks, which lint/scan tools to use and how they are configured. Use when writing or changing a pipeline, Dockerfile, release or rollback, or choosing or configuring a tool."
 ---
 
 # Delivery

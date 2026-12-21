@@ -1,6 +1,6 @@
 ---
 name: modules
-description: Module boundaries and system shape: Modules, Contracts, public APIs, events and commands between Modules, extraction. Use when adding or splitting a Module, deciding where a feature lives, wiring communication between Modules, or asked whether something should be a microservice.
+description: "Module boundaries and system shape: Modules, Contracts, public APIs, events and commands between Modules, extraction. Use when adding or splitting a Module, deciding where a feature lives, wiring communication between Modules, or asked whether something should be a microservice."
 ---
 
 # Modules

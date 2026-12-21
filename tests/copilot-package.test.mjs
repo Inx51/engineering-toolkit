@@ -78,3 +78,24 @@ test('Given_a_hook_script_that_cannot_start_When_the_copilot_command_runs_Then_i
 
   assert.equal(result.status, 0);
 });
+
+test('Given_every_skill_and_agent_When_its_frontmatter_is_read_strictly_Then_no_plain_value_holds_a_colon_space_or_a_comment', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const files = [];
+  for (const plugin of await readdir(`${root}plugins`)) {
+    for (const skill of await readdir(`${root}plugins/${plugin}/skills`).catch(() => [])) files.push(`plugins/${plugin}/skills/${skill}/SKILL.md`);
+    for (const agent of await readdir(`${root}plugins/${plugin}/agents`).catch(() => [])) files.push(`plugins/${plugin}/agents/${agent}`);
+  }
+  const bad = [];
+  for (const file of files) {
+    const text = await readFile(`${root}${file}`, 'utf8').catch(() => '');
+    const frontmatter = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+    for (const line of frontmatter.split('\n')) {
+      const value = line.match(/^[\w-]+:\s+(.*)$/)?.[1];
+      const isPlain = value !== undefined && !/^["'|>\[{]/.test(value);
+      if (isPlain && /: | #/.test(value)) bad.push(`${file}: ${line.slice(0, 40)}`);
+    }
+  }
+
+  assert.deepEqual(bad, []);
+});

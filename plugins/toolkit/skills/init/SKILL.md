@@ -1,6 +1,6 @@
 ---
 name: init
-description: Sets a repo up for the toolkit: project Profile, tools, config and build pipeline. Use with /toolkit:init.
+description: "Sets a repo up for the toolkit: project Profile, tools, config and build pipeline. Use with /toolkit:init."
 disable-model-invocation: true
 ---
 

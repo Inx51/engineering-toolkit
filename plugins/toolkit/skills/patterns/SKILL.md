@@ -1,6 +1,6 @@
 ---
 name: patterns
-description: Code-level design: repositories, specifications, error results vs exceptions, options/config, mapping, dependencies, method and class size, complexity, construction. Use when writing or restructuring domain or application code, choosing how to model an error, or a method feels too big.
+description: "Code-level design: repositories, specifications, error results vs exceptions, options/config, mapping, dependencies, method and class size, complexity, construction. Use when writing or restructuring domain or application code, choosing how to model an error, or a method feels too big."
 ---
 
 # Patterns
